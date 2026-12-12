@@ -2,6 +2,16 @@
 
 Apa yang berubah di setiap versi Morfa. Versi terbaru di paling atas.
 
+## v2.0.1
+
+Penyempurnaan: library diperbarui dalam versi major yang sama, setiap action CI dipin ke commit, dan `main` dilindungi.
+
+## Peningkatan
+
+- **Library diperbarui.** Avalonia 12.2.1 dan library konverter (ACadSharp, AngleSharp, Markdig, PDFsharp tetap 6.2.4 dengan sengaja) diperbarui dalam versi major masing-masing.
+- **Supply chain dipin.** Setiap langkah GitHub Actions kini memakai SHA commit penuh, bukan tag major mengambang.
+- **Branch protection aktif.** `main` memerlukan pull request serta check `build` dan `changes`, dengan riwayat linear.
+
 ## v2.0.0
 
 Update besar v2: konversi bertahan setelah restart, donut bisa dipakai dengan keyboard, workflow bisa disimpan dan dijalankan ulang, riwayat bisa dicari, dan watch folder mengatur file berdasarkan aturan.
