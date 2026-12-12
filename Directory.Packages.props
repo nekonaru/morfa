@@ -29,7 +29,7 @@
 
   <ItemGroup Label="Conversion engines">
     <PackageVersion Include="Magick.NET-Q8-AnyCPU" Version="14.17.2" />
-    <PackageVersion Include="PDFsharp" Version="6.5.0" />
+    <PackageVersion Include="PDFsharp" Version="6.2.4" />
     <PackageVersion Include="System.Security.Cryptography.Pkcs" Version="10.0.14" />
     <PackageVersion Include="PDFtoImage" Version="5.2.1" />
     <PackageVersion Include="Unhwp" Version="0.13.0" />
