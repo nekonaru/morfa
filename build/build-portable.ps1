@@ -125,16 +125,31 @@ if ($Runtime.StartsWith('osx-')) {
     $entitlements = Join-Path $root 'installer/macos/entitlements.plist'
     $signOptions = @('--force', '--sign', $SigningIdentity)
     if ($SigningIdentity -ne '-') { $signOptions += @('--timestamp', '--options', 'runtime') }
+    # codesign rejects a file whose timestamp differs from the signing clock by minutes (seen on hosted
+    # runners: "timestamps differ by 182 seconds"). Refresh the mtime first and retry like the dmg step does.
+    function Sign-File([string]$name, [string]$path, [string[]]$extra = @()) {
+        & touch $path
+        for ($attempt = 1; $attempt -le 3; $attempt++) {
+            codesign @signOptions --entitlements $entitlements $extra $path | Out-Null
+            if ($LASTEXITCODE -eq 0) { return }
+            if ($attempt -lt 3) {
+                Write-Host "Sign ${name}: attempt $attempt of 3 failed with exit code $LASTEXITCODE; retrying in 5s"
+                & touch $path
+                Start-Sleep -Seconds 5
+            }
+        }
+        throw "Sign $name failed after 3 attempts"
+    }
     # Every file in Contents/MacOS is code to codesign, the .NET assemblies too (their signature goes into extended
     # attributes): signing the main executable checks all of them. Deepest paths first, the main executable last.
     $mainExecutable = Join-Path $publish 'Morfa'
     $files = Get-ChildItem -LiteralPath $publish -Recurse -File | Where-Object { $_.FullName -ne $mainExecutable } |
         Sort-Object { $_.FullName.Length } -Descending
     foreach ($file in $files) {
-        Invoke-Checked "Sign $($file.Name)" { codesign @signOptions --entitlements $entitlements $file.FullName }
+        Sign-File $file.Name $file.FullName
     }
-    Invoke-Checked 'Sign main executable' { codesign @signOptions --entitlements $entitlements $mainExecutable }
-    Invoke-Checked 'Sign app bundle' { codesign @signOptions --entitlements $entitlements $appBundle }
+    Sign-File (Split-Path $mainExecutable -Leaf) $mainExecutable
+    Sign-File (Split-Path $appBundle -Leaf) $appBundle
     Invoke-Checked 'Verify app signature' { codesign --verify --deep --strict $appBundle }
     Copy-Item -LiteralPath (Join-Path $root 'installer/macos/install.sh') -Destination $package
     Copy-Item -LiteralPath (Join-Path $root 'installer/macos/uninstall.sh') -Destination $package
