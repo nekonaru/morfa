@@ -2,6 +2,16 @@
 
 What changed in each version of Morfa. Newest version on top.
 
+## v2.0.1
+
+Perfection pass: libraries refreshed inside their major versions, every CI action pinned to a commit, and `main` is protected.
+
+## Improvements
+
+- **Libraries updated.** Avalonia 12.2.1 and the converter libraries (ACadSharp, AngleSharp, Markdig, PDFsharp remains at 6.2.4 on purpose) are refreshed within their major versions.
+- **Supply chain pinned.** Every GitHub Actions step now uses a full commit SHA instead of a floating major tag.
+- **Branch protection on.** `main` requires pull requests and the `build` and `changes` checks, with linear history.
+
 ## v2.0.0
 
 The big v2 update: conversions survive a restart, the donut works from the keyboard, workflows can be saved and run again, history is searchable, and watch folders route files by rule.
