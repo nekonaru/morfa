@@ -51,6 +51,7 @@
                   <Border Classes="recipe" Padding="10,7" DoubleTapped="OnRecipeDoubleTapped">
                     <DockPanel>
                       <Button DockPanel.Dock="Right" Classes="icon" Command="{Binding AddCommand}" ToolTip.Tip="{DynamicResource watch.recipe_add}"
+                              AutomationProperties.Name="{DynamicResource watch.recipe_add}"
                               VerticalAlignment="Center" Margin="6,0,0,0">
                         <PathIcon Width="12" Height="12" Data="{StaticResource Icon.Plus}" />
                       </Button>

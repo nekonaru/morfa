@@ -1,6 +1,6 @@
 // Seals for OfdReader: an e-invoice's or a contract's seal is not drawn on the page but stored in its signature
 // (Signs/Sign_n/SignedValue.dat, GM/T 0031 SES_Signature, DER). The seal picture inside it - PNG, JPEG, GIF, BMP or a
-// small OFD package of its own (the red oval of å…¨å›½ç»Ÿä¸€å‘ç¥¨ç›‘åˆ¶ç«  drawn with paths and rotated characters) - is shown
+// small OFD package of its own (the red oval of 全国统一发票监制章 drawn with paths and rotated characters) - is shown
 // where the signature's StampAnnot puts it, floating over the text like the stamp on paper. The signature itself is
 // not checked: what is shown is the picture the file carries, not a verified seal.
 //
@@ -32,7 +32,7 @@ internal sealed partial class OfdReader
     private const int MaxSealObjects = 20_000;
 
     /// <summary>
-    /// Adds the seal of each signature (OFD.xml â†’ Signatures.xml â†’ Signature.xml) as a picture at its StampAnnot's
+    /// Adds the seal of each signature (OFD.xml → Signatures.xml → Signature.xml) as a picture at its StampAnnot's
     /// boundary on the page it names. A damaged signature part leaves its seal out; the document still converts.
     /// </summary>
     private void AddSeals(XElement ofd, List<PageContent> pages)
@@ -93,7 +93,7 @@ internal sealed partial class OfdReader
         }
     }
 
-    // â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ DER â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+    // ───────────────────────── DER ─────────────────────────
 
     /// <summary>
     /// The picture data of a seal (SES_ESPictrueInfo: SEQUENCE { type IA5String, data OCTET STRING, width, height }),
@@ -165,7 +165,7 @@ internal sealed partial class OfdReader
         }
     }
 
-    // â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ Drawing a seal OFD â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+    // ───────────────────────── Drawing a seal OFD ─────────────────────────
 
     /// <summary>The first page of a seal OFD drawn on a transparent PNG at its own size; null when it has none.</summary>
     private string? DrawSeal(byte[] zip)

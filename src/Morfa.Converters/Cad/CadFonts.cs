@@ -169,11 +169,8 @@ internal static class CadFonts
         return font;
     }
 
-    private static bool HasGlyph(SKTypeface face, int codePoint)
-    {
-        using var font = new SKFont(face);
-        return font.ContainsGlyph(codePoint);
-    }
+    private static bool HasGlyph(SKTypeface face, int codePoint) =>
+        MeasuringFont(face).ContainsGlyph(codePoint);
 
     private static SKTypeface Fallback(int codePoint, SKTypeface primary) =>
         Fallbacks.GetOrAdd((codePoint, primary), key =>

@@ -72,7 +72,11 @@ internal sealed class OutlinedTextPlayback(SkiaModel model) : IDisposable
             _ => false,
         };
         if (shaped)
-            return builder.Detach();
+        {
+            var built = builder.Detach();
+            builder.Dispose();
+            return built;
+        }
         builder.Dispose();
         return null;
     }
