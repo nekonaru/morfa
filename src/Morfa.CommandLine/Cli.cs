@@ -682,6 +682,18 @@ internal static class Cli
         return false;
     }
 
+    /// <summary>Reads an optional string property. False when present but not a non-empty string.</summary>
+    private static bool TryGetOptionalString(JsonElement obj, string name, out string? value)
+    {
+        value = null;
+        if (!TryGet(obj, name, out var element))
+            return true;
+        if (element.ValueKind != JsonValueKind.String || string.IsNullOrWhiteSpace(element.GetString()))
+            return false;
+        value = element.GetString();
+        return true;
+    }
+
     /// <summary>
     /// Runs every job of a format-1 manifest in order. A failed job does not stop later jobs; the exit code is 1
     /// when any file failed, 2 when the manifest itself is invalid.
@@ -713,24 +725,31 @@ internal static class Cli
             {
                 if (jobEl.ValueKind != JsonValueKind.Object
                     || !TryGet(jobEl, "files", out var filesEl) || filesEl.ValueKind != JsonValueKind.Array
-                    || filesEl.GetArrayLength() == 0)
+                    || filesEl.GetArrayLength() == 0
+                    || filesEl.EnumerateArray().Any(f => f.ValueKind != JsonValueKind.String
+                        || string.IsNullOrWhiteSpace(f.GetString())))
                 {
-                    errors.WriteLine($"morfa: {path}: job {index} has no files.");
+                    errors.WriteLine($"morfa: {path}: job {index + 1} has no valid files.");
                     return UsageError;
                 }
-                var to = TryGet(jobEl, "to", out var toEl) && toEl.ValueKind == JsonValueKind.String ? toEl.GetString() : null;
-                var presetName = TryGet(jobEl, "preset", out var presetEl) && presetEl.ValueKind == JsonValueKind.String ? presetEl.GetString() : null;
+                if (!TryGetOptionalString(jobEl, "to", out var to)
+                    || !TryGetOptionalString(jobEl, "preset", out var presetName)
+                    || !TryGetOptionalString(jobEl, "output", out var jobOutput))
+                {
+                    errors.WriteLine($"morfa: {path}: job {index + 1} has a malformed \"to\", \"preset\" or \"output\" value.");
+                    return UsageError;
+                }
                 if ((to is null) == (presetName is null))
                 {
-                    errors.WriteLine($"morfa: {path}: job {index} needs exactly one of \"to\" or \"preset\".");
+                    errors.WriteLine($"morfa: {path}: job {index + 1} needs exactly one of \"to\" or \"preset\".");
                     return UsageError;
                 }
                 jobs.Add(new BatchJob
                 {
-                    Files = filesEl.EnumerateArray().Where(f => f.ValueKind == JsonValueKind.String).Select(f => f.GetString()!).ToList(),
+                    Files = filesEl.EnumerateArray().Select(f => f.GetString()!).ToList(),
                     To = to,
                     Preset = presetName,
-                    Output = TryGet(jobEl, "output", out var outputEl) && outputEl.ValueKind == JsonValueKind.String ? outputEl.GetString() : null,
+                    Output = jobOutput,
                 });
                 index++;
             }
@@ -747,39 +766,52 @@ internal static class Cli
         var anyFailed = false;
         for (var i = 0; i < jobs.Count; i++)
         {
+            if (cancellationToken.IsCancellationRequested)
+            {
+                anyFailed = true;
+                break;
+            }
             var job = jobs[i];
-            var jobOptions = new CliOptions
-            {
-                To = job.To,
-                Preset = job.Preset,
-                Recursive = options.Recursive,
-                Output = job.Output,
-            };
-            if (ResolvePreset(jobOptions, host, errors) is not { } preset)
-            {
-                anyFailed = true;
-                continue;
-            }
-            if (job.Output is not null)
-                UseFolder(preset, job.Output);
-            var missing = new List<string>();
-            var files = ExpandInputs(job.Files, options.Recursive, missing);
-            foreach (var item in missing)
-                errors.WriteLine($"morfa: job {i}: not found: {item}");
-            if (files.Count == 0)
-            {
-                anyFailed = true;
-                continue;
-            }
-            if (!options.Json && !options.Quiet)
-                output.WriteLine($"Job {i + 1}: {host.Texts.DisplayName(preset)}");
-            if (options.DryRun)
-            {
-                DryRun(files, preset, options, host, options.Json ? TextWriter.Null : output);
-                continue;
-            }
             try
             {
+                var jobOptions = new CliOptions
+                {
+                    To = job.To,
+                    Preset = job.Preset,
+                    Recursive = options.Recursive,
+                    Output = job.Output,
+                };
+                if (ResolvePreset(jobOptions, host, errors) is not { } preset)
+                {
+                    anyFailed = true;
+                    failed += job.Files.Count;
+                    continue;
+                }
+                if (job.Output is not null)
+                    UseFolder(preset, job.Output);
+                var missing = new List<string>();
+                var files = ExpandInputs(job.Files, options.Recursive, missing);
+                foreach (var item in missing)
+                    errors.WriteLine($"morfa: job {i + 1}: not found: {item}");
+                if (missing.Count > 0)
+                {
+                    anyFailed = true;
+                    failed += missing.Count;
+                }
+                if (files.Count == 0)
+                {
+                    anyFailed = true;
+                    if (missing.Count == 0)
+                        failed += 1;
+                    continue;
+                }
+                if (!options.Json && !options.Quiet)
+                    output.WriteLine($"Job {i + 1}: {host.Texts.DisplayName(preset)}");
+                if (options.DryRun)
+                {
+                    DryRun(files, preset, options, host, options.Json ? TextWriter.Null : output);
+                    continue;
+                }
                 var result = await RunJobAsync(files, preset, host,
                     options.Json || options.Quiet ? null : output, cancellationToken);
                 converted += result.Files.Count(f => f.State == FileState.Done);
@@ -788,10 +820,12 @@ internal static class Cli
                 if (jobFailed > 0)
                     anyFailed = true;
             }
-            catch (Exception ex) when (ex is IOException or InvalidDataException or InvalidOperationException or UnauthorizedAccessException)
+            catch (Exception ex) when (ex is IOException or InvalidDataException or InvalidOperationException
+                or UnauthorizedAccessException or ArgumentException or NotSupportedException)
             {
-                errors.WriteLine($"morfa: job {i}: {ex.Message}");
+                errors.WriteLine($"morfa: job {i + 1}: {ex.Message}");
                 anyFailed = true;
+                failed += job.Files.Count;
             }
         }
 

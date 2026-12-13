@@ -564,6 +564,9 @@ public sealed class CliTests : IDisposable
         Assert.Equal(1, json.RootElement.GetProperty("succeeded").GetInt32());
         Assert.Equal(1, json.RootElement.GetProperty("failed").GetInt32());
         Assert.Equal("png", json.RootElement.GetProperty("topFormat").GetString());
+        Assert.Equal(100, json.RootElement.GetProperty("bytesIn").GetInt32());
+        Assert.Equal(40, json.RootElement.GetProperty("bytesOut").GetInt32());
+        Assert.Equal(2, json.RootElement.GetProperty("thisWeek").GetInt32());
     }
 
     [Fact]
@@ -613,6 +616,42 @@ public sealed class CliTests : IDisposable
     }
 
     [Fact]
+    public async Task Batch_bad_target_counts_as_failed_in_json()
+    {
+        var source = Png("photo.png");
+        var manifest = Path.Combine(_folder, "jobs.json");
+        var sourceJson = source.Replace('\\', '/');
+        await File.WriteAllTextAsync(manifest, $$"""
+            { "format": 1, "jobs": [ { "files": ["{{sourceJson}}"], "to": "nope" } ] }
+            """, TestContext.Current.CancellationToken);
+
+        var (code, output, _) = await Run("batch", manifest, "--json");
+
+        Assert.Equal(Cli.SomeFailed, code);
+        using var json = JsonDocument.Parse(output);
+        Assert.Equal(1, json.RootElement.GetProperty("failed").GetInt32());
+        Assert.Equal(0, json.RootElement.GetProperty("converted").GetInt32());
+    }
+
+    [Fact]
+    public async Task Batch_rejects_malformed_manifest_fields()
+    {
+        var manifest = Path.Combine(_folder, "jobs.json");
+        await File.WriteAllTextAsync(manifest, """{ "format": 1, "jobs": [ { "files": [123], "to": "jpg" } ] }""",
+            TestContext.Current.CancellationToken);
+
+        var (code, _, errors) = await Run("batch", manifest);
+        Assert.Equal(Cli.UsageError, code);
+        Assert.Contains("job 1", errors);
+
+        await File.WriteAllTextAsync(manifest, """{ "format": 1, "jobs": [ { "files": ["a.png"], "to": "jpg", "output": 123 } ] }""",
+            TestContext.Current.CancellationToken);
+        (code, _, errors) = await Run("batch", manifest);
+        Assert.Equal(Cli.UsageError, code);
+        Assert.Contains("malformed", errors);
+    }
+
+    [Fact]
     public async Task Completions_print_a_script_per_shell()
     {
         foreach (var shell in new[] { "powershell", "bash", "zsh" })
@@ -623,6 +662,8 @@ public sealed class CliTests : IDisposable
             Assert.Contains("morfa", output);
             Assert.Contains("convert", output);
             Assert.Contains("--to", output);
+            foreach (var command in new[] { "stats", "batch", "completions", "engines", "config", "doctor", "queue", "run" })
+                Assert.Contains(command, output);
         }
 
         var (badCode, _, badErrors) = await Run("completions", "fish");

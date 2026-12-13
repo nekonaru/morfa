@@ -163,8 +163,14 @@ internal sealed record CliOptions
             "config" when options.Inputs[0].ToLowerInvariant() is not ("export" or "import") =>
                 $"Unknown config action '{options.Inputs[0]}'.",
             "stats" when options.Inputs.Count > 0 => "stats takes no arguments.",
+            "stats" when options.JsonEvents => "--json-events works with 'convert' only.",
+            "stats" when options.DryRun => "--dry-run works with 'convert' only.",
             "batch" when options.Inputs.Count != 1 => "Give exactly one manifest file.",
             "batch" when options.JsonEvents => "--json-events works with 'convert' only.",
+            "batch" when options.To is not null || options.Preset is not null || options.Output is not null
+                || options.Quality is not null || options.Conflict is not null || options.KeepDates || options.Zip
+                || options.MoveOriginals || options.Fix || options.SettleSeconds is not null =>
+                "Batch jobs take their options from the manifest, not the command line.",
             "completions" when options.Inputs.Count != 1 => "Give a shell: powershell, bash or zsh.",
             "completions" when options.Inputs[0].ToLowerInvariant() is not ("powershell" or "bash" or "zsh") =>
                 $"Unknown shell '{options.Inputs[0]}'.",

@@ -5,9 +5,11 @@ namespace Morfa.CommandLine;
 internal static class Completions
 {
     private static readonly string[] OptionList =
-        ["--to", "--preset", "--output", "--recursive", "--quality", "--overwrite", "--skip",
+        ["-t", "-p", "-o", "-r", "-q", "--to", "--preset", "--output", "--recursive", "--quality", "--overwrite", "--skip",
             "--json", "--json-events", "--quiet", "--dry-run", "--fix", "--move-originals",
             "--keep-dates", "--zip", "--settle", "--help", "--version"];
+
+    private static readonly string[] ValueOptions = ["--to", "--preset", "--output", "--quality", "--settle"];
 
     private static string Commands => string.Join(' ', CliOptions.Commands);
     private static string Options => string.Join(' ', OptionList);
@@ -18,7 +20,7 @@ internal static class Completions
             .Replace("@@OPTIONS@@", string.Join("', '", OptionList)),
         "bash" => Bash.Replace("@@WORDS@@", Commands + " " + Options),
         "zsh" => Zsh.Replace("@@COMMANDS@@", string.Join(' ', CliOptions.Commands.Select(c => c + ":command")))
-            .Replace("@@OPTIONS@@", string.Join(' ', OptionList.Select(o => o + ":option"))),
+            .Replace("@@OPTIONS@@", string.Join(' ', OptionList.Select(o => ValueOptions.Contains(o) ? o + ":value:" : o))),
         _ => "",
     };
 
