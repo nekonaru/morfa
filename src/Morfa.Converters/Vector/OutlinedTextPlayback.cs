@@ -63,21 +63,25 @@ internal sealed class OutlinedTextPlayback(SkiaModel model) : IDisposable
         };
         if (paint is null)
             return null;
-        var path = new SKPath();
+        var builder = new SkiaSharp.SKPathBuilder();
         var shaped = command switch
         {
-            DrawTextCanvasCommand text => OutlineText(text, path),
-            DrawTextBlobCanvasCommand blob => OutlineTextBlob(blob, path),
-            DrawPositionedTextRunCanvasCommand run => OutlinePositionedRun(run, path),
+            DrawTextCanvasCommand text => OutlineText(text, builder),
+            DrawTextBlobCanvasCommand blob => OutlineTextBlob(blob, builder),
+            DrawPositionedTextRunCanvasCommand run => OutlinePositionedRun(run, builder),
             _ => false,
         };
         if (shaped)
-            return path;
-        path.Dispose();
+        {
+            var built = builder.Detach();
+            builder.Dispose();
+            return built;
+        }
+        builder.Dispose();
         return null;
     }
 
-    private bool OutlineText(DrawTextCanvasCommand command, SKPath path)
+    private bool OutlineText(DrawTextCanvasCommand command, SkiaSharp.SKPathBuilder path)
     {
         if (string.IsNullOrEmpty(command.Text))
             return true;
@@ -86,7 +90,7 @@ internal sealed class OutlinedTextPlayback(SkiaModel model) : IDisposable
         return font?.Typeface is not null && _glyphs.AppendShaped(path, command.Text, font, command.X, command.Y, align);
     }
 
-    private bool OutlineTextBlob(DrawTextBlobCanvasCommand command, SKPath path)
+    private bool OutlineTextBlob(DrawTextBlobCanvasCommand command, SkiaSharp.SKPathBuilder path)
     {
         if (command.TextBlob?.Points is not { } points)
             return true;
@@ -103,7 +107,7 @@ internal sealed class OutlinedTextPlayback(SkiaModel model) : IDisposable
         return true;
     }
 
-    private bool OutlinePositionedRun(DrawPositionedTextRunCanvasCommand command, SKPath path)
+    private bool OutlinePositionedRun(DrawPositionedTextRunCanvasCommand command, SkiaSharp.SKPathBuilder path)
     {
         if (command.Fragments is not { Count: > 0 })
             return true;
@@ -113,9 +117,10 @@ internal sealed class OutlinedTextPlayback(SkiaModel model) : IDisposable
         var align = model.ToSKTextAlign(command.TextAlign ?? command.Paint!.TextAlign);
         foreach (var fragment in command.Fragments)
         {
-            using var part = new SKPath();
-            if (!_glyphs.AppendShaped(part, fragment.Text, font, fragment.Point.X, fragment.Point.Y, align))
+            using var partBuilder = new SkiaSharp.SKPathBuilder();
+            if (!_glyphs.AppendShaped(partBuilder, fragment.Text, font, fragment.Point.X, fragment.Point.Y, align))
                 continue;
+            using var part = partBuilder.Detach();
             // Per-character rotation (SVG "rotate") and horizontal scaling (textLength), as Svg.Skia applies them.
             var transform = SkiaSharp.SKMatrix.Identity;
             if (fragment.RotationDegrees != 0f)

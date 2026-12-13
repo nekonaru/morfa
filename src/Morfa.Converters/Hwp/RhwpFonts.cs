@@ -200,7 +200,7 @@ internal static class RhwpFonts
             if (typeface is null)
                 continue;
             if (OperatingSystem.IsWindows() || string.Equals(typeface.FamilyName, candidate, StringComparison.OrdinalIgnoreCase))
-                return new InstalledFont(IsUsable(typeface), codePoint => typeface.GetGlyph(codePoint) != 0, codePoint => Advance(typeface, codePoint));
+                return new InstalledFont(IsUsable(typeface), codePoint => GlyphOf(typeface, codePoint) != 0, codePoint => Advance(typeface, codePoint));
             // Not disposed: SkiaSharp hands out one wrapper per native typeface, so this may be the very object the
             // CAD font cache, Svg.Skia or the UI's font manager still draws with. Disposing it would leave them a
             // null handle (a native crash on their next call); the finalizer releases it once nobody uses it.
@@ -208,9 +208,15 @@ internal static class RhwpFonts
         return null;
     });
 
+    private static ushort GlyphOf(SKTypeface typeface, int codePoint)
+    {
+        using var font = new SKFont(typeface);
+        return font.GetGlyph(codePoint);
+    }
+
     private static double? Advance(SKTypeface typeface, int codePoint)
     {
-        var glyph = typeface.GetGlyph(codePoint);
+        var glyph = GlyphOf(typeface, codePoint);
         if (glyph == 0)
             return null;
         using var font = new SKFont(typeface, 1000);

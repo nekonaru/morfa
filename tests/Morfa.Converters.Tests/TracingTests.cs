@@ -80,7 +80,7 @@ public class TracingTests(EngineFixture fx) : IClassFixture<EngineFixture>
     {
         using var source = SKBitmap.Decode(path) ?? SKBitmap.Decode(new MagickImage(path).ToByteArray(MagickFormat.Png));
         Assert.NotNull(source);
-        return Render(width, height, background, canvas => canvas.DrawBitmap(source, new SKRect(0, 0, width, height)));
+        return Render(width, height, background, canvas => canvas.DrawBitmap(source, new SKRect(0, 0, width, height), SKSamplingOptions.Default));
     }
 
     /// <summary>RGBA pixels of an SVG rendered at <paramref name="width"/> × <paramref name="height"/>.</summary>
@@ -201,12 +201,13 @@ public class TracingTests(EngineFixture fx) : IClassFixture<EngineFixture>
         using var yellow = Fill(new SKColor(0xF9, 0xC8, 0x2B));
         canvas.DrawCircle(110, 110, 80, red);
         canvas.DrawRect(150, 120, 120, 110, blue);
-        using (var triangle = new SKPath())
+        using (var builder = new SKPathBuilder())
         {
-            triangle.MoveTo(40, 280);
-            triangle.LineTo(120, 170);
-            triangle.LineTo(200, 280);
-            triangle.Close();
+            builder.MoveTo(40, 280);
+            builder.LineTo(120, 170);
+            builder.LineTo(200, 280);
+            builder.Close();
+            using var triangle = builder.Detach();
             canvas.DrawPath(triangle, green);
         }
         canvas.DrawCircle(210, 175, 25, yellow);
@@ -357,7 +358,7 @@ public class TracingTests(EngineFixture fx) : IClassFixture<EngineFixture>
             }
             using var text = Fill(SKColors.Black);
             using var font = new SKFont(SKTypeface.Default, 120);
-            canvas.DrawText("Morfa 2000", 200, 1000, font, text);
+            canvas.DrawText("Morfa 2000", 200, 1000, SKTextAlign.Left, font, text);
         });
 
         foreach (var preset in new[] { Colors(16), LineArt() })

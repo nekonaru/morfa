@@ -238,7 +238,7 @@ internal static class HistoryThumbnails
         {
             canvas.Clear(SKColors.Transparent);
             canvas.SetMatrix(Upright(origin, source.Width, source.Height));
-            canvas.DrawBitmap(source, 0, 0);
+            canvas.DrawBitmap(source, 0, 0, SkiaSharp.SKSamplingOptions.Default);
         }
 
         var side = Math.Min(upright.Width, upright.Height);

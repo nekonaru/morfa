@@ -107,7 +107,7 @@ internal static class CadFonts
             var codePoint = width == 2 ? char.ConvertToUtf32(text[i], text[i + 1]) : text[i];
             // Spaces stay in the current run, so a Korean phrase is one run in one typeface.
             var face = char.IsWhiteSpace(text[i]) ? current ?? primary
-                : primary.ContainsGlyph(codePoint) ? primary
+                : HasGlyph(primary, codePoint) ? primary
                 : Fallback(codePoint, primary);
             if (current is not null && !ReferenceEquals(face, current))
             {
@@ -169,13 +169,16 @@ internal static class CadFonts
         return font;
     }
 
+    private static bool HasGlyph(SKTypeface face, int codePoint) =>
+        MeasuringFont(face).ContainsGlyph(codePoint);
+
     private static SKTypeface Fallback(int codePoint, SKTypeface primary) =>
         Fallbacks.GetOrAdd((codePoint, primary), key =>
         {
             using var style = key.Primary.FontStyle;
             var bold = style.Weight >= (int)SKFontStyleWeight.SemiBold;
             foreach (var family in CjkFamilies)
-                if (Find(family, bold, false) is { } face && face.ContainsGlyph(key.CodePoint))
+                if (Find(family, bold, false) is { } face && HasGlyph(face, key.CodePoint))
                     return face;
             return SKFontManager.Default.MatchCharacter(null, Style(bold, false), ["ko", "zh", "ja"], key.CodePoint);
         }) ?? primary;

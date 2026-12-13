@@ -272,7 +272,7 @@ internal sealed partial class OfdReader
                     continue;
                 var typeface = CadFonts.Layout(text[i].ToString(), primary) is [var run, ..] ? run.Typeface : primary;
                 using var font = CadFonts.CreateFont(typeface, (float)size);
-                canvas.DrawText(text[i].ToString(), (float)xs[i], (float)ys[i], font, paint);
+                canvas.DrawText(text[i].ToString(), (float)xs[i], (float)ys[i], SKTextAlign.Left, font, paint);
             }
         }
         canvas.Restore();
@@ -288,7 +288,7 @@ internal sealed partial class OfdReader
         var fill = Attr(element, "Fill") == "true" ? SkColor(ColorOf(Child(element, "FillColor")) ?? own.Fill ?? layer.Fill) ?? SKColors.Black : (SKColor?)null;
         var lineWidth = Number(Attr(element, "LineWidth")) ?? own.LineWidth ?? layer.LineWidth ?? 0.353;
 
-        using var path = new SKPath();
+        var builder = new SKPathBuilder();
         var tokens = data.Split([' ', '\t', '\r', '\n', ','], StringSplitOptions.RemoveEmptyEntries);
         float At(int i) => i < tokens.Length ? (float)(Number(tokens[i]) ?? 0) : 0;
         for (var i = 0; i < tokens.Length;)
@@ -296,28 +296,28 @@ internal sealed partial class OfdReader
             switch (tokens[i])
             {
                 case "S" or "M":
-                    path.MoveTo(At(i + 1), At(i + 2));
+                    builder.MoveTo(At(i + 1), At(i + 2));
                     i += 3;
                     break;
                 case "L":
-                    path.LineTo(At(i + 1), At(i + 2));
+                    builder.LineTo(At(i + 1), At(i + 2));
                     i += 3;
                     break;
                 case "Q":
-                    path.QuadTo(At(i + 1), At(i + 2), At(i + 3), At(i + 4));
+                    builder.QuadTo(At(i + 1), At(i + 2), At(i + 3), At(i + 4));
                     i += 5;
                     break;
                 case "B":
-                    path.CubicTo(At(i + 1), At(i + 2), At(i + 3), At(i + 4), At(i + 5), At(i + 6));
+                    builder.CubicTo(At(i + 1), At(i + 2), At(i + 3), At(i + 4), At(i + 5), At(i + 6));
                     i += 7;
                     break;
                 case "A":
-                    path.ArcTo(At(i + 1), At(i + 2), At(i + 3), At(i + 4) != 0 ? SKPathArcSize.Large : SKPathArcSize.Small,
+                    builder.ArcTo(At(i + 1), At(i + 2), At(i + 3), At(i + 4) != 0 ? SKPathArcSize.Large : SKPathArcSize.Small,
                         At(i + 5) != 0 ? SKPathDirection.Clockwise : SKPathDirection.CounterClockwise, At(i + 6), At(i + 7));
                     i += 8;
                     break;
                 case "C":
-                    path.Close();
+                    builder.Close();
                     i++;
                     break;
                 default:
@@ -326,6 +326,8 @@ internal sealed partial class OfdReader
             }
         }
 
+        using var path = builder.Detach();
+        builder.Dispose();
         Enter(canvas, element);
         if (fill is { } fillColor)
         {
@@ -353,7 +355,7 @@ internal sealed partial class OfdReader
         if (bitmap is null)
             return;
         Enter(canvas, element);
-        canvas.DrawBitmap(bitmap, new SKRect(0, 0, 1, 1));
+        canvas.DrawBitmap(bitmap, new SKRect(0, 0, 1, 1), SKSamplingOptions.Default);
         canvas.Restore();
     }
 }

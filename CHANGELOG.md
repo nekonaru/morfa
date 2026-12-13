@@ -2,6 +2,21 @@
 
 What changed in each version of Morfa. Newest version on top.
 
+## v2.0.2
+
+Second perfection pass: the deferred major library updates land where they are safe, and icon-only buttons announce their names.
+
+## Improvements
+
+- **SkiaSharp 4 and Svg.Skia 5.2.5.** Drawing code migrated to `SKPathBuilder` and `SKFont`; builds stay at zero warnings.
+- **Newer engines.** PDFtoImage 6, Unhwp 0.25 and Microsoft.Extensions 11 are adopted. Magick.NET stays at 14 because 15 dropped the macOS Intel native library; PDFsharp stays at 6.2.4 because 6.5 needs an account license key.
+- **Accessible icon buttons.** Close, dismiss, move and remove icon buttons in notices, toasts and editors now carry screen-reader names.
+- **Steadier tests.** The FBX byte-fuzz test no longer asserts a wall-clock bound under parallel load.
+
+## Bug fixes
+
+- **Fixed a native builder leak** when outlining shaped text for SVG output.
+
 ## v2.0.1
 
 Perfection pass: libraries refreshed inside their major versions, every CI action pinned to a commit, and `main` is protected.

@@ -21,9 +21,9 @@
   </ItemGroup>
 
   <ItemGroup Label="Infrastructure">
-    <PackageVersion Include="Microsoft.Extensions.DependencyInjection" Version="10.0.12" />
-    <PackageVersion Include="Microsoft.Extensions.Logging" Version="10.0.12" />
-    <PackageVersion Include="Microsoft.Extensions.Logging.Abstractions" Version="10.0.12" />
+    <PackageVersion Include="Microsoft.Extensions.DependencyInjection" Version="11.0.1" />
+    <PackageVersion Include="Microsoft.Extensions.Logging" Version="11.0.1" />
+    <PackageVersion Include="Microsoft.Extensions.Logging.Abstractions" Version="11.0.1" />
     <PackageVersion Include="SharpHook" Version="8.0.3" />
   </ItemGroup>
 
@@ -31,13 +31,14 @@
     <PackageVersion Include="Magick.NET-Q8-AnyCPU" Version="14.17.2" />
     <PackageVersion Include="PDFsharp" Version="6.2.4" />
     <PackageVersion Include="System.Security.Cryptography.Pkcs" Version="10.0.14" />
-    <PackageVersion Include="PDFtoImage" Version="5.2.1" />
-    <PackageVersion Include="Unhwp" Version="0.13.0" />
+    <PackageVersion Include="PDFtoImage" Version="6.0.0" />
+    <PackageVersion Include="Unhwp" Version="0.25.0" />
     <PackageVersion Include="Markdig" Version="1.6.0" />
     <PackageVersion Include="ExcelNumberFormat" Version="1.2.0" />
-    <PackageVersion Include="Svg.Skia" Version="5.1.1" />
-    <PackageVersion Include="SkiaSharp" Version="3.119.4" />
-    <PackageVersion Include="SkiaSharp.NativeAssets.Linux.NoDependencies" Version="3.119.4" />
+    <PackageVersion Include="Svg.Skia" Version="5.2.5" />
+    <PackageVersion Include="SkiaSharp" Version="4.159.0" />
+    <PackageVersion Include="SkiaSharp.NativeAssets.Linux.NoDependencies" Version="4.159.0" />
+    <PackageVersion Include="SkiaSharp.NativeAssets.Linux" Version="3.119.4" />
     <PackageVersion Include="SharpCompress" Version="1.0.0" />
     <PackageVersion Include="ExcelDataReader" Version="3.9.0" />
     <PackageVersion Include="PdfPig" Version="0.1.16" />

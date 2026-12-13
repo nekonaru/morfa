@@ -150,8 +150,10 @@ internal static class PdfFinishing
                              ?? SKFontManager.Default.MatchFamily("Arial", style)
                              ?? SKTypeface.CreateDefault();
         using var font = new SKFont(typeface, size);
-        var path = new SKPath { FillType = SKPathFillType.Winding };
-        glyphs.AppendShaped(path, text, font, 0, 0, SKTextAlign.Left);
+        var builder = new SkiaSharp.SKPathBuilder { FillType = SKPathFillType.Winding };
+        glyphs.AppendShaped(builder, text, font, 0, 0, SKTextAlign.Left);
+        var path = builder.Detach();
+        builder.Dispose();
         return path;
     }
 

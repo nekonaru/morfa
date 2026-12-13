@@ -351,10 +351,16 @@ public class CadTests(EngineFixture fx) : IClassFixture<EngineFixture>
         var primary = CadFonts.Resolve(null, false, false);
         var runs = CadFonts.Layout("도면 ABC", primary);
         var hangul = runs.First(r => r.Text.Contains('도'));
-        Assert.SkipUnless(hangul.Typeface.ContainsGlyph('도'), "no font with Hangul on this machine");
+        Assert.SkipUnless(Has('도', hangul.Typeface), "no font with Hangul on this machine");
 
         Assert.True(hangul.Advance > 0);
-        Assert.Contains(runs, r => r.Text.Contains('A') && r.Typeface.ContainsGlyph('A'));
+        Assert.Contains(runs, r => r.Text.Contains('A') && Has('A', r.Typeface));
+    }
+
+    private static bool Has(int codePoint, SkiaSharp.SKTypeface face)
+    {
+        using var font = new SkiaSharp.SKFont(face);
+        return font.ContainsGlyph(codePoint);
     }
 
     [Fact]
