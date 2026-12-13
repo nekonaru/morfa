@@ -23,6 +23,10 @@
   <ItemGroup>
     <PackageReference Include="Avalonia" />
     <PackageReference Include="Avalonia.Desktop" />
+    <!-- Avalonia.Skia 12.2 still brings SkiaSharp.NativeAssets.Linux 3.119.4, whose libSkiaSharp would collide
+         with the NoDependencies 4.159.0 asset from Morfa.Converters at the same output path. Exclude its runtime
+         assets so the 4.x native library (matching the managed SkiaSharp 4 reference) is the one copied. -->
+    <PackageReference Include="SkiaSharp.NativeAssets.Linux" ExcludeAssets="all" />
     <PackageReference Include="Avalonia.Themes.Fluent" />
     <PackageReference Include="Avalonia.Controls.ColorPicker" />
     <PackageReference Include="AvaloniaUI.DiagnosticsSupport">
