@@ -226,10 +226,11 @@ public sealed class Preset
     /// </summary>
     public Preset WithoutPassword(bool mark)
     {
-        if (Pdf.Password.Length == 0)
+        if (Pdf.Password.Length == 0 && string.IsNullOrEmpty(Pdf.PasswordProtected))
             return this;
         var copy = Clone();
         copy.Pdf.Password = "";
+        copy.Pdf.PasswordProtected = null;
         copy.Pdf.PasswordLeftOut = mark;
         return copy;
     }
@@ -540,9 +541,16 @@ public sealed class PdfOptions
 
     /// <summary>
     /// A password the PDF opens with (AES-256); empty for none. Saved with the preset in the settings file, like the
-    /// rest of it.
+    /// rest of it. On Windows the saved form is <see cref="PasswordProtected"/> instead.
     /// </summary>
     public string Password { get; set; } = "";
+
+    /// <summary>
+    /// The DPAPI-protected form of <see cref="Password"/> as written to disk on Windows; null in memory and on
+    /// other platforms, where <see cref="Password"/> is saved as it is. A value that cannot be decrypted here
+    /// (another machine or user) restores to an empty password rather than garbage.
+    /// </summary>
+    public string? PasswordProtected { get; set; }
 
     /// <summary>
     /// The <see cref="Password"/> was left out of this copy (the one history keeps to convert failed files again): a

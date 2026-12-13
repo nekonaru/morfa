@@ -77,6 +77,8 @@ public sealed class UserDataStore
         }
         Settings = Read(SettingsPath, MorfaJsonContext.Default.AppSettings) ?? new AppSettings();
         Presets = Read(PresetsPath, MorfaJsonContext.Default.ListPreset) ?? BuiltInData.CreatePresets();
+        foreach (var preset in Presets)
+            PresetPasswordStorage.Restore(preset);
         Profiles = Read(ProfilesPath, MorfaJsonContext.Default.ListToolbarProfile) ?? BuiltInData.CreateProfiles();
         History = Read(HistoryPath, MorfaJsonContext.Default.ListHistoryEntry) ?? [];
 
@@ -92,7 +94,7 @@ public sealed class UserDataStore
             Write(SettingsPath, Settings, MorfaJsonContext.Default.AppSettings);
         if (libraryChanged)
         {
-            Write(PresetsPath, Presets, MorfaJsonContext.Default.ListPreset);
+            WritePresets();
             Write(ProfilesPath, Profiles, MorfaJsonContext.Default.ListToolbarProfile);
         }
     }
@@ -116,10 +118,14 @@ public sealed class UserDataStore
     public void SaveLibrary()
     {
         EnsureConsistency();
-        Write(PresetsPath, Presets, MorfaJsonContext.Default.ListPreset);
+        WritePresets();
         Write(ProfilesPath, Profiles, MorfaJsonContext.Default.ListToolbarProfile);
         LibraryChanged?.Invoke(this, EventArgs.Empty);
     }
+
+    /// <summary>Writes the presets with passwords in their stored (protected on Windows) form.</summary>
+    private void WritePresets() =>
+        Write(PresetsPath, Presets.Select(PresetPasswordStorage.ForStorage).ToList(), MorfaJsonContext.Default.ListPreset);
 
     /// <summary>Records a finished conversion, unless the user turned the history off (<see cref="AppSettings.KeepHistory"/>).</summary>
     public void AddHistory(HistoryEntry entry)
@@ -262,6 +268,8 @@ public sealed class UserDataStore
             Profiles.RemoveAll(p => p.Id == profile.Id);
             Profiles.Add(profile);
         }
+        foreach (var preset in Presets)
+            PresetPasswordStorage.Restore(preset);
         SaveLibrary();
         return bundle.Presets.Count + bundle.Profiles.Count;
     }
@@ -292,6 +300,8 @@ public sealed class UserDataStore
         Presets = [.. bundle.Presets.Select(p => p.WithoutPassword(mark: false))];
         Profiles = [.. bundle.Profiles];
         EnsureConsistency();
+        foreach (var preset in Presets)
+            PresetPasswordStorage.Restore(preset);
         // Write the library first, then the settings quietly, and only then tell listeners: a failed library write
         // must not leave settings.json announcing an import that never happened.
         SaveLibrary();
