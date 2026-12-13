@@ -44,6 +44,9 @@ internal static class Cli
             case "version":
                 output.WriteLine($"morfa {Help.Version}");
                 return Success;
+            case "completions":
+                output.Write(Completions.Script(options.Inputs[0].ToLowerInvariant()));
+                return Success;
         }
 
         await using var host = (createHost ?? (() => CliHost.Create()))();
@@ -57,6 +60,8 @@ internal static class Cli
             "engines" => Engines(options, host, output, errors),
             "config" => Config(options, host, output, errors),
             "run" => await RunRecipeAsync(options, host, output, errors, cancellationToken),
+            "stats" => Stats(options, host, output),
+            "batch" => await BatchAsync(options, host, output, errors, cancellationToken),
             _ => ListPresets(host, output),
         };
     }
@@ -618,6 +623,196 @@ internal static class Cli
             errors.WriteLine($"morfa: {path}: {ex.Message}");
             return UsageError;
         }
+    }
+
+    /// <summary>History totals from the same data as the Home dashboard.</summary>
+    private static int Stats(CliOptions options, CliHost host, TextWriter output)
+    {
+        var stats = Morfa.Domain.History.HistoryStats.Of(host.Store.History);
+        if (options.Json)
+        {
+            using var stream = new MemoryStream();
+            using (var json = new Utf8JsonWriter(stream, new JsonWriterOptions { Indented = true }))
+            {
+                json.WriteStartObject();
+                json.WriteNumber("format", 2);
+                json.WriteNumber("total", stats.Total);
+                json.WriteNumber("succeeded", stats.Succeeded);
+                json.WriteNumber("failed", stats.Failed);
+                json.WriteNumber("successRate", stats.SuccessRate);
+                json.WriteNumber("bytesIn", stats.BytesIn);
+                json.WriteNumber("bytesOut", stats.BytesOut);
+                if (stats.TopFormat is not null) json.WriteString("topFormat", stats.TopFormat); else json.WriteNull("topFormat");
+                if (stats.TopPreset is not null) json.WriteString("topPreset", stats.TopPreset); else json.WriteNull("topPreset");
+                json.WriteNumber("thisWeek", stats.ThisWeek);
+                json.WriteEndObject();
+            }
+            output.WriteLine(System.Text.Encoding.UTF8.GetString(stream.ToArray()));
+            return Success;
+        }
+        if (!options.Quiet)
+        {
+            output.WriteLine($"Conversions: {stats.Total} ({stats.Succeeded} succeeded, {stats.Failed} failed, {stats.SuccessRate:P0} successful)");
+            output.WriteLine($"Bytes: {stats.BytesIn} in, {stats.BytesOut} out");
+            output.WriteLine($"Top format: {stats.TopFormat ?? "-"}; top preset: {stats.TopPreset ?? "-"}");
+            output.WriteLine($"Last 7 days: {stats.ThisWeek}");
+        }
+        return Success;
+    }
+
+    private sealed class BatchJob
+    {
+        public required IReadOnlyList<string> Files { get; init; }
+        public string? To { get; init; }
+        public string? Preset { get; init; }
+        public string? Output { get; init; }
+    }
+
+    private static bool TryGet(JsonElement obj, string name, out JsonElement value)
+    {
+        foreach (var property in obj.EnumerateObject())
+        {
+            if (string.Equals(property.Name, name, StringComparison.OrdinalIgnoreCase))
+            {
+                value = property.Value;
+                return true;
+            }
+        }
+        value = default;
+        return false;
+    }
+
+    /// <summary>
+    /// Runs every job of a format-1 manifest in order. A failed job does not stop later jobs; the exit code is 1
+    /// when any file failed, 2 when the manifest itself is invalid.
+    /// </summary>
+    private static async Task<int> BatchAsync(CliOptions options, CliHost host, TextWriter output, TextWriter errors,
+        CancellationToken cancellationToken)
+    {
+        var path = options.Inputs[0];
+        List<BatchJob> jobs;
+        try
+        {
+            using var document = JsonDocument.Parse(File.ReadAllText(path));
+            var root = document.RootElement;
+            if (root.ValueKind != JsonValueKind.Object
+                || !TryGet(root, "format", out var formatEl) || formatEl.ValueKind != JsonValueKind.Number
+                || formatEl.GetInt32() != 1)
+            {
+                errors.WriteLine($"morfa: {path}: unsupported manifest format; expected 1.");
+                return UsageError;
+            }
+            if (!TryGet(root, "jobs", out var jobsEl) || jobsEl.ValueKind != JsonValueKind.Array || jobsEl.GetArrayLength() == 0)
+            {
+                errors.WriteLine($"morfa: {path}: the manifest has no jobs.");
+                return UsageError;
+            }
+            jobs = [];
+            var index = 0;
+            foreach (var jobEl in jobsEl.EnumerateArray())
+            {
+                if (jobEl.ValueKind != JsonValueKind.Object
+                    || !TryGet(jobEl, "files", out var filesEl) || filesEl.ValueKind != JsonValueKind.Array
+                    || filesEl.GetArrayLength() == 0)
+                {
+                    errors.WriteLine($"morfa: {path}: job {index} has no files.");
+                    return UsageError;
+                }
+                var to = TryGet(jobEl, "to", out var toEl) && toEl.ValueKind == JsonValueKind.String ? toEl.GetString() : null;
+                var presetName = TryGet(jobEl, "preset", out var presetEl) && presetEl.ValueKind == JsonValueKind.String ? presetEl.GetString() : null;
+                if ((to is null) == (presetName is null))
+                {
+                    errors.WriteLine($"morfa: {path}: job {index} needs exactly one of \"to\" or \"preset\".");
+                    return UsageError;
+                }
+                jobs.Add(new BatchJob
+                {
+                    Files = filesEl.EnumerateArray().Where(f => f.ValueKind == JsonValueKind.String).Select(f => f.GetString()!).ToList(),
+                    To = to,
+                    Preset = presetName,
+                    Output = TryGet(jobEl, "output", out var outputEl) && outputEl.ValueKind == JsonValueKind.String ? outputEl.GetString() : null,
+                });
+                index++;
+            }
+        }
+        catch (Exception ex) when (ex is JsonException or IOException or UnauthorizedAccessException or InvalidDataException
+            or ArgumentException or NotSupportedException or InvalidOperationException or FormatException)
+        {
+            errors.WriteLine($"morfa: {path}: {ex.Message}");
+            return UsageError;
+        }
+
+        var converted = 0;
+        var failed = 0;
+        var anyFailed = false;
+        for (var i = 0; i < jobs.Count; i++)
+        {
+            var job = jobs[i];
+            var jobOptions = new CliOptions
+            {
+                To = job.To,
+                Preset = job.Preset,
+                Recursive = options.Recursive,
+                Output = job.Output,
+            };
+            if (ResolvePreset(jobOptions, host, errors) is not { } preset)
+            {
+                anyFailed = true;
+                continue;
+            }
+            if (job.Output is not null)
+                UseFolder(preset, job.Output);
+            var missing = new List<string>();
+            var files = ExpandInputs(job.Files, options.Recursive, missing);
+            foreach (var item in missing)
+                errors.WriteLine($"morfa: job {i}: not found: {item}");
+            if (files.Count == 0)
+            {
+                anyFailed = true;
+                continue;
+            }
+            if (!options.Json && !options.Quiet)
+                output.WriteLine($"Job {i + 1}: {host.Texts.DisplayName(preset)}");
+            if (options.DryRun)
+            {
+                DryRun(files, preset, options, host, options.Json ? TextWriter.Null : output);
+                continue;
+            }
+            try
+            {
+                var result = await RunJobAsync(files, preset, host,
+                    options.Json || options.Quiet ? null : output, cancellationToken);
+                converted += result.Files.Count(f => f.State == FileState.Done);
+                var jobFailed = result.Files.Count(f => f.State is FileState.Failed or FileState.Cancelled);
+                failed += jobFailed;
+                if (jobFailed > 0)
+                    anyFailed = true;
+            }
+            catch (Exception ex) when (ex is IOException or InvalidDataException or InvalidOperationException or UnauthorizedAccessException)
+            {
+                errors.WriteLine($"morfa: job {i}: {ex.Message}");
+                anyFailed = true;
+            }
+        }
+
+        if (options.Json)
+        {
+            using var stream = new MemoryStream();
+            using (var json = new Utf8JsonWriter(stream, new JsonWriterOptions { Indented = true }))
+            {
+                json.WriteStartObject();
+                json.WriteNumber("format", 2);
+                json.WriteNumber("converted", converted);
+                json.WriteNumber("failed", failed);
+                json.WriteEndObject();
+            }
+            output.WriteLine(System.Text.Encoding.UTF8.GetString(stream.ToArray()));
+        }
+        else if (!options.Quiet && !options.DryRun)
+        {
+            output.WriteLine($"Converted {converted} file(s), {failed} failed.");
+        }
+        return anyFailed || failed > 0 ? SomeFailed : Success;
     }
 
     /// <summary>

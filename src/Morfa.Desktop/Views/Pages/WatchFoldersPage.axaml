@@ -40,7 +40,7 @@
                 <Button DockPanel.Dock="Right" Command="{Binding RemoveCommand}" ToolTip.Tip="{DynamicResource watch.remove}">
                   <PathIcon Width="14" Height="14" Data="{StaticResource Icon.Delete}" />
                 </Button>
-                <ToggleSwitch IsChecked="{Binding Enabled}" OnContent="{DynamicResource watch.enabled}" OffContent="{DynamicResource watch.enabled}" />
+                <ToggleSwitch IsChecked="{Binding Enabled}" OnContent="{DynamicResource watch.enabled}" OffContent="{DynamicResource watch.enabled}" AutomationProperties.Name="{DynamicResource watch.enabled}" />
                 <TextBlock Classes="muted" VerticalAlignment="Center" Margin="12,0" Text="{Binding Status}" TextTrimming="CharacterEllipsis" />
               </DockPanel>
 

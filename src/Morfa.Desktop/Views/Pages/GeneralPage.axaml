@@ -18,15 +18,15 @@
           </DockPanel>
           <DockPanel>
             <TextBlock Classes="label" VerticalAlignment="Center" Margin="0" Text="{DynamicResource general.start_with_system}" />
-            <ToggleSwitch DockPanel.Dock="Right" IsChecked="{Binding StartWithSystem}" />
+            <ToggleSwitch DockPanel.Dock="Right" IsChecked="{Binding StartWithSystem}" AutomationProperties.Name="{DynamicResource general.start_with_system}" />
           </DockPanel>
           <DockPanel IsVisible="{Binding SupportsDockVisibility}">
             <TextBlock Classes="label" VerticalAlignment="Center" Margin="0" Text="{DynamicResource general.show_in_dock}" />
-            <ToggleSwitch x:Name="ShowInDockSwitch" DockPanel.Dock="Right" IsChecked="{Binding ShowInDock}" />
+            <ToggleSwitch x:Name="ShowInDockSwitch" DockPanel.Dock="Right" IsChecked="{Binding ShowInDock}" AutomationProperties.Name="{DynamicResource general.show_in_dock}" />
           </DockPanel>
           <DockPanel IsVisible="{Binding SupportsDockVisibility}">
             <TextBlock Classes="label" VerticalAlignment="Center" Margin="0" Text="{DynamicResource general.show_menu_bar_icon}" />
-            <ToggleSwitch x:Name="ShowMenuBarIconSwitch" DockPanel.Dock="Right" IsChecked="{Binding ShowMenuBarIcon}" />
+            <ToggleSwitch x:Name="ShowMenuBarIconSwitch" DockPanel.Dock="Right" IsChecked="{Binding ShowMenuBarIcon}" AutomationProperties.Name="{DynamicResource general.show_menu_bar_icon}" />
           </DockPanel>
           <TextBlock Classes="caption" TextWrapping="Wrap" Text="{Binding DockStatus}"
                      IsVisible="{Binding DockStatus, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
@@ -37,7 +37,7 @@
           </DockPanel>
           <DockPanel IsVisible="{Binding HasSystemIntegration}">
             <TextBlock Classes="label" VerticalAlignment="Center" Margin="0" Text="{Binding ContextMenuText}" />
-            <ToggleSwitch DockPanel.Dock="Right" IsChecked="{Binding ContextMenu}" />
+            <ToggleSwitch DockPanel.Dock="Right" IsChecked="{Binding ContextMenu}" AutomationProperties.Name="{Binding ContextMenuText}" />
           </DockPanel>
           <TextBlock Classes="caption" TextWrapping="Wrap" Text="{Binding IntegrationMessage}"
                      IsVisible="{Binding IntegrationMessage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
@@ -74,12 +74,12 @@
           </StackPanel>
           <DockPanel>
             <TextBlock Classes="label" VerticalAlignment="Center" Margin="0" Text="{DynamicResource general.keep_dates}" />
-            <ToggleSwitch DockPanel.Dock="Right" IsChecked="{Binding KeepFileDates}" />
+            <ToggleSwitch DockPanel.Dock="Right" IsChecked="{Binding KeepFileDates}" AutomationProperties.Name="{DynamicResource general.keep_dates}" />
           </DockPanel>
           <TextBlock Classes="caption" TextWrapping="Wrap" Text="{DynamicResource general.keep_dates_hint}" Margin="0,-6,0,0" />
           <DockPanel>
             <TextBlock Classes="label" VerticalAlignment="Center" Margin="0" Text="{DynamicResource general.zip_geo}" />
-            <ToggleSwitch DockPanel.Dock="Right" IsChecked="{Binding ZipGeoResults}" />
+            <ToggleSwitch DockPanel.Dock="Right" IsChecked="{Binding ZipGeoResults}" AutomationProperties.Name="{DynamicResource general.zip_geo}" />
           </DockPanel>
           <TextBlock Classes="caption" TextWrapping="Wrap" Text="{DynamicResource general.zip_geo_hint}" Margin="0,-6,0,0" />
         </StackPanel>
@@ -111,7 +111,7 @@
           <TextBlock Classes="h2" Text="{DynamicResource general.history}" />
           <DockPanel>
             <TextBlock Classes="label" VerticalAlignment="Center" Margin="0" Text="{DynamicResource general.no_history}" />
-            <ToggleSwitch DockPanel.Dock="Right" IsChecked="{Binding NoHistory}" />
+            <ToggleSwitch DockPanel.Dock="Right" IsChecked="{Binding NoHistory}" AutomationProperties.Name="{DynamicResource general.no_history}" />
           </DockPanel>
           <DockPanel IsVisible="{Binding !NoHistory}">
             <TextBlock Classes="label" VerticalAlignment="Center" Margin="0" Text="{DynamicResource general.history_limit}" />

@@ -2,6 +2,7 @@
 
 using System.Text.Json;
 using Morfa.Domain.Conversion;
+using Morfa.Domain.History;
 using Morfa.Domain.Presets;
 using Morfa.Domain.Queue;
 using Morfa.Domain.Settings;
@@ -524,6 +525,109 @@ public sealed class CliTests : IDisposable
         (code, _, var errors) = await Run("engines", "pin", "ffmpeg", "   ");
         Assert.Equal(Cli.UsageError, code);
         Assert.Contains("non-empty", errors);
+    }
+
+    [Fact]
+    public async Task Stats_reports_seeded_history_as_json()
+    {
+        var store = new UserDataStore(_settings);
+        store.Load();
+        store.AddHistory(new HistoryEntry
+        {
+            JobId = "s1",
+            PresetName = "PNG",
+            PresetId = "png",
+            State = JobState.Completed,
+            Sources = ["a.jpg"],
+            Outputs = ["a.png"],
+            BytesIn = 100,
+            BytesOut = 40,
+            FinishedAt = DateTime.Now,
+        });
+        store.AddHistory(new HistoryEntry
+        {
+            JobId = "s2",
+            PresetName = "PDF",
+            PresetId = "pdf",
+            State = JobState.Failed,
+            Sources = ["b.jpg"],
+            Outputs = [],
+            FinishedAt = DateTime.Now,
+        });
+
+        var (code, output, errors) = await Run("stats", "--json");
+
+        Assert.Equal(Cli.Success, code);
+        Assert.Equal("", errors);
+        using var json = JsonDocument.Parse(output);
+        Assert.Equal(2, json.RootElement.GetProperty("total").GetInt32());
+        Assert.Equal(1, json.RootElement.GetProperty("succeeded").GetInt32());
+        Assert.Equal(1, json.RootElement.GetProperty("failed").GetInt32());
+        Assert.Equal("png", json.RootElement.GetProperty("topFormat").GetString());
+    }
+
+    [Fact]
+    public async Task Batch_runs_all_jobs_and_continues_after_a_failure()
+    {
+        var first = Png("one.png");
+        var bad = Path.Combine(_folder, "bad.xyz");
+        await File.WriteAllTextAsync(bad, "not a picture", TestContext.Current.CancellationToken);
+        var third = Png("two.png");
+        var manifest = Path.Combine(_folder, "jobs.json");
+        string J(string p) => p.Replace('\\', '/');
+        await File.WriteAllTextAsync(manifest, $$"""
+            { "format": 1, "jobs": [
+                { "files": ["{{J(first)}}"], "to": "jpg" },
+                { "files": ["{{J(bad)}}"], "to": "jpg" },
+                { "files": ["{{J(third)}}"], "to": "webp" }
+            ] }
+            """, TestContext.Current.CancellationToken);
+
+        var (code, output, _) = await Run("batch", manifest);
+
+        Assert.Equal(Cli.SomeFailed, code);
+        Assert.Contains("Job 1", output);
+        Assert.True(File.Exists(Path.Combine(_folder, "one.jpg")));
+        Assert.True(File.Exists(Path.Combine(_folder, "two.webp")));
+    }
+
+    [Fact]
+    public async Task Batch_dry_run_writes_nothing_and_a_bad_manifest_is_a_usage_error()
+    {
+        var source = Png("photo.png");
+        var manifest = Path.Combine(_folder, "jobs.json");
+        var sourceJson = source.Replace('\\', '/');
+        await File.WriteAllTextAsync(manifest, $$"""
+            { "format": 1, "jobs": [ { "files": ["{{sourceJson}}"], "to": "jpg" } ] }
+            """, TestContext.Current.CancellationToken);
+
+        var (code, output, _) = await Run("batch", manifest, "--dry-run");
+        Assert.Equal(Cli.Success, code);
+        Assert.Contains("Dry run", output);
+        Assert.False(File.Exists(Path.Combine(_folder, "photo.jpg")));
+
+        await File.WriteAllTextAsync(manifest, """{ "format": 99, "jobs": [] }""", TestContext.Current.CancellationToken);
+        (code, _, var errors) = await Run("batch", manifest);
+        Assert.Equal(Cli.UsageError, code);
+        Assert.Contains("unsupported manifest format", errors);
+    }
+
+    [Fact]
+    public async Task Completions_print_a_script_per_shell()
+    {
+        foreach (var shell in new[] { "powershell", "bash", "zsh" })
+        {
+            var (code, output, errors) = await Run("completions", shell);
+            Assert.Equal(Cli.Success, code);
+            Assert.Equal("", errors);
+            Assert.Contains("morfa", output);
+            Assert.Contains("convert", output);
+            Assert.Contains("--to", output);
+        }
+
+        var (badCode, _, badErrors) = await Run("completions", "fish");
+        Assert.Equal(Cli.UsageError, badCode);
+        Assert.Contains("Unknown shell", badErrors);
     }
 
     [Fact]

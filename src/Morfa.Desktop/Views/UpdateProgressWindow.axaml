@@ -19,7 +19,7 @@
           <TextBlock x:Name="VersionText" Classes="caption" TextWrapping="Wrap" />
         </StackPanel>
 
-        <ProgressBar x:Name="ProgressBar" Classes="soft" Minimum="0" Maximum="100" Height="6" Margin="0,4,0,2" />
+        <ProgressBar x:Name="ProgressBar" Classes="soft" Minimum="0" Maximum="100" Height="6" Margin="0,4,0,2" AutomationProperties.Name="{DynamicResource update.progress}" />
 
         <DockPanel>
           <TextBlock x:Name="PercentText" DockPanel.Dock="Right" Classes="caption" FontWeight="Medium" />
