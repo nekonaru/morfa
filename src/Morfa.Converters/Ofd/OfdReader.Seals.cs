@@ -1,6 +1,6 @@
 // Seals for OfdReader: an e-invoice's or a contract's seal is not drawn on the page but stored in its signature
 // (Signs/Sign_n/SignedValue.dat, GM/T 0031 SES_Signature, DER). The seal picture inside it - PNG, JPEG, GIF, BMP or a
-// small OFD package of its own (the red oval of 全国统一发票监制章 drawn with paths and rotated characters) - is shown
+// small OFD package of its own (the red oval of å…¨å›½ç»Ÿä¸€å‘ç¥¨ç›‘åˆ¶ç«  drawn with paths and rotated characters) - is shown
 // where the signature's StampAnnot puts it, floating over the text like the stamp on paper. The signature itself is
 // not checked: what is shown is the picture the file carries, not a verified seal.
 //
@@ -32,7 +32,7 @@ internal sealed partial class OfdReader
     private const int MaxSealObjects = 20_000;
 
     /// <summary>
-    /// Adds the seal of each signature (OFD.xml → Signatures.xml → Signature.xml) as a picture at its StampAnnot's
+    /// Adds the seal of each signature (OFD.xml â†’ Signatures.xml â†’ Signature.xml) as a picture at its StampAnnot's
     /// boundary on the page it names. A damaged signature part leaves its seal out; the document still converts.
     /// </summary>
     private void AddSeals(XElement ofd, List<PageContent> pages)
@@ -93,7 +93,7 @@ internal sealed partial class OfdReader
         }
     }
 
-    // ───────────────────────── DER ─────────────────────────
+    // â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ DER â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
     /// <summary>
     /// The picture data of a seal (SES_ESPictrueInfo: SEQUENCE { type IA5String, data OCTET STRING, width, height }),
@@ -165,7 +165,7 @@ internal sealed partial class OfdReader
         }
     }
 
-    // ───────────────────────── Drawing a seal OFD ─────────────────────────
+    // â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ Drawing a seal OFD â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
     /// <summary>The first page of a seal OFD drawn on a transparent PNG at its own size; null when it has none.</summary>
     private string? DrawSeal(byte[] zip)
@@ -272,7 +272,7 @@ internal sealed partial class OfdReader
                     continue;
                 var typeface = CadFonts.Layout(text[i].ToString(), primary) is [var run, ..] ? run.Typeface : primary;
                 using var font = CadFonts.CreateFont(typeface, (float)size);
-                canvas.DrawText(text[i].ToString(), (float)xs[i], (float)ys[i], font, paint);
+                canvas.DrawText(text[i].ToString(), (float)xs[i], (float)ys[i], SKTextAlign.Left, font, paint);
             }
         }
         canvas.Restore();
@@ -288,7 +288,7 @@ internal sealed partial class OfdReader
         var fill = Attr(element, "Fill") == "true" ? SkColor(ColorOf(Child(element, "FillColor")) ?? own.Fill ?? layer.Fill) ?? SKColors.Black : (SKColor?)null;
         var lineWidth = Number(Attr(element, "LineWidth")) ?? own.LineWidth ?? layer.LineWidth ?? 0.353;
 
-        using var path = new SKPath();
+        var builder = new SKPathBuilder();
         var tokens = data.Split([' ', '\t', '\r', '\n', ','], StringSplitOptions.RemoveEmptyEntries);
         float At(int i) => i < tokens.Length ? (float)(Number(tokens[i]) ?? 0) : 0;
         for (var i = 0; i < tokens.Length;)
@@ -296,28 +296,28 @@ internal sealed partial class OfdReader
             switch (tokens[i])
             {
                 case "S" or "M":
-                    path.MoveTo(At(i + 1), At(i + 2));
+                    builder.MoveTo(At(i + 1), At(i + 2));
                     i += 3;
                     break;
                 case "L":
-                    path.LineTo(At(i + 1), At(i + 2));
+                    builder.LineTo(At(i + 1), At(i + 2));
                     i += 3;
                     break;
                 case "Q":
-                    path.QuadTo(At(i + 1), At(i + 2), At(i + 3), At(i + 4));
+                    builder.QuadTo(At(i + 1), At(i + 2), At(i + 3), At(i + 4));
                     i += 5;
                     break;
                 case "B":
-                    path.CubicTo(At(i + 1), At(i + 2), At(i + 3), At(i + 4), At(i + 5), At(i + 6));
+                    builder.CubicTo(At(i + 1), At(i + 2), At(i + 3), At(i + 4), At(i + 5), At(i + 6));
                     i += 7;
                     break;
                 case "A":
-                    path.ArcTo(At(i + 1), At(i + 2), At(i + 3), At(i + 4) != 0 ? SKPathArcSize.Large : SKPathArcSize.Small,
+                    builder.ArcTo(At(i + 1), At(i + 2), At(i + 3), At(i + 4) != 0 ? SKPathArcSize.Large : SKPathArcSize.Small,
                         At(i + 5) != 0 ? SKPathDirection.Clockwise : SKPathDirection.CounterClockwise, At(i + 6), At(i + 7));
                     i += 8;
                     break;
                 case "C":
-                    path.Close();
+                    builder.Close();
                     i++;
                     break;
                 default:
@@ -326,6 +326,8 @@ internal sealed partial class OfdReader
             }
         }
 
+        using var path = builder.Detach();
+        builder.Dispose();
         Enter(canvas, element);
         if (fill is { } fillColor)
         {
@@ -353,7 +355,7 @@ internal sealed partial class OfdReader
         if (bitmap is null)
             return;
         Enter(canvas, element);
-        canvas.DrawBitmap(bitmap, new SKRect(0, 0, 1, 1));
+        canvas.DrawBitmap(bitmap, new SKRect(0, 0, 1, 1), SKSamplingOptions.Default);
         canvas.Restore();
     }
 }

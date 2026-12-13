@@ -267,9 +267,11 @@ internal static class CadRenderer
         var penWidth = stroke.WidthMm * page.UnitsPerMm;
         var wide = stroke.WorldWidth > 0 && stroke.WorldWidth * page.Scale > penWidth;
         var width = wide ? stroke.WorldWidth * page.Scale : penWidth;
-        using var path = new SKPath();
+        var builder = new SKPathBuilder();
         foreach (var figure in stroke.Figures)
-            AddFigure(path, figure, page);
+            AddFigure(builder, figure, page);
+        using var path = builder.Detach();
+        builder.Dispose();
         var dashes = PageDashes(stroke.Dashes, page);
         if (dashes is null)
         {
@@ -295,9 +297,11 @@ internal static class CadRenderer
 
     private static void DrawFill(SKCanvas canvas, FillPrimitive fill, PageLayout page)
     {
-        using var path = new SKPath { FillType = SKPathFillType.EvenOdd };
+        var builder = new SKPathBuilder { FillType = SKPathFillType.EvenOdd };
         foreach (var figure in fill.Figures)
-            AddFigure(path, figure, page, close: true);
+            AddFigure(builder, figure, page, close: true);
+        using var path = builder.Detach();
+        builder.Dispose();
         using var paint = new SKPaint { Color = fill.Color, Style = SKPaintStyle.Fill, IsAntialias = true };
         if (fill.GradientColor is { } second)
         {
@@ -315,15 +319,19 @@ internal static class CadRenderer
 
     private static void DrawHatchLines(SKCanvas canvas, HatchLinesPrimitive hatch, PageLayout page)
     {
-        using var clip = new SKPath { FillType = SKPathFillType.EvenOdd };
+        var clipBuilder = new SKPathBuilder { FillType = SKPathFillType.EvenOdd };
         foreach (var figure in hatch.Boundary)
-            AddFigure(clip, figure, page, close: true);
-        using var lines = new SKPath();
+            AddFigure(clipBuilder, figure, page, close: true);
+        using var clip = clipBuilder.Detach();
+        clipBuilder.Dispose();
+        var linesBuilder = new SKPathBuilder();
         foreach (var (a, b) in hatch.Lines)
         {
-            lines.MoveTo(page.Point(a));
-            lines.LineTo(page.Point(b));
+            linesBuilder.MoveTo(page.Point(a));
+            linesBuilder.LineTo(page.Point(b));
         }
+        using var lines = linesBuilder.Detach();
+        linesBuilder.Dispose();
         using var paint = Pen(hatch.Color, (float)(hatch.WidthMm * page.UnitsPerMm), wide: false);
         canvas.Save();
         canvas.ClipPath(clip, SKClipOperation.Intersect, antialias: true);
@@ -349,7 +357,7 @@ internal static class CadRenderer
         using var paint = new SKPaint { Color = text.Color, IsAntialias = true, Style = SKPaintStyle.Fill };
         canvas.Save();
         canvas.Concat(in matrix);
-        canvas.DrawText(text.Text, 0, 0, font, paint);
+        canvas.DrawText(text.Text, 0, 0, SKTextAlign.Left, font, paint);
         canvas.Restore();
     }
 
@@ -360,7 +368,7 @@ internal static class CadRenderer
         canvas.DrawCircle(page.Point(point.Location), radius, paint);
     }
 
-    private static void AddFigure(SKPath path, Figure figure, PageLayout page, bool close = false)
+    private static void AddFigure(SKPathBuilder path, Figure figure, PageLayout page, bool close = false)
     {
         path.MoveTo(page.Point(figure.Start));
         if (figure.Segments.Count == 0)
@@ -398,7 +406,7 @@ internal static class CadRenderer
     private static SKPath? Dash(SKPath source, float[] pattern)
     {
         var period = pattern.Sum(Math.Abs);
-        var result = new SKPath();
+        var result = new SKPathBuilder();
         using var measure = new SKPathMeasure(source, false, 1);
         do
         {
@@ -429,7 +437,9 @@ internal static class CadRenderer
             }
         }
         while (measure.NextContour());
-        return result;
+        var built = result.Detach();
+        result.Dispose();
+        return built;
     }
 
     private static SKPaint Pen(SKColor color, float width, bool wide) => new()
@@ -451,7 +461,8 @@ internal static class CadRenderer
     {
         private const int MaxPoints = 4096;
 
-        private readonly SKPath _path = new();
+        private readonly SKPathBuilder _path = new();
+        private int _points;
         private SKColor _color;
         private float _width;
         private bool _wide;
@@ -459,12 +470,13 @@ internal static class CadRenderer
 
         public void Add(SKPath path, SKColor color, float width, bool wide)
         {
-            if (!_empty && (color != _color || width != _width || wide != _wide || _path.PointCount > MaxPoints))
+            if (!_empty && (color != _color || width != _width || wide != _wide || _points > MaxPoints))
                 Flush();
             _color = color;
             _width = width;
             _wide = wide;
-            _path.AddPath(path);
+            _path.AddPath(path, SKPathAddMode.Append);
+            _points += path.PointCount;
             _empty = false;
         }
 
@@ -473,8 +485,10 @@ internal static class CadRenderer
             if (_empty)
                 return;
             using var paint = Pen(_color, _width, _wide);
-            canvas.DrawPath(_path, paint);
+            using var built = _path.Detach();
+            canvas.DrawPath(built, paint);
             _path.Reset();
+            _points = 0;
             _empty = true;
         }
 

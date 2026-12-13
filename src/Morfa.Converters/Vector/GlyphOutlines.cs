@@ -6,7 +6,7 @@ using System.Runtime.InteropServices;
 using HarfBuzzSharp;
 using Buffer = HarfBuzzSharp.Buffer;
 using SKFont = SkiaSharp.SKFont;
-using SKPath = SkiaSharp.SKPath;
+using SKPathBuilder = SkiaSharp.SKPathBuilder;
 using SKTextAlign = SkiaSharp.SKTextAlign;
 using SKTypeface = SkiaSharp.SKTypeface;
 
@@ -21,7 +21,7 @@ internal sealed class GlyphOutlines : IDisposable
     private readonly Dictionary<string, Font?> _shapers = new(StringComparer.Ordinal);
 
     /// <summary>Shapes <paramref name="text"/> and appends its glyph outlines, aligned at (<paramref name="x"/>, <paramref name="y"/>).</summary>
-    public bool AppendShaped(SKPath path, string text, SKFont font, float x, float y, SKTextAlign align)
+    public bool AppendShaped(SKPathBuilder path, string text, SKFont font, float x, float y, SKTextAlign align)
     {
         if (string.IsNullOrEmpty(text))
             return true;
@@ -58,11 +58,11 @@ internal sealed class GlyphOutlines : IDisposable
         return true;
     }
 
-    public static void AppendGlyph(SKPath path, SKFont font, ushort glyph, float x, float y)
+    public static void AppendGlyph(SKPathBuilder path, SKFont font, ushort glyph, float x, float y)
     {
         using var outline = font.GetGlyphPath(glyph);
         if (outline is { IsEmpty: false })
-            path.AddPath(outline, x, y);
+            path.AddPath(outline, SkiaSharp.SKMatrix.CreateTranslation(x, y));
     }
 
     /// <summary>A HarfBuzz font for the typeface (cached), or null when its font data can't be read.</summary>
