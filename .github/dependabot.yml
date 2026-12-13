@@ -6,6 +6,15 @@ updates:
     directory: /
     schedule: { interval: monthly }
     labels: [dependencies]
+    ignore:
+      # Magick.NET 15 dropped the macOS x64 native library the Intel package needs.
+      - dependency-name: "Magick.NET-Q8-AnyCPU"
+        versions: [">= 15.0.0"]
+        update-types: ["version-update:semver-major"]
+      # PDFsharp 6.5+ requires an account-bound community license key; Morfa is MIT.
+      - dependency-name: "PDFsharp"
+        versions: [">= 6.5.0"]
+        update-types: ["version-update:semver-minor", "version-update:semver-major"]
   - package-ecosystem: github-actions
     directory: /
     schedule: { interval: monthly }

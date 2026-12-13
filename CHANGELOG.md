@@ -2,6 +2,21 @@
 
 What changed in each version of Morfa. Newest version on top.
 
+## v2.1.0
+
+The command line is complete: statistics, batch manifests and shell completions join the CLI, and switches and progress bars announce their purpose.
+
+## New features
+
+- **CLI statistics.** `morfa stats` (with `--json`) reports conversions, success rate, bytes and top formats and presets from the same history as the Home dashboard.
+- **Batch manifests.** `morfa batch jobs.json` runs every job in a format-1 manifest in order, supports `--dry-run` and `--json`, and keeps going after a failed job.
+- **Shell completions.** `morfa completions powershell|bash|zsh` prints a completion script for the command.
+
+## Improvements
+
+- **Accessible switches and progress bars.** Settings switches, the watch folder toggle and progress bars carry screen-reader names.
+- **Quieter Dependabot.** Proposals for the blocked Magick.NET 15 and PDFsharp 6.5+ majors are ignored with the reasons recorded.
+
 ## v2.0.2
 
 Second perfection pass: the deferred major library updates land where they are safe, and icon-only buttons announce their names.

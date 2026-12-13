@@ -53,7 +53,7 @@
                         CommandParameter="{Binding}" ToolTip.Tip="{DynamicResource triggers.remove}">
                   <PathIcon Width="15" Height="15" Data="{StaticResource Icon.Delete}" />
                 </Button>
-                <ToggleSwitch DockPanel.Dock="Left" IsChecked="{Binding Enabled}" OnContent="" OffContent="" Margin="0,0,8,0" />
+                <ToggleSwitch DockPanel.Dock="Left" IsChecked="{Binding Enabled}" OnContent="" OffContent="" Margin="0,0,8,0" AutomationProperties.Name="{Binding Summary}" />
                 <Border Classes="badge ok" VerticalAlignment="Center" HorizontalAlignment="Left">
                   <TextBlock Text="{Binding Summary}" FontWeight="SemiBold" Foreground="{DynamicResource AccentStrongBrush}" />
                 </Border>

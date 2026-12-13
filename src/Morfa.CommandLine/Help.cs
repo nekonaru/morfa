@@ -17,6 +17,9 @@ internal static class Help
         "presets" => "Usage: morfa presets\n\nLists the presets saved in Morfa (built-in and your own).\n",
         "queue" => QueueText,
         "doctor" => DoctorText,
+        "stats" => "Usage: morfa stats [--json]\n\nPrints history totals: conversions, success rate, bytes in and out, top format and preset, and the last seven days.\n",
+        "batch" => BatchText,
+        "completions" => "Usage: morfa completions <powershell|bash|zsh>\n\nPrints a shell completion script for the morfa command.\n",
         "engines" => EnginesText,
         "config" => ConfigText,
         "run" => RunText,
@@ -36,6 +39,17 @@ internal static class Help
 
         Exports or restores settings, presets and profiles as one JSON file. No file contents,
         history outputs or PDF passwords are included. A newer bundle format is refused.
+
+        """;
+
+    private const string BatchText = """
+        Usage: morfa batch <manifest.json> [options]
+
+        Runs every job of a format-1 manifest in order:
+          { "format": 1, "jobs": [ { "files": ["a.png"], "to": "jpg" },
+                                   { "files": ["b.docx"], "preset": "to-pdf", "output": "out" } ] }
+        Each job gives exactly one of "to" or "preset". A failed job does not stop later jobs.
+        Options: --dry-run, --json, --quiet, --recursive.
 
         """;
 
@@ -77,6 +91,9 @@ internal static class Help
           morfa run recipe.json photo.png
           morfa engines list
           morfa config export backup.json
+          morfa stats
+          morfa batch jobs.json
+          morfa completions powershell
           morfa doctor
           morfa help [<command>]
           morfa version

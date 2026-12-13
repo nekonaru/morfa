@@ -97,7 +97,7 @@
               </Border.RenderTransform>
               <TextBlock Text="{Binding DownloadText}" FontSize="11" FontWeight="SemiBold" />
             </Border>
-            <ProgressBar Value="{Binding Progress}" Maximum="100" IsVisible="{Binding IsRunning}" />
+            <ProgressBar Value="{Binding Progress}" Maximum="100" IsVisible="{Binding IsRunning}" AutomationProperties.Name="{DynamicResource toast.progress}" />
             <DockPanel>
               <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="6">
                 <Button Content="{DynamicResource toast.cancel}" Command="{Binding CancelCommand}" IsVisible="{Binding IsRunning}" Padding="10,4" />
