@@ -2,6 +2,21 @@
 
 Apa yang berubah di setiap versi Morfa. Versi terbaru di paling atas.
 
+## v2.0.2
+
+Penyempurnaan kedua: update major library yang tertunda masuk bila aman, dan tombol ikon kini mengumumkan namanya.
+
+## Peningkatan
+
+- **SkiaSharp 4 dan Svg.Skia 5.2.5.** Kode gambar dimigrasi ke `SKPathBuilder` dan `SKFont`; build tetap nol warning.
+- **Engine lebih baru.** PDFtoImage 6, Unhwp 0.25, dan Microsoft.Extensions 11 diadopsi. Magick.NET tetap 14 karena 15 menghapus library native Intel macOS; PDFsharp tetap 6.2.4 karena 6.5 memerlukan license key akun.
+- **Tombol ikon aksesibel.** Tombol close, dismiss, move, dan remove berbentuk ikon di notifikasi, toast, dan editor kini punya nama screen reader.
+- **Tes lebih stabil.** Tes FBX byte-fuzz tidak lagi menuntut batas wall-clock di bawah beban paralel.
+
+## Perbaikan bug
+
+- **Memperbaiki kebocoran native builder** saat mengoutline teks shaped untuk output SVG.
+
 ## v2.0.1
 
 Penyempurnaan: library diperbarui dalam versi major yang sama, setiap action CI dipin ke commit, dan `main` dilindungi.
