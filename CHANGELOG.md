@@ -2,6 +2,15 @@
 
 What changed in each version of Morfa. Newest version on top.
 
+## v2.1.1
+
+Password protection and refreshed actions: saved PDF passwords are DPAPI-protected on Windows, and CI cache actions move to v6.1.0.
+
+## Improvements
+
+- **PDF passwords protected at rest on Windows.** Presets store the password DPAPI-protected (`passwordProtected`) instead of in clear text, including in the persistent queue file. Older builds ignore the new field safely.
+- **CI cache actions updated.** `actions/cache` steps move from the pinned v5 commit to v6.1.0, still pinned by full SHA.
+
 ## v2.1.0
 
 The command line is complete: statistics, batch manifests and shell completions join the CLI, and switches and progress bars announce their purpose.

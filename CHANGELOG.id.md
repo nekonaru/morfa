@@ -2,6 +2,15 @@
 
 Apa yang berubah di setiap versi Morfa. Versi terbaru di paling atas.
 
+## v2.1.1
+
+Proteksi kata sandi dan actions diperbarui: password PDF tersimpan dilindungi DPAPI di Windows, dan action cache CI naik ke v6.1.0.
+
+## Peningkatan
+
+- **Password PDF terlindungi saat tersimpan di Windows.** Preset menyimpan password yang dilindungi DPAPI (`passwordProtected`) bukan teks biasa, termasuk di file antrian persisten. Build lama mengabaikan field baru ini dengan aman.
+- **Action cache CI diperbarui.** Langkah `actions/cache` berpindah dari commit v5 yang dipin ke v6.1.0, tetap dipin dengan SHA penuh.
+
 ## v2.1.0
 
 Command line menjadi lengkap: statistik, manifest batch, dan completion shell bergabung ke CLI, serta switch dan progress bar mengumumkan tujuannya.
