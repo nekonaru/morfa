@@ -50,7 +50,7 @@ public sealed record JobSnapshot
             State = job.State.ToString(),
             Priority = 0,
             PresetDisplayName = job.PresetDisplayName,
-            Preset = JsonSerializer.Serialize(job.Preset, MorfaJsonContext.Default.Preset),
+            Preset = JsonSerializer.Serialize(PresetPasswordStorage.ForStorage(job.Preset), MorfaJsonContext.Default.Preset),
             Sources = [.. job.Sources],
             WatchRuleId = watchRuleId,
             Attempts = attempts,
@@ -72,6 +72,7 @@ public sealed record JobSnapshot
     {
         var preset = JsonSerializer.Deserialize(Preset, MorfaJsonContext.Default.Preset)
             ?? throw new InvalidDataException($"Queue job {Id} has no readable preset.");
+        PresetPasswordStorage.Restore(preset);
         var job = new ConversionJob(Sources, preset, PresetDisplayName)
         {
             Id = Id,
