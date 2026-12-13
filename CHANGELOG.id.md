@@ -2,6 +2,21 @@
 
 Apa yang berubah di setiap versi Morfa. Versi terbaru di paling atas.
 
+## v2.1.0
+
+Command line menjadi lengkap: statistik, manifest batch, dan completion shell bergabung ke CLI, serta switch dan progress bar mengumumkan tujuannya.
+
+## Fitur baru
+
+- **Statistik CLI.** `morfa stats` (dengan `--json`) melaporkan konversi, tingkat sukses, byte, format dan preset teratas dari riwayat yang sama dengan dashboard Home.
+- **Manifest batch.** `morfa batch jobs.json` menjalankan setiap job dalam manifest format 1 secara berurutan, mendukung `--dry-run` dan `--json`, serta tetap berjalan setelah job gagal.
+- **Completion shell.** `morfa completions powershell|bash|zsh` mencetak script completion untuk perintah ini.
+
+## Peningkatan
+
+- **Switch dan progress bar aksesibel.** Switch pengaturan, toggle watch folder, dan progress bar kini membawa nama screen reader.
+- **Dependabot lebih tenang.** Usulan major Magick.NET 15 dan PDFsharp 6.5+ yang diblokir diabaikan dengan alasan tercatat.
+
 ## v2.0.2
 
 Penyempurnaan kedua: update major library yang tertunda masuk bila aman, dan tombol ikon kini mengumumkan namanya.
