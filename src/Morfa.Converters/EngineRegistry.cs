@@ -52,6 +52,7 @@ public static class EngineRegistry
         new ArchiveConverter(),
         new VectorConverter(),
         new ChemistryConverter(),
+        new CanvasConverter(),
         new IcnsConverter(),
         new FontConverter(),
         new DocxWriterConverter(),
