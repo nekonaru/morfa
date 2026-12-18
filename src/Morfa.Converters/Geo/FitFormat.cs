@@ -174,8 +174,16 @@ internal static class FitFormat
 
     private static string Sport(byte value) => value switch
     {
-        0 => "generic", 1 => "running", 2 => "cycling", 5 => "swimming", 11 => "walking", 17 => "hiking",
-        21 => "rowing", 24 => "skiing", 35 => "paddling", _ => value.ToString(System.Globalization.CultureInfo.InvariantCulture),
+        0 => "generic",
+        1 => "running",
+        2 => "cycling",
+        5 => "swimming",
+        11 => "walking",
+        17 => "hiking",
+        21 => "rowing",
+        24 => "skiing",
+        35 => "paddling",
+        _ => value.ToString(System.Globalization.CultureInfo.InvariantCulture),
     };
 
     /// <summary>A position in degrees, or NaN for the "unknown" semicircle value.</summary>
