@@ -75,6 +75,7 @@ Morfa is inspired by, and builds on, [Filee](https://github.com/KnifeLemon/Filee
 | **Two sides to every donut** | Press Tab or turn the mouse wheel while it is open to flip it over to less common formats and tools |
 | **Crop before converting** | The Crop slice opens pictures one by one; drag the frame, pick a ratio, and only that part is saved |
 | **Cut a clip** | Cut a clip out of a video with a timeline, music, fades and silence removal |
+| **Sign a PDF** | Put a typed, drawn or pictured signature on a PDF page |
 
 ### Other ways in
 

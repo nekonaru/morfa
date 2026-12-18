@@ -85,7 +85,7 @@ public class BackFaceTests
 
         Assert.True(SettingsMigrations.ApplyToLibrary(45, presets, profiles));
 
-        Assert.Equal(["pdf-edit", "to-html", "zip-all"], pdf.BackPresetIds);
+        Assert.Equal(["pdf-edit", "tool-pdf-sign", "to-html", "zip-all"], pdf.BackPresetIds);
         Assert.All(new[] { "tool-pdf-crop", "tool-pdf-pages", "tool-pdf-add", "pdf-rotate-left", "pdf-rotate-right", "pdf-edit" },
             id => Assert.Single(presets, p => p.Id == id));
         Assert.False(SettingsMigrations.ApplyToLibrary(45, presets, profiles));

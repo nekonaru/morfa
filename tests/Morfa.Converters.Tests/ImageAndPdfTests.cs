@@ -1,7 +1,9 @@
 using ImageMagick;
+using Morfa.Converters.Pdf;
 using Morfa.Converters.Vector;
 using Morfa.Domain.Conversion;
 using Morfa.Domain.Presets;
+using PdfSharp.Pdf;
 using PdfSharp.Pdf.IO;
 using PDFtoImage;
 using SkiaSharp;
@@ -481,6 +483,49 @@ public class ImageAndPdfTests(EngineFixture fx) : IClassFixture<EngineFixture>
                     colour++;
             }
         Assert.Equal(0, colour);
+    }
+
+    [Fact]
+    public void A_typed_and_a_drawn_signature_are_drawn_on_the_chosen_page()
+    {
+        var dir = fx.NewFolder();
+        var pdf = Path.Combine(dir, "blank.pdf");
+        using (var document = new PdfDocument())
+        {
+            document.AddPage();
+            document.AddPage();
+            document.Save(pdf);
+        }
+
+        var typed = Path.Combine(dir, "typed.pdf");
+        PdfSigner.Sign(pdf, typed, 1, 40, 40, 200,
+            new SignatureStamp { Kind = SignatureKind.Typed, Text = "Morfa" }, CancellationToken.None);
+        var drawn = Path.Combine(dir, "drawn.pdf");
+        PdfSigner.Sign(pdf, drawn, 0, 40, 40, 200, new SignatureStamp
+        {
+            Kind = SignatureKind.Drawn,
+            Strokes = [[new SKPoint(0, 0.5f), new SKPoint(0.5f, 0.1f), new SKPoint(1, 0.5f)]],
+        }, CancellationToken.None);
+
+        var before0 = Marked(pdf, 0);
+        var before1 = Marked(pdf, 1);
+
+        Assert.True(Marked(typed, 1) > before1, "the typed signature is on page 2");
+        Assert.True(Marked(typed, 0) <= before0, "page 1 is unchanged");
+        Assert.True(Marked(drawn, 0) > before0, "the drawn signature is on page 1");
+        Assert.True(Marked(drawn, 1) <= before1, "page 2 is unchanged");
+    }
+
+    private static int Marked(string pdf, int page)
+    {
+        using var bitmap = Conversion.ToImage(File.ReadAllBytes(pdf), page, null,
+            new RenderOptions(Dpi: 72, BackgroundColor: SKColors.White));
+        var count = 0;
+        for (var y = 0; y < bitmap.Height; y++)
+            for (var x = 0; x < bitmap.Width; x++)
+                if (bitmap.GetPixel(x, y).Red < 200)
+                    count++;
+        return count;
     }
 
     [Fact]
