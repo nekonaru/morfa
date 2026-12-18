@@ -59,6 +59,7 @@ public static class EngineRegistry
         new PdfTablesConverter(),
         new EmlConverter(),
         new DataConverter(),
+        new PaletteConverter(),
         new SubtitleConverter(),
         new WicImageConverter(),
         new FfmpegConverter(loggers?.CreateLogger<FfmpegConverter>()),

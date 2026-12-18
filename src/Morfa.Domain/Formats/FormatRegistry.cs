@@ -173,6 +173,10 @@ public static class FormatRegistry
         // A browser's recorded network requests (HTTP Archive): JSON, read as one table row per request (issue #328).
         new("har", "HAR", FormatCategory.Data, ["har"], Writable: false),
         new("ics", "iCalendar", FormatCategory.Data, ["ics", "ical"]),
+        // Colour palettes: GIMP and Adobe tables are written, PAL (raw, JASC or RIFF) is read.
+        new("gpl", "GPL (GIMP palette)", FormatCategory.Data, ["gpl"]),
+        new("act", "ACT (Adobe Color Table)", FormatCategory.Data, ["act"]),
+        new("pal", "PAL (colour palette)", FormatCategory.Data, ["pal"], Writable: false),
 
         // E-books
         new("epub", "EPUB", FormatCategory.Ebook, ["epub"]),
