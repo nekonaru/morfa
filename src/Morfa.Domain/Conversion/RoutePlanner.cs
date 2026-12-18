@@ -107,7 +107,8 @@ public sealed class RoutePlanner
 
     public Route? Plan(string from, string to, bool frames = false, bool shaping = false, bool motionPhoto = false, bool livePhoto = false,
         bool ocr = false)
-    {        from = from.ToLowerInvariant();
+    {
+        from = from.ToLowerInvariant();
         to = to.ToLowerInvariant();
 
         if (ocr)
