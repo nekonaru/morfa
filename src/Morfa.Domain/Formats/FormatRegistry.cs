@@ -74,6 +74,8 @@ public static class FormatRegistry
         new("vsd", "VSD", FormatCategory.Vector, ["vsd", "vsdx"], Writable: false),
         // Tajima embroidery designs: the stitches drawn as lines (issue #397).
         new("dst", "DST", FormatCategory.Vector, ["dst"], Writable: false),
+        // MDL MOL 2D chemical structures, drawn as a picture.
+        new("mol", "MOL", FormatCategory.Vector, ["mol"], Writable: false),
         new("odg", "ODG", FormatCategory.Vector, ["odg"]),
         new("fodg", "FODG", FormatCategory.Vector, ["fodg"], Writable: false),
 
@@ -179,6 +181,10 @@ public static class FormatRegistry
         new("gpl", "GPL (GIMP palette)", FormatCategory.Data, ["gpl"]),
         new("act", "ACT (Adobe Color Table)", FormatCategory.Data, ["act"]),
         new("pal", "PAL (colour palette)", FormatCategory.Data, ["pal"], Writable: false),
+        // Biological sequence alignments (text).
+        new("fasta", "FASTA", FormatCategory.Data, ["fasta", "fa", "fas", "fna", "faa"]),
+        new("phy", "PHYLIP", FormatCategory.Data, ["phy", "phylip"]),
+        new("nex", "NEXUS", FormatCategory.Data, ["nex", "nxs", "nexus"]),
 
         // E-books
         new("epub", "EPUB", FormatCategory.Ebook, ["epub"]),
