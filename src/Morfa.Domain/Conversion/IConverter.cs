@@ -213,6 +213,23 @@ public interface ITextShapingCheck
     TextScripts ScanScripts(string sourcePath, string sourceFormat);
 }
 
+/// <summary>
+/// An engine that opens envelopes: files that wrap one file of another format, such as a signed .p7m around a PDF or
+/// a generic .bak around anything. <see cref="JobQueue"/> asks before planning, and plans the route from the format
+/// inside, so P7M → PDF → JPG is one conversion.
+/// </summary>
+public interface IEnvelopeOpener
+{
+    /// <summary>True for an envelope format this engine opens.</summary>
+    bool Opens(string format);
+
+    /// <summary>
+    /// The format id of the file inside <paramref name="path"/> (an envelope of <paramref name="format"/>). Throws
+    /// <see cref="ConversionRefusedException"/> when it can't be opened or holds nothing Morfa converts.
+    /// </summary>
+    string InnerFormat(string path, string format);
+}
+
 /// <summary>Merges several PDF files into one. Implemented by the PDF engine.</summary>
 public interface IPdfMerger
 {

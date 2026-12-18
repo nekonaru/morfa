@@ -138,6 +138,8 @@
   "error.conversion_failed": "The engine reported an error",
   "error.pdf_no_tables": "This PDF has no tables drawn with lines, so there is nothing to put in a spreadsheet. A scanned PDF has no text at all.",
   "error.pdf_password_gone": "The preset's PDF password isn't kept in the history, and the preset no longer has one. Convert the files again with a preset that has the password.",
+  "error.p7m_unknown_content": "This signed file holds nothing Morfa can convert, or its content cannot be read.",
+  "error.bak_unknown_content": "This backup holds nothing Morfa can recognise, so there is nothing to convert.",
   "error.ghostscript_missing": "This needs Ghostscript. Install it under Settings > Engines, then try again.",
   "error.web_download_failed": "Couldn't download the file",
   "error.web_page": "The link opens a web page, not a file. Morfa can't download a file that needs you to sign in: save it from the browser first",

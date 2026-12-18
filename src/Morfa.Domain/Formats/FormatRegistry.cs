@@ -113,6 +113,10 @@ public static class FormatRegistry
         new("pub", "PUB", FormatCategory.Document, ["pub"], Writable: false),
         new("eml", "EML", FormatCategory.Document, ["eml"]),
         new("msg", "MSG", FormatCategory.Document, ["msg"], Writable: false),
+        // A CMS signed envelope around one file (e-invoices, signed PDFs); the file inside is what converts.
+        new("p7m", "P7M", FormatCategory.Document, ["p7m"], Writable: false),
+        // A backup copy of another file; converted as what it holds.
+        new("bak", "BAK", FormatCategory.Document, ["bak"], Writable: false),
 
         // Korean word processor (Hancom)
         new("hwpx", "HWPX", FormatCategory.Hwp, ["hwpx"]),

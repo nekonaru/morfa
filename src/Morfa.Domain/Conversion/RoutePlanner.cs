@@ -79,10 +79,35 @@ public sealed class RoutePlanner
     /// edge to PDF, from the file itself or from a PNG of a picture Tesseract can't read, then the cheapest route from
     /// that PDF on. Without it those edges are never taken.
     /// </param>
-    public Route? Plan(string from, string to, bool frames = false, bool shaping = false, bool motionPhoto = false, bool livePhoto = false,
-        bool ocr = false)
+    /// <summary>
+    /// The route for an envelope (<see cref="IEnvelopeOpener"/>): the cheapest edge from <paramref name="from"/> to the
+    /// format inside it, <paramref name="through"/>, then the route from there to <paramref name="to"/> as
+    /// <see cref="Plan"/> finds it with the same options. Null when the envelope can't be opened to that format or the
+    /// file inside can't become <paramref name="to"/>.
+    /// </summary>
+    public Route? PlanThrough(string from, string through, string to, bool frames = false, bool shaping = false,
+        bool motionPhoto = false, bool livePhoto = false, bool ocr = false)
     {
         from = from.ToLowerInvariant();
+        through = through.ToLowerInvariant();
+        to = to.ToLowerInvariant();
+        var open = EdgesFrom(from)
+            .Where(e => e.Edge.To == through && e.Edge.To != from)
+            .OrderBy(e => e.Cost)
+            .FirstOrDefault();
+        if (open.Converter is null)
+            return null;
+        var step = new RouteStep(open.Converter, from, through);
+        if (through == to && !(frames || motionPhoto || livePhoto || ocr))
+            return new Route([step], open.Cost);
+        return Plan(through, to, frames, shaping, motionPhoto, livePhoto, ocr) is { } rest
+            ? new Route([step, .. rest.Steps], open.Cost + rest.Cost)
+            : null;
+    }
+
+    public Route? Plan(string from, string to, bool frames = false, bool shaping = false, bool motionPhoto = false, bool livePhoto = false,
+        bool ocr = false)
+    {        from = from.ToLowerInvariant();
         to = to.ToLowerInvariant();
 
         if (ocr)

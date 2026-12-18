@@ -19,6 +19,7 @@ using Morfa.Converters.Music;
 using Morfa.Converters.Ocr;
 using Morfa.Converters.Office;
 using Morfa.Converters.Pdf;
+using Morfa.Converters.Signed;
 using Morfa.Converters.Subtitles;
 using Morfa.Converters.Text;
 using Morfa.Converters.Vector;
@@ -55,6 +56,8 @@ public static class EngineRegistry
         new ChemistryConverter(),
         new CanvasConverter(),
         new MidiConverter(),
+        new P7mConverter(),
+        new BakConverter(),
         new IcnsConverter(),
         new FontConverter(),
         new DocxWriterConverter(),
