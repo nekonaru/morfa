@@ -196,6 +196,7 @@ public static class FormatRegistry
         new("fasta", "FASTA", FormatCategory.Data, ["fasta", "fa", "fas", "fna", "faa"]),
         new("phy", "PHYLIP", FormatCategory.Data, ["phy", "phylip"]),
         new("nex", "NEXUS", FormatCategory.Data, ["nex", "nxs", "nexus"]),
+        new("scel", "Sogou dictionary", FormatCategory.Data, ["scel"], Writable: false),
 
         // E-books
         new("epub", "EPUB", FormatCategory.Ebook, ["epub"]),

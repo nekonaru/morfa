@@ -58,6 +58,7 @@ public static class EngineRegistry
         new MidiConverter(),
         new P7mConverter(),
         new BakConverter(),
+        new SogouConverter(),
         new IcnsConverter(),
         new FontConverter(),
         new DocxWriterConverter(),
