@@ -47,15 +47,35 @@ public sealed class PdfSharpConverter : IConverter, IPdfMerger, IPdfFinisher, II
         Task.Run(() => PdfFinishing.Finish(path, options, cancellationToken), cancellationToken);
 
     public Task MergeAsync(IReadOnlyList<string> inputPaths, string outputPath, CancellationToken cancellationToken) =>
+        MergeAsync(inputPaths, outputPath, blankPageBetweenFiles: false, cancellationToken);
+
+    public Task MergeAsync(IReadOnlyList<string> inputPaths, string outputPath, bool blankPageBetweenFiles,
+        CancellationToken cancellationToken) =>
         Task.Run(() =>
         {
             using var output = new PdfDocument();
-            foreach (var input in inputPaths)
+            for (var i = 0; i < inputPaths.Count; i++)
             {
                 cancellationToken.ThrowIfCancellationRequested();
-                using var source = Open(input, PdfDocumentOpenMode.Import);
+                using var source = Open(inputPaths[i], PdfDocumentOpenMode.Import);
                 foreach (var page in source.Pages)
                     output.AddPage(page);
+                // A blank page between files, as large as the next file's first page, so printed pages alternate.
+                if (blankPageBetweenFiles && i < inputPaths.Count - 1)
+                {
+                    using var next = Open(inputPaths[i + 1], PdfDocumentOpenMode.Import);
+                    var blank = output.AddPage();
+                    if (next.PageCount > 0)
+                    {
+                        blank.Width = next.Pages[0].Width;
+                        blank.Height = next.Pages[0].Height;
+                    }
+                    else
+                    {
+                        blank.Width = output.Pages[^1].Width;
+                        blank.Height = output.Pages[^1].Height;
+                    }
+                }
             }
             output.Save(outputPath);
         }, cancellationToken);
@@ -151,34 +171,38 @@ public sealed class PdfSharpConverter : IConverter, IPdfMerger, IPdfFinisher, II
     /// <summary>PDF → PDF: split into single pages, extract a range, or rotate the complete document in place.</summary>
     private static IReadOnlyList<string> SplitOrExtract(ConversionStep step, IProgress<double>? progress, CancellationToken ct)
     {
+        var options = step.Preset.Pdf;
         using var source = Open(step.InputPath, PdfDocumentOpenMode.Import);
-        var pages = PageRange.Parse(step.Preset.Pdf.PageRange, source.PageCount);
         var written = new List<string>();
 
-        if (step.Preset.Pdf.SplitPages)
+        if (options.SplitPages)
         {
-            for (var i = 0; i < pages.Count; i++)
+            var groups = PageGroups.Of(options.PageRange, source.PageCount, options);
+            var suffixes = PageGroups.Suffixes(groups);
+            for (var i = 0; i < groups.Count; i++)
             {
                 ct.ThrowIfCancellationRequested();
                 using var single = new PdfDocument();
-                Rotate(single.AddPage(source.Pages[pages[i]]), step.Preset.Pdf.Rotation);
-                var path = step.Output.Allocate("pdf", $"_p{pages[i] + 1}");
+                foreach (var index in groups[i])
+                    Rotate(single.AddPage(source.Pages[index]), options.Rotation);
+                var path = step.Output.Allocate("pdf", suffixes[i]);
                 if (path is null)
                     continue;
                 single.Save(path);
                 written.Add(path);
-                progress?.Report((i + 1.0) / pages.Count);
+                progress?.Report((i + 1.0) / groups.Count);
             }
             return written;
         }
 
+        var pages = PageRange.Ordered(options.PageRange, source.PageCount);
         if (pages.SequenceEqual(Enumerable.Range(0, source.PageCount)))
         {
             var complete = step.Output.Allocate("pdf");
             if (complete is null)
                 return [];
             ct.ThrowIfCancellationRequested();
-            var degrees = RotationDegrees(step.Preset.Pdf.Rotation);
+            var degrees = RotationDegrees(options.Rotation);
             if (degrees == 0)
                 CopyWritable(step.InputPath, complete);
             else
@@ -189,7 +213,7 @@ public sealed class PdfSharpConverter : IConverter, IPdfMerger, IPdfFinisher, II
 
         using var extract = new PdfDocument();
         foreach (var index in pages)
-            Rotate(extract.AddPage(source.Pages[index]), step.Preset.Pdf.Rotation);
+            Rotate(extract.AddPage(source.Pages[index]), options.Rotation);
         var output = step.Output.Allocate("pdf");
         if (output is null)
             return [];
@@ -230,16 +254,19 @@ public sealed class PdfSharpConverter : IConverter, IPdfMerger, IPdfFinisher, II
         var parts = new List<(string Plain, string? Suffix)>();
         using (var source = Open(step.InputPath, PdfDocumentOpenMode.Import))
         {
-            var pages = PageRange.Parse(options.PageRange, source.PageCount);
+            var pages = PageRange.Ordered(options.PageRange, source.PageCount);
             if (options.SplitPages)
             {
-                foreach (var index in pages)
+                var groups = PageGroups.Of(options.PageRange, source.PageCount, options);
+                var suffixes = PageGroups.Suffixes(groups);
+                for (var i = 0; i < groups.Count; i++)
                 {
                     using var single = new PdfDocument();
-                    Rotate(single.AddPage(source.Pages[index]), options.Rotation);
-                    var path = Path.Combine(scratch, $"page-{index + 1}.pdf");
+                    foreach (var index in groups[i])
+                        Rotate(single.AddPage(source.Pages[index]), options.Rotation);
+                    var path = Path.Combine(scratch, $"part-{i}.pdf");
                     single.Save(path);
-                    parts.Add((path, $"_p{index + 1}"));
+                    parts.Add((path, suffixes[i]));
                 }
             }
             else if (pages.SequenceEqual(Enumerable.Range(0, source.PageCount)))

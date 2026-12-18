@@ -217,6 +217,14 @@ public interface ITextShapingCheck
 public interface IPdfMerger
 {
     Task MergeAsync(IReadOnlyList<string> inputPaths, string outputPath, CancellationToken cancellationToken);
+
+    /// <summary>
+    /// <see cref="MergeAsync(IReadOnlyList{string}, string, CancellationToken)"/>, optionally with a blank page between
+    /// the files so each one starts on a new page. The default ignores the blank pages, so simple test doubles and
+    /// older implementations keep working.
+    /// </summary>
+    Task MergeAsync(IReadOnlyList<string> inputPaths, string outputPath, bool blankPageBetweenFiles, CancellationToken cancellationToken) =>
+        MergeAsync(inputPaths, outputPath, cancellationToken);
 }
 
 /// <summary>

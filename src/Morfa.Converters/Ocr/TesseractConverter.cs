@@ -129,7 +129,7 @@ public sealed class TesseractConverter : IConverter
     {
         var bytes = await File.ReadAllBytesAsync(step.InputPath, cancellationToken);
         var hasText = PagesWithText(step.InputPath);
-        var pages = PageRange.Parse(step.Preset.Pdf.PageRange, hasText.Count);
+        var pages = PageRange.Ordered(step.Preset.Pdf.PageRange, hasText.Count);
         var scans = pages.Where(p => !hasText[p]).ToList();
         if (scans.Count == 0 && pages.Count == hasText.Count)
         {

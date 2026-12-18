@@ -391,4 +391,66 @@ public class ImageAndPdfTests(EngineFixture fx) : IClassFixture<EngineFixture>
         AssertDone(job);
         Assert.Equal(["pages_p2.pdf", "pages_p3.pdf"], job.Outputs.Select(Path.GetFileName).Order(StringComparer.Ordinal));
     }
+
+    [Fact]
+    public async Task Split_pdf_every_two_pages_and_in_equal_parts()
+    {
+        var dir = fx.NewFolder();
+        var pdf = (await fx.ConvertAsync([EngineFixture.MakeMultiPageTiff(dir, 5)], new Preset { TargetFormat = "pdf" })).Outputs.Single();
+
+        var every = await fx.ConvertAsync([pdf], new Preset
+        {
+            TargetFormat = "pdf",
+            Pdf = { SplitPages = true, SplitEvery = 2 },
+            Output = { Location = OutputLocation.Subfolder, SubfolderName = "every" },
+        });
+        AssertDone(every);
+        Assert.Equal(["pages_p1-2.pdf", "pages_p3-4.pdf", "pages_p5.pdf"],
+            every.Outputs.Select(Path.GetFileName).Order(StringComparer.Ordinal));
+
+        var parts = await fx.ConvertAsync([pdf], new Preset
+        {
+            TargetFormat = "pdf",
+            Pdf = { SplitPages = true, SplitParts = 2 },
+            Output = { Location = OutputLocation.Subfolder, SubfolderName = "parts" },
+        });
+        AssertDone(parts);
+        Assert.Equal(["pages_p1-3.pdf", "pages_p4-5.pdf"],
+            parts.Outputs.Select(Path.GetFileName).Order(StringComparer.Ordinal));
+        using var first = PdfReader.Open(parts.Outputs.Order(StringComparer.Ordinal).First(), PdfDocumentOpenMode.Import);
+        Assert.Equal(3, first.PageCount);
+    }
+
+    [Fact]
+    public async Task Reverse_range_puts_the_last_page_first()
+    {
+        var dir = fx.NewFolder();
+        var pdf = (await fx.ConvertAsync([EngineFixture.MakeMultiPageTiff(dir, 3)], new Preset { TargetFormat = "pdf" })).Outputs.Single();
+
+        var job = await fx.ConvertAsync([pdf], new Preset { TargetFormat = "pdf", Pdf = { PageRange = "reverse" } });
+
+        AssertDone(job);
+        using var output = PdfReader.Open(job.Outputs.Single(), PdfDocumentOpenMode.Import);
+        using var source = PdfReader.Open(pdf, PdfDocumentOpenMode.Import);
+        Assert.Equal(source.Pages[2].Height, output.Pages[0].Height);
+    }
+
+    [Fact]
+    public async Task Merging_with_blank_pages_adds_one_between_files()
+    {
+        var dir = fx.NewFolder();
+        var a = (await fx.ConvertAsync([EngineFixture.MakeMultiPageTiff(dir, 1)], new Preset { TargetFormat = "pdf" })).Outputs.Single();
+        var b = (await fx.ConvertAsync([EngineFixture.MakeMultiPageTiff(dir, 2)], new Preset { TargetFormat = "pdf" })).Outputs.Single();
+
+        var job = await fx.ConvertAsync([a, b], new Preset
+        {
+            TargetFormat = "pdf",
+            Pdf = { MergeIntoSingle = true, InsertBlankPageBetweenFiles = true },
+            Output = { FileNamePattern = "{name}_padded" },
+        });
+
+        AssertDone(job);
+        using var output = PdfReader.Open(job.Outputs.Single(), PdfDocumentOpenMode.Import);
+        Assert.Equal(4, output.PageCount);
+    }
 }

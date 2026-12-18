@@ -211,7 +211,7 @@ public sealed class GhostscriptConverter : IConverter, IImageTransformer
         try
         {
             using var document = PdfReader.Open(step.InputPath, PdfDocumentOpenMode.Import);
-            return PageRange.Parse(step.Preset.Pdf.PageRange, document.PageCount);
+            return PageRange.Ordered(step.Preset.Pdf.PageRange, document.PageCount);
         }
         catch (Exception ex) when (ex is not OperationCanceledException)
         {

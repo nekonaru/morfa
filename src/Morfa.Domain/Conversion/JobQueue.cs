@@ -307,7 +307,7 @@ public sealed class JobQueue : IAsyncDisposable
 
         try
         {
-            await _pdfMerger!.MergeAsync(inputs, output, job.CancellationToken);
+            await _pdfMerger!.MergeAsync(inputs, output, job.Preset.Pdf.InsertBlankPageBetweenFiles, job.CancellationToken);
             // Once for the merged PDF, so its pages are numbered through.
             await FinishPdfsAsync(job.Preset, [output], job.CancellationToken);
         }

@@ -5,6 +5,7 @@
 
 using CommunityToolkit.Mvvm.ComponentModel;
 using Morfa.Converters.Ocr;
+using Morfa.Domain.Conversion;
 using Morfa.Domain.Formats;
 using Morfa.Domain.Localization;
 using Morfa.Domain.Presets;
@@ -177,6 +178,10 @@ public sealed partial class PresetEditorViewModel : ObservableObject
         _renderDpi = _edit.Pdf.RenderDpi;
         _pageRange = _edit.Pdf.PageRange;
         _splitPages = _edit.Pdf.SplitPages;
+        _splitEvery = _edit.Pdf.SplitEvery;
+        _splitParts = _edit.Pdf.SplitParts;
+        _splitRanges = _edit.Pdf.SplitRanges;
+        _insertBlankPageBetweenFiles = _edit.Pdf.InsertBlankPageBetweenFiles;
         _combinePages = _edit.Pdf.CombinePages;
         _trimPageMargins = _edit.Pdf.TrimPageMargins;
         _splitTallImage = _edit.Pdf.SplitTallImage;
@@ -422,6 +427,10 @@ public sealed partial class PresetEditorViewModel : ObservableObject
     [ObservableProperty] private int _renderDpi;
     [ObservableProperty] private string _pageRange;
     [ObservableProperty] private bool _splitPages;
+    [ObservableProperty] private int _splitEvery;
+    [ObservableProperty] private int _splitParts;
+    [ObservableProperty] private bool _splitRanges;
+    [ObservableProperty] private bool _insertBlankPageBetweenFiles;
 
     [ObservableProperty, NotifyPropertyChangedFor(nameof(ShowPdfCompressionOptions))]
     private Choice<PdfCompression> _compressionLevel;
@@ -694,6 +703,10 @@ public sealed partial class PresetEditorViewModel : ObservableObject
         pdf.RenderDpi = Math.Clamp(RenderDpi, 36, 1200);
         pdf.PageRange = PageRange.Trim();
         pdf.SplitPages = SplitPages;
+        pdf.SplitEvery = Math.Clamp(SplitEvery, 0, PageGroups.MaxSize);
+        pdf.SplitParts = Math.Clamp(SplitParts, 0, PageGroups.MaxSize);
+        pdf.SplitRanges = SplitRanges;
+        pdf.InsertBlankPageBetweenFiles = InsertBlankPageBetweenFiles;
         pdf.CombinePages = CombinePages;
         pdf.TrimPageMargins = TrimPageMargins;
         pdf.SplitTallImage = SplitTallImage;
