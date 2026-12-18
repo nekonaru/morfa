@@ -14,6 +14,9 @@ internal sealed class ArchiveExtractor(SevenZip? sevenZip)
     [
         "zip", "jar", "7z", "rar", "tar", "tgz", "tbz2", "txz", "tar7z", "tz", "gz", "bz2", "xz", "lzma", "z",
         "cab", "cpio", "deb", "rpm", "dmg", "iso", "img", "lha", "arj",
+        // ZIP-shaped packages and other containers 7-Zip opens by content.
+        "mcpack", "mcaddon", "mcworld", "mctemplate", "mrpack", "nupkg", "zxp", "apks", "aab", "msix", "msi",
+        "split", "zst", "tzst",
     ];
 
     /// <summary>Formats read by Morfa's own code (lzip still needs 7-Zip's LZMA decoder).</summary>
@@ -23,7 +26,7 @@ internal sealed class ArchiveExtractor(SevenZip? sevenZip)
     public static IEnumerable<string> ReadableFormats => SevenZipFormats.Concat(BuiltInFormats);
 
     /// <summary>A TAR inside a compressed stream (or a 7z): unpacking the outer layer yields one .tar file.</summary>
-    private static readonly HashSet<string> TarWrapped = ["tgz", "tbz2", "txz", "tar7z", "tz", "tlz"];
+    private static readonly HashSet<string> TarWrapped = ["tgz", "tbz2", "txz", "tar7z", "tz", "tlz", "tzst"];
 
     /// <summary>Formats an RPM payload comes in (7-Zip shows it as one compressed CPIO file).</summary>
     private static readonly HashSet<string> RpmPayload = ["cpio", "gz", "bz2", "xz", "lzma", "z", "zst"];

@@ -53,6 +53,7 @@ public static class FormatRegistry
         // Read on Windows only, with its own codec (HDR screenshots of Windows are JPEG XR).
         new("jxr", "JPEG XR", FormatCategory.Image, ["jxr", "wdp", "hdp"], Writable: false),
         new("xcf", "XCF", FormatCategory.Image, ["xcf"], Writable: false),
+        new("kra", "Krita (KRA)", FormatCategory.Image, ["kra", "kra~"], Writable: false),
         // iPhone Live Photo as one ZIP (iCloud downloads): the photo, or its video with FFmpeg.
         new("livp", "Live Photo (LIVP)", FormatCategory.Image, ["livp"], Writable: false),
         new("raw", "RAW", FormatCategory.Image,
@@ -206,6 +207,7 @@ public static class FormatRegistry
 
         // Video
         new("mp4", "MP4", FormatCategory.Video, ["mp4"]),
+        new("m4s", "M4S", FormatCategory.Video, ["m4s"], Writable: false),
         new("m4v", "M4V", FormatCategory.Video, ["m4v"]),
         new("mov", "MOV", FormatCategory.Video, ["mov", "qt"]),
         new("mkv", "MKV", FormatCategory.Video, ["mkv"]),
@@ -238,6 +240,7 @@ public static class FormatRegistry
         new("mp3", "MP3", FormatCategory.Audio, ["mp3"]),
         new("m4a", "M4A", FormatCategory.Audio, ["m4a"]),
         new("m4b", "M4B", FormatCategory.Audio, ["m4b"]),
+        new("qta", "QTA", FormatCategory.Audio, ["qta"], Writable: false),
         new("aac", "AAC", FormatCategory.Audio, ["aac"]),
         new("wav", "WAV", FormatCategory.Audio, ["wav", "wave"]),
         new("flac", "FLAC", FormatCategory.Audio, ["flac"]),
@@ -296,6 +299,21 @@ public static class FormatRegistry
         new("arj", "ARJ", FormatCategory.Archive, ["arj"], Writable: false),
         new("alz", "ALZ", FormatCategory.Archive, ["alz"], Writable: false),
         new("egg", "EGG", FormatCategory.Archive, ["egg"], Writable: false),
+        // ZIP-shaped packages that 7-Zip opens as ZIP: app and game bundles, NuGet, Adobe extensions.
+        new("mcpack", "Minecraft pack", FormatCategory.Archive, ["mcpack"]),
+        new("mcaddon", "Minecraft add-on", FormatCategory.Archive, ["mcaddon"]),
+        new("mcworld", "Minecraft world", FormatCategory.Archive, ["mcworld"]),
+        new("mctemplate", "Minecraft template", FormatCategory.Archive, ["mctemplate"]),
+        new("mrpack", "Modrinth modpack", FormatCategory.Archive, ["mrpack"]),
+        new("nupkg", "NUPKG (NuGet package)", FormatCategory.Archive, ["nupkg", "snupkg"], Writable: false),
+        new("zxp", "ZXP (Adobe extension)", FormatCategory.Archive, ["zxp"], Writable: false),
+        new("apks", "APKS (Android split APKs)", FormatCategory.Archive, ["apks", "xapk", "apkm"], Writable: false),
+        new("aab", "AAB (Android App Bundle)", FormatCategory.Archive, ["aab"], Writable: false),
+        new("msix", "MSIX / AppX (Windows app package)", FormatCategory.Archive, ["msix", "appx", "msixbundle", "appxbundle"], Writable: false),
+        new("msi", "MSI (Windows Installer)", FormatCategory.Archive, ["msi"], Writable: false),
+        new("split", "Split archive", FormatCategory.Archive, ["001", "7z.001", "zip.001", "tar.001"], Writable: false),
+        new("zst", "ZST", FormatCategory.Archive, ["zst"], Writable: false),
+        new("tzst", "TAR.ZST", FormatCategory.Archive, ["tar.zst", "tzst"], Writable: false),
         new(Folder, "Folder", FormatCategory.Archive, [""]),
 
         // CAD

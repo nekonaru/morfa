@@ -22,6 +22,8 @@ internal static class ImageEncoder
         "jxl", "jp2", "psd", "psb", "tga", "ppm", "xcf", "raw",
         "apng", "mng", "qoi", "dds", "pcx", "cur", "xpm", "xbm", "wbmp", "pam", "pfm", "sgi", "ras", "miff",
         "dcm", "pcd", "exr", "hdr", "fits",
+        // Krita documents are ZIPs with a merged picture; ImageReader extracts it.
+        "kra",
     ];
 
     /// <summary>Vector metafiles ImageMagick rasterizes (Windows only: it uses GDI+).</summary>

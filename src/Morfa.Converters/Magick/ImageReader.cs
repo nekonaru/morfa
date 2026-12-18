@@ -31,6 +31,8 @@ internal static class ImageReader
             return ReadLivePhoto(path, preset);
         if (formatId == "fits")
             return [FitsRendering.ToMagick(Fits.Read(path), preset.Image.FitsDebayer)];
+        if (formatId == "kra")
+            return ReadKra(path);
 
         var images = new MagickImageCollection();
         var settings = Settings(formatId, preset);
@@ -171,6 +173,29 @@ internal static class ImageReader
     }
 
     /// <summary>Width and height of an XCF document ("gimp xcf " magic, version, NUL, then two big-endian uint32).</summary>
+    /// <summary>The merged picture of a Krita document (a ZIP): its merged image, else its preview.</summary>
+    private static MagickImageCollection ReadKra(string path)
+    {
+        using var zip = System.IO.Compression.ZipFile.OpenRead(path);
+        var entry = zip.GetEntry("mergedimage.png") ?? zip.GetEntry("preview.png")
+            ?? throw new InvalidDataException("This Krita document has no merged picture to convert.");
+        using var stream = entry.Open();
+        using var memory = new MemoryStream();
+        stream.CopyTo(memory);
+        memory.Position = 0;
+        var images = new MagickImageCollection();
+        try
+        {
+            images.Read(memory, MagickFormat.Png);
+        }
+        catch
+        {
+            images.Dispose();
+            throw;
+        }
+        return images;
+    }
+
     internal static (uint Width, uint Height)? XcfCanvasSize(string path)
     {
         Span<byte> header = stackalloc byte[22];
