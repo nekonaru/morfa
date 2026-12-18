@@ -183,7 +183,13 @@ internal static class MolDepiction
     {
         var hydrogen = atom.Symbol == "C" ? 0 : Math.Max(0, (atom.Symbol switch
         {
-            "N" => 3, "O" => 2, "S" => 2, "P" => 3, "B" => 3, "F" or "Cl" or "Br" or "I" => 1, _ => 0,
+            "N" => 3,
+            "O" => 2,
+            "S" => 2,
+            "P" => 3,
+            "B" => 3,
+            "F" or "Cl" or "Br" or "I" => 1,
+            _ => 0,
         } + atom.Charge) - bonds);
         var core = atom.Symbol + (hydrogen == 1 ? "H" : hydrogen > 1 ? $"H{hydrogen}" : "");
         if (atom.Symbol == "C" && atom.Charge == 0 && atom.Isotope == 0 && bonds > 0)
