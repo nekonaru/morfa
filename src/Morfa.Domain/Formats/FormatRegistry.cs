@@ -379,6 +379,7 @@ public static class FormatRegistry
         new("gpx", "GPX", FormatCategory.Geo, ["gpx"]),
         new("shp", "Shapefile", FormatCategory.Geo, ["shp"]),
         new("osm", "OpenStreetMap", FormatCategory.Geo, ["osm"], Writable: false),
+        new("fit", "Garmin FIT", FormatCategory.Geo, ["fit"], Writable: false),
     ];
 
     private static readonly Dictionary<string, FileFormat> ById =

@@ -35,6 +35,8 @@ public sealed class GeoConverter(ILogger? logger = null) : IConverter
         .. Formats.Select(format => new ConversionEdge("csv", format)),
         // OpenStreetMap extracts are read only: GeoJSON, KML, GPX, Shapefile or CSV out.
         .. new[] { "geojson", "kml", "gpx", "shp", "csv" }.Select(target => new ConversionEdge("osm", target)),
+        // Garmin FIT activities and courses: the track and its points out.
+        .. new[] { "geojson", "kml", "gpx", "shp", "csv" }.Select(target => new ConversionEdge("fit", target)),
     ];
 
     public EngineStatus GetStatus() => EngineStatus.Available("GeoJSON, KML, KMZ, GPX, Shapefile ↔ each other and CSV",
@@ -79,6 +81,7 @@ public sealed class GeoConverter(ILogger? logger = null) : IConverter
         "shp" => ShapefileFormat.Read(step.InputPath, cancellationToken),
         "csv" => GeoCsvFormat.Read(step.InputPath, cancellationToken),
         "osm" => OsmFormat.Read(step.InputPath, cancellationToken),
+        "fit" => FitFormat.Read(step.InputPath, cancellationToken),
         _ => throw new NotSupportedException($"{step.From} is not a geospatial format."),
     };
 
