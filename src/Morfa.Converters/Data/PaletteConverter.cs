@@ -18,7 +18,7 @@ public sealed class PaletteConverter : IConverter
         [.. Readable.SelectMany(from => Written.Select(to => new ConversionEdge(from, to)))];
 
     public EngineStatus GetStatus() =>
-        EngineStatus.Available("GPL, ACT and PAL palettes ↔ each other, to a hex list and to a swatch picture");
+        EngineStatus.Available("GPL, ACT and PAL palettes ↔ each other, to a hex list and to a swatch picture", EngineVersions.BuiltIn);
 
     public Task<IReadOnlyList<string>> ConvertAsync(ConversionStep step, IProgress<double>? progress, CancellationToken cancellationToken) =>
         Task.Run<IReadOnlyList<string>>(() =>

@@ -15,7 +15,7 @@ public sealed class ChemistryConverter : IConverter
 
     public IReadOnlyList<ConversionEdge> Edges { get; } = [new("mol", "png")];
 
-    public EngineStatus GetStatus() => EngineStatus.Available("MDL MOL (V2000) → structure picture");
+    public EngineStatus GetStatus() => EngineStatus.Available("MDL MOL (V2000) → structure picture", EngineVersions.BuiltIn);
 
     public Task<IReadOnlyList<string>> ConvertAsync(ConversionStep step, IProgress<double>? progress, CancellationToken cancellationToken) =>
         Task.Run<IReadOnlyList<string>>(() =>

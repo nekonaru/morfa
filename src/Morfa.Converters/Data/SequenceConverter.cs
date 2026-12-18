@@ -18,7 +18,7 @@ public sealed class SequenceConverter : IConverter
         [.. Formats.SelectMany(from => Formats.Where(to => to != from).Select(to => new ConversionEdge(from, to)))];
 
     public EngineStatus GetStatus() =>
-        EngineStatus.Available("FASTA, PHYLIP and NEXUS sequence alignments ↔ each other");
+        EngineStatus.Available("FASTA, PHYLIP and NEXUS sequence alignments ↔ each other", EngineVersions.BuiltIn);
 
     public Task<IReadOnlyList<string>> ConvertAsync(ConversionStep step, IProgress<double>? progress, CancellationToken cancellationToken) =>
         Task.Run<IReadOnlyList<string>>(() =>

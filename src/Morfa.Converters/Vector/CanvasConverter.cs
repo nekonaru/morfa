@@ -15,7 +15,7 @@ public sealed class CanvasConverter : IConverter
 
     public IReadOnlyList<ConversionEdge> Edges { get; } = [new("canvas", "md")];
 
-    public EngineStatus GetStatus() => EngineStatus.Available("Obsidian boards → Markdown");
+    public EngineStatus GetStatus() => EngineStatus.Available("Obsidian boards → Markdown", EngineVersions.BuiltIn);
 
     public Task<IReadOnlyList<string>> ConvertAsync(ConversionStep step, IProgress<double>? progress, CancellationToken cancellationToken) =>
         Task.Run<IReadOnlyList<string>>(() =>
