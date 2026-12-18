@@ -37,6 +37,8 @@ public sealed class PdfSharpConverter : IConverter, IPdfMerger, IPdfFinisher, II
 
     public Task<IReadOnlyList<string>> ConvertAsync(ConversionStep step, IProgress<double>? progress, CancellationToken cancellationToken) =>
         step.From != "pdf" ? Task.Run(() => ImageToPdf(step, progress, cancellationToken), cancellationToken)
+        : step.Preset.Pdf is { PagesPerSheet: > 1 }
+            ? Task.Run(() => Sheets(step, progress, cancellationToken), cancellationToken)
         : step.Preset.Pdf is { Compression: PdfCompression.None, RemoveMetadata: true, SplitPages: false, PageRange: "" }
             ? Task.Run(() => WithoutMetadata(step, progress, cancellationToken), cancellationToken)
         : step.Preset.Pdf.Compression == PdfCompression.None ? Task.Run(() => SplitOrExtract(step, progress, cancellationToken), cancellationToken)
@@ -165,6 +167,21 @@ public sealed class PdfSharpConverter : IConverter, IPdfMerger, IPdfFinisher, II
         {
             if (item is PdfDictionary dictionary && dictionary.Elements.ContainsKey("/Metadata"))
                 dictionary.Elements.Remove("/Metadata");
+        }
+    }
+
+    /// <summary>PDF → PDF with several pages on one sheet (<see cref="PdfOptions.PagesPerSheet"/>).</summary>
+    private static IReadOnlyList<string> Sheets(ConversionStep step, IProgress<double>? progress, CancellationToken ct)
+    {
+        using (var source = Open(step.InputPath, PdfDocumentOpenMode.Import))
+        {
+            var pages = PageRange.Ordered(step.Preset.Pdf.PageRange, source.PageCount);
+            var output = step.Output.Allocate("pdf");
+            if (output is null)
+                return [];
+            PdfNUp.Write(step.InputPath, output, pages, step.Preset.Pdf, ct);
+            progress?.Report(1);
+            return [output];
         }
     }
 

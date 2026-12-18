@@ -436,6 +436,23 @@ public class ImageAndPdfTests(EngineFixture fx) : IClassFixture<EngineFixture>
     }
 
     [Fact]
+    public async Task Several_pages_fit_on_one_sheet()
+    {
+        var dir = fx.NewFolder();
+        var pdf = (await fx.ConvertAsync([EngineFixture.MakeMultiPageTiff(dir, 4)], new Preset { TargetFormat = "pdf" })).Outputs.Single();
+
+        var job = await fx.ConvertAsync([pdf], new Preset
+        {
+            TargetFormat = "pdf",
+            Pdf = { PagesPerSheet = 4, PageSize = PdfPageSize.A4, MarginMm = 10 },
+        });
+
+        AssertDone(job);
+        using var output = PdfReader.Open(job.Outputs.Single(), PdfDocumentOpenMode.Import);
+        Assert.Equal(1, output.PageCount); // four pages on one sheet
+    }
+
+    [Fact]
     public async Task Merging_with_blank_pages_adds_one_between_files()
     {
         var dir = fx.NewFolder();

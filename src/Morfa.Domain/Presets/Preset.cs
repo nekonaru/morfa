@@ -517,6 +517,19 @@ public sealed class PdfOptions
     /// <summary>Merging several files into one PDF: a blank page between them, so each file starts on a new page.</summary>
     public bool InsertBlankPageBetweenFiles { get; set; }
 
+    /// <summary>
+    /// For PDF → PDF: put this many pages on each sheet (2, 4, 6, 8, 9, 16, ...), a handout or a print of several
+    /// pages on one. 0 or 1 keeps one page per sheet. The sheet is <see cref="PageSize"/> with <see cref="MarginMm"/>
+    /// around it and <see cref="SheetGapMm"/> between the pages.
+    /// </summary>
+    public int PagesPerSheet { get; set; }
+
+    /// <summary>With <see cref="PagesPerSheet"/>: the space between pages in millimetres.</summary>
+    public double SheetGapMm { get; set; } = 5;
+
+    /// <summary>With <see cref="PagesPerSheet"/>: a thin line around each page.</summary>
+    public bool SheetBorders { get; set; }
+
     /// <summary>For PDF → PDF: rotate every selected page without rendering it.</summary>
     [JsonConverter(typeof(LenientEnumJsonConverter<PdfRotation>))]
     public PdfRotation Rotation { get; set; }

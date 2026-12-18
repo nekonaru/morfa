@@ -182,6 +182,9 @@ public sealed partial class PresetEditorViewModel : ObservableObject
         _splitParts = _edit.Pdf.SplitParts;
         _splitRanges = _edit.Pdf.SplitRanges;
         _insertBlankPageBetweenFiles = _edit.Pdf.InsertBlankPageBetweenFiles;
+        _pagesPerSheet = _edit.Pdf.PagesPerSheet;
+        _sheetGapMm = _edit.Pdf.SheetGapMm;
+        _sheetBorders = _edit.Pdf.SheetBorders;
         _combinePages = _edit.Pdf.CombinePages;
         _trimPageMargins = _edit.Pdf.TrimPageMargins;
         _splitTallImage = _edit.Pdf.SplitTallImage;
@@ -431,6 +434,9 @@ public sealed partial class PresetEditorViewModel : ObservableObject
     [ObservableProperty] private int _splitParts;
     [ObservableProperty] private bool _splitRanges;
     [ObservableProperty] private bool _insertBlankPageBetweenFiles;
+    [ObservableProperty] private int _pagesPerSheet;
+    [ObservableProperty] private double _sheetGapMm;
+    [ObservableProperty] private bool _sheetBorders;
 
     [ObservableProperty, NotifyPropertyChangedFor(nameof(ShowPdfCompressionOptions))]
     private Choice<PdfCompression> _compressionLevel;
@@ -707,6 +713,9 @@ public sealed partial class PresetEditorViewModel : ObservableObject
         pdf.SplitParts = Math.Clamp(SplitParts, 0, PageGroups.MaxSize);
         pdf.SplitRanges = SplitRanges;
         pdf.InsertBlankPageBetweenFiles = InsertBlankPageBetweenFiles;
+        pdf.PagesPerSheet = Math.Clamp(PagesPerSheet, 0, 16);
+        pdf.SheetGapMm = Math.Clamp(SheetGapMm, 0, 50);
+        pdf.SheetBorders = SheetBorders;
         pdf.CombinePages = CombinePages;
         pdf.TrimPageMargins = TrimPageMargins;
         pdf.SplitTallImage = SplitTallImage;

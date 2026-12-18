@@ -359,6 +359,18 @@
         </Grid>
         <CheckBox Content="{DynamicResource presets.split_ranges}" IsChecked="{Binding SplitRanges}"
                   IsVisible="{Binding SplitPages}" Margin="28,0,0,0" />
+        <Grid ColumnDefinitions="*,12,*" IsVisible="{Binding ShowPdfSplit}">
+          <StackPanel>
+            <TextBlock Classes="label" Text="{DynamicResource presets.pages_per_sheet}" />
+            <NumericUpDown Value="{Binding PagesPerSheet}" Minimum="0" Maximum="16" Increment="1" FormatString="0" />
+          </StackPanel>
+          <StackPanel Grid.Column="2" IsVisible="{Binding PagesPerSheet}">
+            <TextBlock Classes="label" Text="{DynamicResource presets.sheet_gap}" />
+            <NumericUpDown Value="{Binding SheetGapMm}" Minimum="0" Maximum="50" Increment="1" FormatString="0" />
+          </StackPanel>
+        </Grid>
+        <CheckBox Content="{DynamicResource presets.sheet_borders}" IsChecked="{Binding SheetBorders}"
+                  IsVisible="{Binding PagesPerSheet}" Margin="28,0,0,0" />
         <TextBlock Classes="caption" TextWrapping="Wrap" Text="{DynamicResource presets.pdf_tables_note}" IsVisible="{Binding ShowPdfTablesNote}" />
         <!-- PDF → PDF: make the file smaller -->
         <StackPanel Spacing="2" IsVisible="{Binding ShowPdfCompression}">
