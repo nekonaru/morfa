@@ -33,6 +33,8 @@ public sealed class GeoConverter(ILogger? logger = null) : IConverter
         new("geojson", "geojson"),
         .. Formats.Select(format => new ConversionEdge(format, "csv")),
         .. Formats.Select(format => new ConversionEdge("csv", format)),
+        // OpenStreetMap extracts are read only: GeoJSON, KML, GPX, Shapefile or CSV out.
+        .. new[] { "geojson", "kml", "gpx", "shp", "csv" }.Select(target => new ConversionEdge("osm", target)),
     ];
 
     public EngineStatus GetStatus() => EngineStatus.Available("GeoJSON, KML, KMZ, GPX, Shapefile ↔ each other and CSV",
@@ -76,6 +78,7 @@ public sealed class GeoConverter(ILogger? logger = null) : IConverter
         "gpx" => GpxFormat.Read(step.InputPath, cancellationToken),
         "shp" => ShapefileFormat.Read(step.InputPath, cancellationToken),
         "csv" => GeoCsvFormat.Read(step.InputPath, cancellationToken),
+        "osm" => OsmFormat.Read(step.InputPath, cancellationToken),
         _ => throw new NotSupportedException($"{step.From} is not a geospatial format."),
     };
 

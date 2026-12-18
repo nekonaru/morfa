@@ -369,6 +369,7 @@ public static class FormatRegistry
         new("kmz", "KMZ", FormatCategory.Geo, ["kmz"]),
         new("gpx", "GPX", FormatCategory.Geo, ["gpx"]),
         new("shp", "Shapefile", FormatCategory.Geo, ["shp"]),
+        new("osm", "OpenStreetMap", FormatCategory.Geo, ["osm"], Writable: false),
     ];
 
     private static readonly Dictionary<string, FileFormat> ById =
