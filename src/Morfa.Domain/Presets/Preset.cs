@@ -530,6 +530,12 @@ public sealed class PdfOptions
     /// <summary>With <see cref="PagesPerSheet"/>: a thin line around each page.</summary>
     public bool SheetBorders { get; set; }
 
+    /// <summary>
+    /// For PDF → PDF: make every page grayscale (through Ghostscript, which must be installed). Off by default, so a
+    /// preset saved before it reads unchanged.
+    /// </summary>
+    public bool Grayscale { get; set; }
+
     /// <summary>For PDF → PDF: rotate every selected page without rendering it.</summary>
     [JsonConverter(typeof(LenientEnumJsonConverter<PdfRotation>))]
     public PdfRotation Rotation { get; set; }

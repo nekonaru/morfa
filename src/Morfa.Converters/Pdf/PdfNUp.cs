@@ -1,10 +1,10 @@
 // Puts several PDF pages on one sheet (N-up): the pages of a PDF drawn scaled into a grid, for handouts and
 // printing several pages on one sheet.
 
+using Morfa.Domain.Presets;
 using PdfSharp.Drawing;
 using PdfSharp.Pdf;
 using PdfSharp.Pdf.IO;
-using Morfa.Domain.Presets;
 
 namespace Morfa.Converters.Pdf;
 

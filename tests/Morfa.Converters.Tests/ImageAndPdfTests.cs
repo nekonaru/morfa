@@ -1,7 +1,12 @@
 using ImageMagick;
+using Morfa.Converters.Vector;
 using Morfa.Domain.Conversion;
 using Morfa.Domain.Presets;
 using PdfSharp.Pdf.IO;
+using PDFtoImage;
+using SkiaSharp;
+
+#pragma warning disable CA1416
 
 namespace Morfa.Converters.Tests;
 
@@ -450,6 +455,32 @@ public class ImageAndPdfTests(EngineFixture fx) : IClassFixture<EngineFixture>
         AssertDone(job);
         using var output = PdfReader.Open(job.Outputs.Single(), PdfDocumentOpenMode.Import);
         Assert.Equal(1, output.PageCount); // four pages on one sheet
+    }
+
+    [Fact]
+    public async Task Grayscale_PDF_has_no_colour_left()
+    {
+        Assert.SkipUnless(GhostscriptConverter.Locate() is not null, "Ghostscript is not installed (pwsh build/fetch-engines.ps1 -Only ghostscript)");
+        var dir = fx.NewFolder();
+        var red = Path.Combine(dir, "red.png");
+        using (var image = new MagickImage(MagickColors.Red, 64, 48))
+            image.Write(red, MagickFormat.Png);
+        var pdf = (await fx.ConvertAsync([red], new Preset { TargetFormat = "pdf" })).Outputs.Single();
+
+        var job = await fx.ConvertAsync([pdf], new Preset { TargetFormat = "pdf", Pdf = { Grayscale = true } });
+
+        AssertDone(job);
+        using var bitmap = Conversion.ToImage(File.ReadAllBytes(job.Outputs.Single()), 0, null,
+            new RenderOptions(Dpi: 36, BackgroundColor: SKColors.White));
+        var colour = 0;
+        for (var y = 0; y < bitmap.Height; y++)
+            for (var x = 0; x < bitmap.Width; x++)
+            {
+                var pixel = bitmap.GetPixel(x, y);
+                if (pixel.Red != pixel.Green || pixel.Green != pixel.Blue)
+                    colour++;
+            }
+        Assert.Equal(0, colour);
     }
 
     [Fact]
