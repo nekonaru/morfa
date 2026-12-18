@@ -24,6 +24,10 @@ internal static class ImageEncoder
         "dcm", "pcd", "exr", "hdr", "fits",
         // Krita documents are ZIPs with a merged picture; ImageReader extracts it.
         "kra",
+        // SRTM elevation tiles are raw height grids; ImageReader draws them.
+        "hgt",
+        // CALS raster (technical drawings, scans): read by ImageMagick's CALS coder.
+        "cal",
     ];
 
     /// <summary>Vector metafiles ImageMagick rasterizes (Windows only: it uses GDI+).</summary>

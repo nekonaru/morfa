@@ -54,6 +54,9 @@ public static class FormatRegistry
         new("jxr", "JPEG XR", FormatCategory.Image, ["jxr", "wdp", "hdp"], Writable: false),
         new("xcf", "XCF", FormatCategory.Image, ["xcf"], Writable: false),
         new("kra", "Krita (KRA)", FormatCategory.Image, ["kra", "kra~"], Writable: false),
+        // SRTM elevation tile: a square grid of 16-bit heights, drawn as a gray relief.
+        new("hgt", "SRTM elevation tile", FormatCategory.Image, ["hgt"], Writable: false),
+        new("cal", "CALS raster", FormatCategory.Image, ["cal", "cals"], Writable: false),
         // iPhone Live Photo as one ZIP (iCloud downloads): the photo, or its video with FFmpeg.
         new("livp", "Live Photo (LIVP)", FormatCategory.Image, ["livp"], Writable: false),
         new("raw", "RAW", FormatCategory.Image,
@@ -135,7 +138,7 @@ public static class FormatRegistry
         new("pptm", "PPTM", FormatCategory.Presentation, ["pptm"]),
         new("potx", "POTX", FormatCategory.Presentation, ["potx"]),
         new("potm", "POTM", FormatCategory.Presentation, ["potm"]),
-        new("ppsx", "PPSX", FormatCategory.Presentation, ["ppsx"]),
+        new("ppsx", "PPSX", FormatCategory.Presentation, ["ppsx", "ppsm"]),
         new("ppt", "PPT", FormatCategory.Presentation, ["ppt", "pps", "pot"]),
         new("odp", "ODP", FormatCategory.Presentation, ["odp"]),
         new("otp", "OTP", FormatCategory.Presentation, ["otp"]),
@@ -248,6 +251,9 @@ public static class FormatRegistry
         // Audio
         new("mp3", "MP3", FormatCategory.Audio, ["mp3"]),
         new("m4a", "M4A", FormatCategory.Audio, ["m4a"]),
+        // MIDI has no sound of its own: it is notes, made into sheet music, so FFmpeg never takes it.
+        new("mid", "MIDI", FormatCategory.Audio, ["mid", "midi"], Writable: false, Sound: false),
+        new("musicxml", "MusicXML", FormatCategory.Audio, ["musicxml"], Sound: false),
         new("m4b", "M4B", FormatCategory.Audio, ["m4b"]),
         new("qta", "QTA", FormatCategory.Audio, ["qta"], Writable: false),
         new("aac", "AAC", FormatCategory.Audio, ["aac"]),

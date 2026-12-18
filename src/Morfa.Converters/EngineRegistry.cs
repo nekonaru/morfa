@@ -15,6 +15,7 @@ using Morfa.Converters.Infrastructure;
 using Morfa.Converters.Magick;
 using Morfa.Converters.Media;
 using Morfa.Converters.Models3D;
+using Morfa.Converters.Music;
 using Morfa.Converters.Ocr;
 using Morfa.Converters.Office;
 using Morfa.Converters.Pdf;
@@ -53,6 +54,7 @@ public static class EngineRegistry
         new VectorConverter(),
         new ChemistryConverter(),
         new CanvasConverter(),
+        new MidiConverter(),
         new IcnsConverter(),
         new FontConverter(),
         new DocxWriterConverter(),

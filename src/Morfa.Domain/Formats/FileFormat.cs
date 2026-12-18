@@ -36,7 +36,7 @@ public enum FormatCategory
 /// <c>"tar.gz"</c> are allowed.
 /// </param>
 /// <param name="Writable">False for formats Morfa only reads (camera RAW, Apple Pages, ...): not offered as a target.</param>
-public sealed record FileFormat(string Id, string DisplayName, FormatCategory Category, IReadOnlyList<string> Extensions, bool Writable = true)
+public sealed record FileFormat(string Id, string DisplayName, FormatCategory Category, IReadOnlyList<string> Extensions, bool Writable = true, bool Sound = true)
 {
     /// <summary>Extension (without dot) used when writing a file of this format.</summary>
     public string PrimaryExtension => Extensions[0];

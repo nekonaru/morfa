@@ -33,6 +33,8 @@ internal static class ImageReader
             return [FitsRendering.ToMagick(Fits.Read(path), preset.Image.FitsDebayer)];
         if (formatId == "kra")
             return ReadKra(path);
+        if (formatId == "hgt")
+            return [ReadHgt(path)];
 
         var images = new MagickImageCollection();
         var settings = Settings(formatId, preset);
@@ -194,6 +196,41 @@ internal static class ImageReader
             throw;
         }
         return images;
+    }
+
+    /// <summary>An SRTM tile: a square grid of big-endian 16-bit metres, drawn as a gray relief with voids at the bottom.</summary>
+    private static MagickImage ReadHgt(string path)
+    {
+        var bytes = File.ReadAllBytes(path);
+        var samples = bytes.Length / 2;
+        var side = (int)Math.Sqrt(samples);
+        if (bytes.Length % 2 != 0 || side * side != samples || side < 2)
+            throw new InvalidDataException("This SRTM tile is damaged: its size is not a square grid of 16-bit heights.");
+        var heights = new short[samples];
+        int min = short.MaxValue, max = short.MinValue;
+        for (var i = 0; i < samples; i++)
+        {
+            var value = System.Buffers.Binary.BinaryPrimitives.ReadInt16BigEndian(bytes.AsSpan(i * 2, 2));
+            if (value <= -32768)
+                value = short.MinValue; // voids (no data) stay at the bottom of the scale
+            heights[i] = value;
+            if (value > short.MinValue)
+            {
+                min = Math.Min(min, value);
+                max = Math.Max(max, value);
+            }
+        }
+        if (min == short.MaxValue)
+            min = max = 0;
+        var span = Math.Max(1, max - min);
+        var colours = new byte[samples * 4];
+        for (var i = 0; i < samples; i++)
+        {
+            var level = (byte)(heights[i] <= short.MinValue ? 0 : (heights[i] - min) * 255 / span);
+            colours[i * 4] = colours[i * 4 + 1] = colours[i * 4 + 2] = level;
+            colours[i * 4 + 3] = 255;
+        }
+        return new MagickImage(colours, new PixelReadSettings((uint)side, (uint)side, StorageType.Char, PixelMapping.RGBA));
     }
 
     internal static (uint Width, uint Height)? XcfCanvasSize(string path)
