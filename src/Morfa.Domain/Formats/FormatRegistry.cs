@@ -77,6 +77,8 @@ public static class FormatRegistry
         new("vsd", "VSD", FormatCategory.Vector, ["vsd", "vsdx"], Writable: false),
         // Tajima embroidery designs: the stitches drawn as lines (issue #397).
         new("dst", "DST", FormatCategory.Vector, ["dst"], Writable: false),
+        new("jef", "JEF (Janome embroidery)", FormatCategory.Vector, ["jef"], Writable: false),
+        new("pes", "PES (Brother embroidery)", FormatCategory.Vector, ["pes"], Writable: false),
         // MDL MOL 2D chemical structures, drawn as a picture.
         new("mol", "MOL", FormatCategory.Vector, ["mol"], Writable: false),
         // Obsidian boards (JSON Canvas), read as Markdown.
