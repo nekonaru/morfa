@@ -990,6 +990,25 @@ internal static class SettingsMigrations
                 changed = true;
             }
         }
+        // v49: "Sign PDF" joins the PDF tools, and the PDF donut's back face when it has room.
+        if (from < 49)
+        {
+            if (presets.All(p => p.Id != "tool-pdf-sign"))
+            {
+                var defaults = BuiltInData.CreatePresets();
+                var item = defaults.Single(p => p.Id == "tool-pdf-sign");
+                var afterAdd = presets.FindIndex(p => p.Id == "tool-pdf-add");
+                presets.Insert(afterAdd < 0 ? presets.Count : afterAdd + 1, item);
+                changed = true;
+            }
+            if (profiles.FirstOrDefault(p => p.Id == "pdf") is { BackPresetIds: { } back49 } pdf49
+                && !pdf49.PresetIds.Contains("tool-pdf-sign") && !back49.Contains("tool-pdf-sign")
+                && back49.Count < ToolbarProfile.MaxSlices)
+            {
+                back49.Insert(Math.Min(1, back49.Count), "tool-pdf-sign");
+                changed = true;
+            }
+        }
         return changed;
     }
 

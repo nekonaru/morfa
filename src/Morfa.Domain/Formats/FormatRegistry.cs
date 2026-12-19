@@ -53,6 +53,11 @@ public static class FormatRegistry
         // Read on Windows only, with its own codec (HDR screenshots of Windows are JPEG XR).
         new("jxr", "JPEG XR", FormatCategory.Image, ["jxr", "wdp", "hdp"], Writable: false),
         new("xcf", "XCF", FormatCategory.Image, ["xcf"], Writable: false),
+        new("kra", "Krita (KRA)", FormatCategory.Image, ["kra", "kra~"], Writable: false),
+        // SRTM elevation tile: a square grid of 16-bit heights, drawn as a gray relief.
+        new("hgt", "SRTM elevation tile", FormatCategory.Image, ["hgt"], Writable: false),
+        new("cal", "CALS raster", FormatCategory.Image, ["cal", "cals"], Writable: false),
+        new("ani", "Animated cursor", FormatCategory.Image, ["ani"], Writable: false),
         // iPhone Live Photo as one ZIP (iCloud downloads): the photo, or its video with FFmpeg.
         new("livp", "Live Photo (LIVP)", FormatCategory.Image, ["livp"], Writable: false),
         new("raw", "RAW", FormatCategory.Image,
@@ -73,6 +78,12 @@ public static class FormatRegistry
         new("vsd", "VSD", FormatCategory.Vector, ["vsd", "vsdx"], Writable: false),
         // Tajima embroidery designs: the stitches drawn as lines (issue #397).
         new("dst", "DST", FormatCategory.Vector, ["dst"], Writable: false),
+        new("jef", "JEF (Janome embroidery)", FormatCategory.Vector, ["jef"], Writable: false),
+        new("pes", "PES (Brother embroidery)", FormatCategory.Vector, ["pes"], Writable: false),
+        // MDL MOL 2D chemical structures, drawn as a picture.
+        new("mol", "MOL", FormatCategory.Vector, ["mol"], Writable: false),
+        // Obsidian boards (JSON Canvas), read as Markdown.
+        new("canvas", "Obsidian Canvas", FormatCategory.Vector, ["canvas"], Writable: false),
         new("odg", "ODG", FormatCategory.Vector, ["odg"]),
         new("fodg", "FODG", FormatCategory.Vector, ["fodg"], Writable: false),
 
@@ -105,6 +116,10 @@ public static class FormatRegistry
         new("pub", "PUB", FormatCategory.Document, ["pub"], Writable: false),
         new("eml", "EML", FormatCategory.Document, ["eml"]),
         new("msg", "MSG", FormatCategory.Document, ["msg"], Writable: false),
+        // A CMS signed envelope around one file (e-invoices, signed PDFs); the file inside is what converts.
+        new("p7m", "P7M", FormatCategory.Document, ["p7m"], Writable: false),
+        // A backup copy of another file; converted as what it holds.
+        new("bak", "BAK", FormatCategory.Document, ["bak"], Writable: false),
 
         // Korean word processor (Hancom)
         new("hwpx", "HWPX", FormatCategory.Hwp, ["hwpx"]),
@@ -130,7 +145,7 @@ public static class FormatRegistry
         new("pptm", "PPTM", FormatCategory.Presentation, ["pptm"]),
         new("potx", "POTX", FormatCategory.Presentation, ["potx"]),
         new("potm", "POTM", FormatCategory.Presentation, ["potm"]),
-        new("ppsx", "PPSX", FormatCategory.Presentation, ["ppsx"]),
+        new("ppsx", "PPSX", FormatCategory.Presentation, ["ppsx", "ppsm"]),
         new("ppt", "PPT", FormatCategory.Presentation, ["ppt", "pps", "pot"]),
         new("odp", "ODP", FormatCategory.Presentation, ["odp"]),
         new("otp", "OTP", FormatCategory.Presentation, ["otp"]),
@@ -169,10 +184,22 @@ public static class FormatRegistry
         new("yaml", "YAML", FormatCategory.Data, ["yaml", "yml"]),
         new("toml", "TOML", FormatCategory.Data, ["toml"]),
         new("xml", "XML", FormatCategory.Data, ["xml"]),
+        new("plist", "Property list", FormatCategory.Data, ["plist"], Writable: false),
         new("vcf", "vCard", FormatCategory.Data, ["vcf", "vcard"]),
         // A browser's recorded network requests (HTTP Archive): JSON, read as one table row per request (issue #328).
         new("har", "HAR", FormatCategory.Data, ["har"], Writable: false),
         new("ics", "iCalendar", FormatCategory.Data, ["ics", "ical"]),
+        // Colour palettes: GIMP and Adobe tables are written, PAL (raw, JASC or RIFF) is read.
+        new("gpl", "GPL (GIMP palette)", FormatCategory.Data, ["gpl"]),
+        new("act", "ACT (Adobe Color Table)", FormatCategory.Data, ["act"]),
+        new("pal", "PAL (colour palette)", FormatCategory.Data, ["pal"], Writable: false),
+        // Biological sequence alignments (text).
+        new("fasta", "FASTA", FormatCategory.Data, ["fasta", "fa", "fas", "fna", "faa"]),
+        new("phy", "PHYLIP", FormatCategory.Data, ["phy", "phylip"]),
+        new("nex", "NEXUS", FormatCategory.Data, ["nex", "nxs", "nexus"]),
+        new("scel", "Sogou dictionary", FormatCategory.Data, ["scel"], Writable: false),
+        // jamovi's data files (a ZIP package read by the spreadsheet engine).
+        new("omv", "OMV (jamovi)", FormatCategory.Spreadsheet, ["omv"], Writable: false),
 
         // E-books
         new("epub", "EPUB", FormatCategory.Ebook, ["epub"]),
@@ -202,6 +229,7 @@ public static class FormatRegistry
 
         // Video
         new("mp4", "MP4", FormatCategory.Video, ["mp4"]),
+        new("m4s", "M4S", FormatCategory.Video, ["m4s"], Writable: false),
         new("m4v", "M4V", FormatCategory.Video, ["m4v"]),
         new("mov", "MOV", FormatCategory.Video, ["mov", "qt"]),
         new("mkv", "MKV", FormatCategory.Video, ["mkv"]),
@@ -233,7 +261,12 @@ public static class FormatRegistry
         // Audio
         new("mp3", "MP3", FormatCategory.Audio, ["mp3"]),
         new("m4a", "M4A", FormatCategory.Audio, ["m4a"]),
+        // MIDI has no sound of its own: it is notes, made into sheet music, so FFmpeg never takes it.
+        new("mid", "MIDI", FormatCategory.Audio, ["mid", "midi"], Writable: false, Sound: false),
+        new("musicxml", "MusicXML", FormatCategory.Audio, ["musicxml"], Sound: false),
         new("m4b", "M4B", FormatCategory.Audio, ["m4b"]),
+        new("m4r", "M4R (iPhone ringtone)", FormatCategory.Audio, ["m4r"]),
+        new("qta", "QTA", FormatCategory.Audio, ["qta"], Writable: false),
         new("aac", "AAC", FormatCategory.Audio, ["aac"]),
         new("wav", "WAV", FormatCategory.Audio, ["wav", "wave"]),
         new("flac", "FLAC", FormatCategory.Audio, ["flac"]),
@@ -292,6 +325,21 @@ public static class FormatRegistry
         new("arj", "ARJ", FormatCategory.Archive, ["arj"], Writable: false),
         new("alz", "ALZ", FormatCategory.Archive, ["alz"], Writable: false),
         new("egg", "EGG", FormatCategory.Archive, ["egg"], Writable: false),
+        // ZIP-shaped packages that 7-Zip opens as ZIP: app and game bundles, NuGet, Adobe extensions.
+        new("mcpack", "Minecraft pack", FormatCategory.Archive, ["mcpack"]),
+        new("mcaddon", "Minecraft add-on", FormatCategory.Archive, ["mcaddon"]),
+        new("mcworld", "Minecraft world", FormatCategory.Archive, ["mcworld"]),
+        new("mctemplate", "Minecraft template", FormatCategory.Archive, ["mctemplate"]),
+        new("mrpack", "Modrinth modpack", FormatCategory.Archive, ["mrpack"]),
+        new("nupkg", "NUPKG (NuGet package)", FormatCategory.Archive, ["nupkg", "snupkg"], Writable: false),
+        new("zxp", "ZXP (Adobe extension)", FormatCategory.Archive, ["zxp"], Writable: false),
+        new("apks", "APKS (Android split APKs)", FormatCategory.Archive, ["apks", "xapk", "apkm"], Writable: false),
+        new("aab", "AAB (Android App Bundle)", FormatCategory.Archive, ["aab"], Writable: false),
+        new("msix", "MSIX / AppX (Windows app package)", FormatCategory.Archive, ["msix", "appx", "msixbundle", "appxbundle"], Writable: false),
+        new("msi", "MSI (Windows Installer)", FormatCategory.Archive, ["msi"], Writable: false),
+        new("split", "Split archive", FormatCategory.Archive, ["001", "7z.001", "zip.001", "tar.001"], Writable: false),
+        new("zst", "ZST", FormatCategory.Archive, ["zst"], Writable: false),
+        new("tzst", "TAR.ZST", FormatCategory.Archive, ["tar.zst", "tzst"], Writable: false),
         new(Folder, "Folder", FormatCategory.Archive, [""]),
 
         // CAD
@@ -312,6 +360,7 @@ public static class FormatRegistry
         new("vtt", "WebVTT", FormatCategory.Subtitle, ["vtt"]),
         new("smi", "SAMI", FormatCategory.Subtitle, ["smi", "sami"]),
         new("lrc", "LRC", FormatCategory.Subtitle, ["lrc"]),
+        new("krc", "KRC", FormatCategory.Subtitle, ["krc"], Writable: false),
         new("ttml", "TTML", FormatCategory.Subtitle, ["ttml", "dfxp"]),
         new("sub", "MicroDVD", FormatCategory.Subtitle, ["sub"]),
         new("scc", "SCC", FormatCategory.Subtitle, ["scc"], Writable: false),
@@ -324,6 +373,8 @@ public static class FormatRegistry
         new("3mf", "3MF", FormatCategory.Model3D, ["3mf"]),
         new("ply", "PLY", FormatCategory.Model3D, ["ply"]),
         new("fbx", "FBX", FormatCategory.Model3D, ["fbx"], Writable: false),
+        new("smd", "SMD", FormatCategory.Model3D, ["smd"], Writable: false),
+        new("3ds", "3DS", FormatCategory.Model3D, ["3ds"], Writable: false),
 
         // Geospatial vector data (CSV with coordinates is a Data format and reaches these through the geo engine)
         new("geojson", "GeoJSON", FormatCategory.Geo, ["geojson"]),
@@ -331,6 +382,8 @@ public static class FormatRegistry
         new("kmz", "KMZ", FormatCategory.Geo, ["kmz"]),
         new("gpx", "GPX", FormatCategory.Geo, ["gpx"]),
         new("shp", "Shapefile", FormatCategory.Geo, ["shp"]),
+        new("osm", "OpenStreetMap", FormatCategory.Geo, ["osm"], Writable: false),
+        new("fit", "Garmin FIT", FormatCategory.Geo, ["fit"], Writable: false),
     ];
 
     private static readonly Dictionary<string, FileFormat> ById =

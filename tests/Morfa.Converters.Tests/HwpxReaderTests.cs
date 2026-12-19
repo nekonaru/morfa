@@ -618,8 +618,9 @@ public class HwpxReaderTests(EngineFixture fx) : IClassFixture<EngineFixture>
 
         Assert.Equal(1326, read!.Sections.Single().Blocks.Count);
         // Measured in a debug build while other tests run in parallel. Most of the time is parsing the 1.5 MB section.
-        // Two seconds allows for shared runners; isolated runs take well under one second.
-        Assert.True(best < TimeSpan.FromSeconds(2), $"Reading took {best.TotalMilliseconds:0} ms");
+        // The bound is a regression guard (an accidental O(n²), say), not a micro-benchmark: a loaded machine can
+        // take seconds while an isolated run takes well under one second.
+        Assert.True(best < TimeSpan.FromSeconds(10), $"Reading took {best.TotalMilliseconds:0} ms");
     }
 
     // ───────────────────────── A package like 한글 writes it ─────────────────────────

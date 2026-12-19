@@ -41,8 +41,10 @@ public sealed class VectorConverter : IConverter, IImageTransformer
         new("svgz", "dxf"),
         // Illustrator files are PDF inside (or PostScript, see ConvertIllustratorAsync).
         new("ai", "pdf"),
-        // Embroidery designs: their stitches as lines (DstEmbroidery), PNG / PDF / ... from there.
+        // Embroidery designs: their stitches as lines (DstEmbroidery, JefEmbroidery, PesEmbroidery), PNG / PDF / ... from there.
         new("dst", "svg"),
+        new("jef", "svg"),
+        new("pes", "svg"),
         // HP-GL plot files: their pen moves as lines (HpglPlot), PDF / PNG / ... from there.
         new("plt", "svg"),
         // Raster images are traced (other raster formats through PNG, e.g. ICNS; never vector files or documents).
@@ -58,7 +60,7 @@ public sealed class VectorConverter : IConverter, IImageTransformer
             ("ai", "pdf") => await ConvertIllustratorAsync(step, progress, cancellationToken),
             ("svg", "svgz") => await Task.Run(() => Compress(step), cancellationToken),
             ("svgz", "svg") => await Task.Run(() => Decompress(step), cancellationToken),
-            ("dst", "svg") => await Task.Run(() => Embroidery(step), cancellationToken),
+            ("dst" or "jef" or "pes", "svg") => await Task.Run(() => Embroidery(step), cancellationToken),
             ("plt", "svg") => await Task.Run(() => Plot(step), cancellationToken),
             (_, "svg") => await Task.Run(() => RasterTracing.Run(step, progress, cancellationToken), cancellationToken),
             (_, "dxf") => await Task.Run(() => ToDxf(step, cancellationToken), cancellationToken),
@@ -71,7 +73,13 @@ public sealed class VectorConverter : IConverter, IImageTransformer
 
     private static IReadOnlyList<string> Embroidery(ConversionStep step)
     {
-        var svg = DstEmbroidery.ToSvg(File.ReadAllBytes(step.InputPath));
+        var data = File.ReadAllBytes(step.InputPath);
+        var svg = step.From switch
+        {
+            "jef" => JefEmbroidery.ToSvg(data),
+            "pes" => PesEmbroidery.ToSvg(data),
+            _ => DstEmbroidery.ToSvg(data),
+        };
         var output = step.Output.Allocate("svg");
         if (output is null)
             return [];

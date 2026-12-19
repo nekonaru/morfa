@@ -71,6 +71,11 @@ public static class BuiltInData
         },
         new()
         {
+            Id = "tool-pdf-sign", NameKey = "preset.pdf_sign", TargetFormat = SameAsSource,
+            Kind = PresetKind.Tool, Output = { FileNamePattern = "{name}_signed" },
+        },
+        new()
+        {
             Id = "pdf-rotate-left", NameKey = "preset.rotate_left", TargetFormat = "pdf",
             Pdf = { Rotation = PdfRotation.Left90 }, Output = { FileNamePattern = "{name}_left" },
         },
@@ -508,7 +513,7 @@ public static class BuiltInData
             Id = "pdf", NameKey = "profile.pdf",
             Extensions = ["pdf"],
             PresetIds = [.. PdfDonut],
-            BackPresetIds = ["pdf-edit", "compress-pdf", "to-webp", "to-tiff", "to-html", "to-odt", "to-rtf", "to-azw3", "to-cbz", "remove-metadata", "zip-all"],
+            BackPresetIds = ["pdf-edit", "tool-pdf-sign", "compress-pdf", "to-webp", "to-tiff", "to-html", "to-odt", "to-rtf", "to-azw3", "to-cbz", "remove-metadata", "zip-all"],
         },
         new()
         {

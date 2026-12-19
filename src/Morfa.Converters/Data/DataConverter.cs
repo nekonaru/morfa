@@ -32,6 +32,7 @@ public sealed class DataConverter : IConverter
         .. Trees.Append("csv").Select(to => new ConversionEdge("har", to)),
         new("ics", "csv"),
         new("csv", "ics"),
+        .. Trees.Append("csv").Select(to => new ConversionEdge("plist", to)),
     ];
 
     public EngineStatus GetStatus() =>
@@ -122,6 +123,7 @@ public sealed class DataConverter : IConverter
     {
         "xml" => XmlData.Read(path),
         "csv" => CsvData.Read(path),
+        "plist" => PlistData.Read(path),
         _ => ReadText(HwpxConverter.DecodeText(File.ReadAllBytes(path)), format),
     };
 

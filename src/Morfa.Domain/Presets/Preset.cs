@@ -495,6 +495,47 @@ public sealed class PdfOptions
     /// <summary>For PDF → PDF: write every page as its own file.</summary>
     public bool SplitPages { get; set; }
 
+    /// <summary>
+    /// With <see cref="SplitPages"/>: this many pages to a file, the last file taking what is left. 0 or 1 is one page
+    /// per file, so a preset saved before it reads unchanged.
+    /// </summary>
+    public int SplitEvery { get; set; }
+
+    /// <summary>
+    /// With <see cref="SplitPages"/>: the pages in this many files of the same length, give or take a page. Over
+    /// <see cref="SplitEvery"/>; 0 or 1 is off.
+    /// </summary>
+    public int SplitParts { get; set; }
+
+    /// <summary>
+    /// With <see cref="SplitPages"/>: a file for each comma part of <see cref="PageRange"/>, in the order typed, so
+    /// <c>1-3,4-10</c> makes two files and a page in two parts goes into both. Over <see cref="SplitParts"/> and
+    /// <see cref="SplitEvery"/>. Off by default, so a preset saved before it reads unchanged.
+    /// </summary>
+    public bool SplitRanges { get; set; }
+
+    /// <summary>Merging several files into one PDF: a blank page between them, so each file starts on a new page.</summary>
+    public bool InsertBlankPageBetweenFiles { get; set; }
+
+    /// <summary>
+    /// For PDF → PDF: put this many pages on each sheet (2, 4, 6, 8, 9, 16, ...), a handout or a print of several
+    /// pages on one. 0 or 1 keeps one page per sheet. The sheet is <see cref="PageSize"/> with <see cref="MarginMm"/>
+    /// around it and <see cref="SheetGapMm"/> between the pages.
+    /// </summary>
+    public int PagesPerSheet { get; set; }
+
+    /// <summary>With <see cref="PagesPerSheet"/>: the space between pages in millimetres.</summary>
+    public double SheetGapMm { get; set; } = 5;
+
+    /// <summary>With <see cref="PagesPerSheet"/>: a thin line around each page.</summary>
+    public bool SheetBorders { get; set; }
+
+    /// <summary>
+    /// For PDF → PDF: make every page grayscale (through Ghostscript, which must be installed). Off by default, so a
+    /// preset saved before it reads unchanged.
+    /// </summary>
+    public bool Grayscale { get; set; }
+
     /// <summary>For PDF → PDF: rotate every selected page without rendering it.</summary>
     [JsonConverter(typeof(LenientEnumJsonConverter<PdfRotation>))]
     public PdfRotation Rotation { get; set; }

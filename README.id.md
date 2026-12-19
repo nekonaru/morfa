@@ -75,6 +75,7 @@ Morfa terinspirasi dari, dan membangun atas, [Filee](https://github.com/KnifeLem
 | **Dua sisi di setiap donut** | Tekan Tab atau putar roda mouse saat donut terbuka untuk membaliknya ke format dan alat yang lebih jarang |
 | **Crop sebelum mengonversi** | Slice Crop membuka gambar satu per satu; geser bingkainya, pilih rasio, dan hanya bagian itu yang disimpan |
 | **Potong klip** | Potong klip dari video dengan timeline, musik, fade dan penghapusan bagian sepi |
+| **Tandatangani PDF** | Letakkan tanda tangan yang diketik, digambar, atau berupa gambar di halaman PDF |
 
 ### Cara lain masuk
 

@@ -20,7 +20,7 @@ public sealed class ModelConverter(ILogger? logger = null) : IConverter, IImageT
     public static readonly string[] Formats = ["glb", "gltf", "stl", "obj", "3mf", "ply"];
 
     /// <summary>Every 3D format that can be read: <see cref="Formats"/> and FBX.</summary>
-    public static readonly string[] InputFormats = [.. Formats, "fbx"];
+    public static readonly string[] InputFormats = [.. Formats, "fbx", "smd", "3ds"];
 
     /// <summary>Long edge of the preview picture before the preset's resize.</summary>
     internal const int PreviewSize = 1024;
@@ -80,6 +80,8 @@ public sealed class ModelConverter(ILogger? logger = null) : IConverter, IImageT
             "3mf" => ThreeMfFormat.Read(path, progress, cancellationToken),
             "glb" or "gltf" => GltfFormat.Read(path, progress, cancellationToken),
             "fbx" => FbxFormat.Read(path, progress, cancellationToken),
+            "smd" => SmdFormat.Read(path, progress, cancellationToken),
+            "3ds" => ThreeDsFormat.Read(path, progress, cancellationToken),
             _ => throw new NotSupportedException($"Unknown 3D format '{format}'."),
         };
         model.Validate();

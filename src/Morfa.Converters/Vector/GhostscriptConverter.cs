@@ -114,6 +114,23 @@ public sealed class GhostscriptConverter : IConverter, IImageTransformer
         File.Move(target, output, overwrite: true);
     }
 
+    /// <summary>
+    /// Rewrites a PDF in grayscale with pdfwrite (DeviceGray). Used by <see cref="Pdf.PdfSharpConverter"/> for
+    /// "Grayscale PDF": the whole document is rewritten, so a page range is extracted first.
+    /// </summary>
+    internal static async Task GrayscalePdfAsync(string gs, string input, string output, string workDirectory,
+        CancellationToken cancellationToken)
+    {
+        var target = Path.Combine(NewScratch(workDirectory), "out.pdf");
+        List<string> args =
+        [
+            "-sDEVICE=pdfwrite", "-dCompatibilityLevel=1.6", "-dAutoRotatePages=/None",
+            "-sColorConversionStrategy=Gray", "-dProcessColorModel=/DeviceGray",
+        ];
+        await RunAsync(gs, args, target, input, cancellationToken, progress: null);
+        File.Move(target, output, overwrite: true);
+    }
+
     private static async Task<IReadOnlyList<string>> ToPdfAsync(string gs, ConversionStep step, CancellationToken ct, IProgress<double>? progress)
     {
         var output = step.Output.Allocate("pdf");
@@ -211,7 +228,7 @@ public sealed class GhostscriptConverter : IConverter, IImageTransformer
         try
         {
             using var document = PdfReader.Open(step.InputPath, PdfDocumentOpenMode.Import);
-            return PageRange.Parse(step.Preset.Pdf.PageRange, document.PageCount);
+            return PageRange.Ordered(step.Preset.Pdf.PageRange, document.PageCount);
         }
         catch (Exception ex) when (ex is not OperationCanceledException)
         {

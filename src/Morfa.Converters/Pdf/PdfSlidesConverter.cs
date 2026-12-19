@@ -58,7 +58,7 @@ public sealed class PdfSlidesConverter : IConverter
             {
                 throw PdfDocumentReader.PasswordProtected();
             }
-            var pages = PageRange.Parse(step.Preset.Pdf.PageRange, pageCount);
+            var pages = PageRange.Ordered(step.Preset.Pdf.PageRange, pageCount);
             if (pages.Count == 0)
                 throw new InvalidOperationException("The PDF has no pages.");
 

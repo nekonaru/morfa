@@ -42,9 +42,11 @@ public sealed class WindowService(ILocalizer loc, IServiceProvider services, Mem
     internal IReadOnlyCollection<SpreadsheetPrintStudioWindow> SpreadsheetStudios => _spreadsheetStudios;
     private MergeOrderWindow? _mergeOrder;
     private PdfPageEditorWindow? _pdfPageEditor;
+    private PdfSignWindow? _pdfSign;
 
     internal MergeOrderWindow? MergeOrder => _mergeOrder;
     internal PdfPageEditorWindow? PdfPageEditor => _pdfPageEditor;
+    internal PdfSignWindow? PdfSignWindow => _pdfSign;
 
     private void PrepareWindow(Window window) => services.GetService<ThemeService>()?.ApplyWindowClass(window);
 
@@ -88,6 +90,8 @@ public sealed class WindowService(ILocalizer loc, IServiceProvider services, Mem
             ShowPdfPageEditor(files, preset);
         else if (preset.Id == "tool-pdf-add")
             ShowPdfPageEditor(files, preset, addPages: true);
+        else if (preset.Id == "tool-pdf-sign")
+            ShowPdfSignWindow(files, preset);
         else if (preset.IsCropTool)
             ShowCropOverlay(files, preset, near);
     }
@@ -164,6 +168,25 @@ public sealed class WindowService(ILocalizer loc, IServiceProvider services, Mem
         if (addPages)
             win.Opened += async (_, _) => await win.PickAndAddAsync();
         _pdfPageEditor = win;
+        win.Show();
+        win.Activate();
+    }
+
+    /// <summary>Opens the signature window: a typed, drawn or pictured signature stamped on a PDF page.</summary>
+    public void ShowPdfSignWindow(IReadOnlyList<string> files, Preset preset)
+    {
+        if (files.Count == 0)
+            return;
+        _pdfSign?.Close();
+        var vm = new PdfSignViewModel(files, preset, loc);
+        var win = new PdfSignWindow { DataContext = vm };
+        PrepareWindow(win);
+        win.Closed += (_, _) =>
+        {
+            if (_pdfSign == win)
+                _pdfSign = null;
+        };
+        _pdfSign = win;
         win.Show();
         win.Activate();
     }
