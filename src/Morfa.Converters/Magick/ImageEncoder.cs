@@ -32,6 +32,8 @@ internal static class ImageEncoder
         "ani",
         // Valve textures: DXT blocks are decoded here (VtfImage).
         "vtf",
+        // Blizzard textures: palettes and DXT blocks are decoded here (BlpImage).
+        "blp",
     ];
 
     /// <summary>Vector metafiles ImageMagick rasterizes (Windows only: it uses GDI+).</summary>

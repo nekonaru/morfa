@@ -242,6 +242,48 @@ public class FormatAliasTests(EngineFixture fx) : IClassFixture<EngineFixture>
     }
 
     [Fact]
+    public async Task A_Blizzard_texture_uses_its_palette_and_alpha()
+    {
+        var dir = fx.NewFolder();
+        var blp = Path.Combine(dir, "icon.blp");
+        File.WriteAllBytes(blp, BlizzardTexture());
+
+        var job = await fx.ConvertAsync([blp], new Preset { TargetFormat = "png" });
+
+        Assert.True(job.State == JobState.Completed, $"{job.Files[0].ErrorKey} {job.Files[0].ErrorDetail}");
+        using var image = new MagickImage(job.Outputs.Single());
+        Assert.Equal(2u, image.Width);
+        using var pixels = image.GetPixels();
+        var rgba = pixels.ToByteArray(PixelMapping.RGBA)!;
+        Assert.Equal((255, 0, 0), (rgba[0], rgba[1], rgba[2]));   // palette entry 0 is red (BGRA)
+        Assert.Equal((0, 0, 255), (rgba[4], rgba[5], rgba[6]));   // entry 1 is blue
+        Assert.Equal(128, rgba[3]);                              // 8-bit alpha of the first pixel
+    }
+
+    /// <summary>A BLP2 paletted 2x2 with two palette colours and 8-bit alpha.</summary>
+    private static byte[] BlizzardTexture()
+    {
+        var data = new byte[148 + 1024 + 4 + 4];
+        "BLP2"u8.CopyTo(data);
+        BinaryPrimitives.WriteUInt32LittleEndian(data.AsSpan(4), 1); // direct
+        data[8] = 1;  // paletted
+        data[9] = 8;  // alpha depth
+        data[10] = 0;
+        BinaryPrimitives.WriteUInt32LittleEndian(data.AsSpan(12), 2); // width
+        BinaryPrimitives.WriteUInt32LittleEndian(data.AsSpan(16), 2); // height
+        var offset = 148 + 1024;
+        BinaryPrimitives.WriteUInt32LittleEndian(data.AsSpan(20), (uint)offset);
+        BinaryPrimitives.WriteUInt32LittleEndian(data.AsSpan(20 + 64), 8); // indexes plus alpha
+        // Palette entry 0 red, entry 1 blue, in BGRA.
+        data[148] = 0; data[149] = 0; data[150] = 255; data[151] = 255;
+        data[152] = 255; data[153] = 0; data[154] = 0; data[155] = 255;
+        // Indexes: red, blue, red, blue; alpha 128 for all.
+        data[offset] = 0; data[offset + 1] = 1; data[offset + 2] = 0; data[offset + 3] = 1;
+        for (var i = 0; i < 4; i++) data[offset + 4 + i] = 128;
+        return data;
+    }
+
+    [Fact]
     public async Task A_Krita_document_without_a_picture_is_refused()
     {
         var dir = fx.NewFolder();
