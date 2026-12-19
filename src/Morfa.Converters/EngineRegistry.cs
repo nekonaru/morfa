@@ -73,6 +73,7 @@ public static class EngineRegistry
         new WicImageConverter(),
         new FfmpegConverter(loggers?.CreateLogger<FfmpegConverter>()),
         new CadConverter(),
+        new GcodeConverter(),
         new ModelConverter(),
         new GeoConverter(),
         new EbookConverter(),
