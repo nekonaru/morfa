@@ -198,6 +198,8 @@ public static class FormatRegistry
         new("phy", "PHYLIP", FormatCategory.Data, ["phy", "phylip"]),
         new("nex", "NEXUS", FormatCategory.Data, ["nex", "nxs", "nexus"]),
         new("scel", "Sogou dictionary", FormatCategory.Data, ["scel"], Writable: false),
+        // jamovi's data files (a ZIP package read by the spreadsheet engine).
+        new("omv", "OMV (jamovi)", FormatCategory.Spreadsheet, ["omv"], Writable: false),
 
         // E-books
         new("epub", "EPUB", FormatCategory.Ebook, ["epub"]),
