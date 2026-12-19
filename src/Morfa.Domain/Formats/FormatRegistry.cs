@@ -265,6 +265,7 @@ public static class FormatRegistry
         new("mid", "MIDI", FormatCategory.Audio, ["mid", "midi"], Writable: false, Sound: false),
         new("musicxml", "MusicXML", FormatCategory.Audio, ["musicxml"], Sound: false),
         new("m4b", "M4B", FormatCategory.Audio, ["m4b"]),
+        new("m4r", "M4R (iPhone ringtone)", FormatCategory.Audio, ["m4r"]),
         new("qta", "QTA", FormatCategory.Audio, ["qta"], Writable: false),
         new("aac", "AAC", FormatCategory.Audio, ["aac"]),
         new("wav", "WAV", FormatCategory.Audio, ["wav", "wave"]),
