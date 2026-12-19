@@ -1,7 +1,9 @@
 // New formats that ride on existing engines: ZIP-shaped packages through 7-Zip and Krita documents through
 // ImageMagick's merged picture.
 
+using System.Buffers.Binary;
 using System.IO.Compression;
+using System.Text;
 using ImageMagick;
 using Morfa.Domain.Conversion;
 using Morfa.Domain.Presets;
@@ -98,6 +100,78 @@ public class FormatAliasTests(EngineFixture fx) : IClassFixture<EngineFixture>
         using var image = new MagickImage(job.Outputs.Single());
         Assert.Equal(64u, image.Width);
         Assert.Equal(32u, image.Height);
+    }
+
+    [Fact]
+    public async Task An_animated_cursor_becomes_an_animation()
+    {
+        var dir = fx.NewFolder();
+        var ico = EngineFixture.MakeImage(dir, "cursor.png", MagickFormat.Png);
+        byte[] icoBytes;
+        using (var source = new MagickImage(ico))
+        {
+            source.Resize(32, 32);
+            icoBytes = source.ToByteArray(MagickFormat.Ico);
+        }
+        var ani = Path.Combine(dir, "cursor.ani");
+        File.WriteAllBytes(ani, Ani(icoBytes));
+
+        var job = await fx.ConvertAsync([ani], new Preset { TargetFormat = "gif" });
+
+        Assert.True(job.State == JobState.Completed, $"{job.Files[0].ErrorKey} {job.Files[0].ErrorDetail}");
+        using var animation = new MagickImageCollection(job.Outputs.Single());
+        Assert.Equal(2, animation.Count); // two steps of the sequence
+        Assert.All(animation, frame => Assert.True(frame.AnimationDelay > 0));
+    }
+
+    /// <summary>A RIFF ACON cursor with one ICO frame shown by two steps.</summary>
+    private static byte[] Ani(byte[] icon)
+    {
+        static byte[] Chunk(string id, byte[] body)
+        {
+            var bytes = new byte[8 + body.Length + (body.Length & 1)];
+            Encoding.ASCII.GetBytes(id).CopyTo(bytes, 0);
+            BinaryPrimitives.WriteInt32LittleEndian(bytes.AsSpan(4), body.Length);
+            body.CopyTo(bytes, 8);
+            return bytes;
+        }
+
+        var header = new byte[36];
+        BinaryPrimitives.WriteInt32LittleEndian(header.AsSpan(0), 1);  // frames
+        BinaryPrimitives.WriteInt32LittleEndian(header.AsSpan(4), 2);  // steps
+        BinaryPrimitives.WriteInt32LittleEndian(header.AsSpan(8), 32); // width
+        BinaryPrimitives.WriteInt32LittleEndian(header.AsSpan(12), 32);
+        BinaryPrimitives.WriteInt32LittleEndian(header.AsSpan(16), 32); // bits per pixel
+        BinaryPrimitives.WriteInt32LittleEndian(header.AsSpan(28), 6); // jiffies
+        var frames = Chunk("LIST", [.. "fram"u8, .. Chunk("icon", icon)]);
+        var rate = Chunk("rate", [.. BitConverter.GetBytes(6u), .. BitConverter.GetBytes(12u)]);
+        var seq = Chunk("seq ", [.. BitConverter.GetBytes(0u), .. BitConverter.GetBytes(0u)]);
+        var body = new byte[] { (byte)'A', (byte)'C', (byte)'O', (byte)'N' }
+            .Concat(Chunk("anih", header)).Concat(rate).Concat(seq).Concat(frames).ToArray();
+        var bytes = new byte[8 + body.Length];
+        Encoding.ASCII.GetBytes("RIFF").CopyTo(bytes, 0);
+        BinaryPrimitives.WriteInt32LittleEndian(bytes.AsSpan(4), body.Length);
+        body.CopyTo(bytes, 8);
+        return bytes;
+    }
+
+    [Fact]
+    public async Task A_damaged_animated_cursor_is_refused()
+    {
+        var dir = fx.NewFolder();
+        // A RIFF ACON whose frame chunk claims more bytes than the file holds.
+        var bytes = new byte[24];
+        Encoding.ASCII.GetBytes("RIFF").CopyTo(bytes, 0);
+        BinaryPrimitives.WriteInt32LittleEndian(bytes.AsSpan(4), 16);
+        Encoding.ASCII.GetBytes("ACON").CopyTo(bytes, 8);
+        Encoding.ASCII.GetBytes("icon").CopyTo(bytes, 12);
+        BinaryPrimitives.WriteInt32LittleEndian(bytes.AsSpan(16), 1000);
+        var ani = Path.Combine(dir, "broken.ani");
+        File.WriteAllBytes(ani, bytes);
+
+        var job = await fx.ConvertAsync([ani], new Preset { TargetFormat = "gif" });
+
+        Assert.Equal(JobState.Failed, job.State);
     }
 
     [Fact]

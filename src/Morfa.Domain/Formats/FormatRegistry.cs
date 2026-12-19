@@ -57,6 +57,7 @@ public static class FormatRegistry
         // SRTM elevation tile: a square grid of 16-bit heights, drawn as a gray relief.
         new("hgt", "SRTM elevation tile", FormatCategory.Image, ["hgt"], Writable: false),
         new("cal", "CALS raster", FormatCategory.Image, ["cal", "cals"], Writable: false),
+        new("ani", "Animated cursor", FormatCategory.Image, ["ani"], Writable: false),
         // iPhone Live Photo as one ZIP (iCloud downloads): the photo, or its video with FFmpeg.
         new("livp", "Live Photo (LIVP)", FormatCategory.Image, ["livp"], Writable: false),
         new("raw", "RAW", FormatCategory.Image,

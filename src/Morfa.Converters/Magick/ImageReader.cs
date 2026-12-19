@@ -35,6 +35,8 @@ internal static class ImageReader
             return ReadKra(path);
         if (formatId == "hgt")
             return [ReadHgt(path)];
+        if (formatId == "ani")
+            return AniCursor.Read(File.ReadAllBytes(path));
 
         var images = new MagickImageCollection();
         var settings = Settings(formatId, preset);
