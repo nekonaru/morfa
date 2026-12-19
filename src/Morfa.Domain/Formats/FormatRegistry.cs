@@ -340,6 +340,8 @@ public static class FormatRegistry
         new("msix", "MSIX / AppX (Windows app package)", FormatCategory.Archive, ["msix", "appx", "msixbundle", "appxbundle"], Writable: false),
         new("msi", "MSI (Windows Installer)", FormatCategory.Archive, ["msi"], Writable: false),
         new("split", "Split archive", FormatCategory.Archive, ["001", "7z.001", "zip.001", "tar.001"], Writable: false),
+        new("vpk", "Valve pak (VPK)", FormatCategory.Archive, ["vpk"], Writable: false),
+        new("gma", "Garry's Mod addon (GMA)", FormatCategory.Archive, ["gma"]),
         new("zst", "ZST", FormatCategory.Archive, ["zst"], Writable: false),
         new("tzst", "TAR.ZST", FormatCategory.Archive, ["tar.zst", "tzst"], Writable: false),
         new(Folder, "Folder", FormatCategory.Archive, [""]),

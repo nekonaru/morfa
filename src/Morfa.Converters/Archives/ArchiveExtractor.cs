@@ -20,7 +20,7 @@ internal sealed class ArchiveExtractor(SevenZip? sevenZip)
     ];
 
     /// <summary>Formats read by Morfa's own code (lzip still needs 7-Zip's LZMA decoder).</summary>
-    public static readonly IReadOnlyList<string> BuiltInFormats = ["alz", "egg", "lz", "tlz"];
+    public static readonly IReadOnlyList<string> BuiltInFormats = ["alz", "egg", "lz", "tlz", "vpk", "gma"];
 
     /// <summary>Everything that can be unpacked.</summary>
     public static IEnumerable<string> ReadableFormats => SevenZipFormats.Concat(BuiltInFormats);
@@ -71,6 +71,12 @@ internal sealed class ArchiveExtractor(SevenZip? sevenZip)
                 break;
             case "egg":
                 await EggReader.ExtractAsync(archive, folder, sevenZip, scratchRoot, cancellationToken);
+                break;
+            case "vpk":
+                await Task.Run(() => VpkArchive.Extract(archive, folder, cancellationToken), cancellationToken);
+                break;
+            case "gma":
+                await Task.Run(() => GmaArchive.Extract(archive, folder, cancellationToken), cancellationToken);
                 break;
             case "lz":
             case "tlz":
