@@ -37,6 +37,9 @@ public sealed class GeoConverter(ILogger? logger = null) : IConverter
         .. new[] { "geojson", "kml", "gpx", "shp", "csv" }.Select(target => new ConversionEdge("osm", target)),
         // Garmin FIT activities and courses: the track and its points out.
         .. new[] { "geojson", "kml", "gpx", "shp", "csv" }.Select(target => new ConversionEdge("fit", target)),
+        // RTZ routes in and out.
+        .. new[] { "geojson", "kml", "gpx", "shp", "csv" }.Select(target => new ConversionEdge("rtz", target)),
+        .. new[] { "geojson", "kml", "gpx", "shp", "csv" }.Select(source => new ConversionEdge(source, "rtz")),
     ];
 
     public EngineStatus GetStatus() => EngineStatus.Available("GeoJSON, KML, KMZ, GPX, Shapefile ↔ each other and CSV",
@@ -82,6 +85,7 @@ public sealed class GeoConverter(ILogger? logger = null) : IConverter
         "csv" => GeoCsvFormat.Read(step.InputPath, cancellationToken),
         "osm" => OsmFormat.Read(step.InputPath, cancellationToken),
         "fit" => FitFormat.Read(step.InputPath, cancellationToken),
+        "rtz" => RtzFormat.Read(step.InputPath, cancellationToken),
         _ => throw new NotSupportedException($"{step.From} is not a geospatial format."),
     };
 
@@ -151,6 +155,13 @@ public sealed class GeoConverter(ILogger? logger = null) : IConverter
                 }
             case "shp":
                 WriteShapefiles(dataset, step, outputs, notices, cancellationToken);
+                break;
+            case "rtz":
+                if (step.Output.Allocate("rtz") is { } rtz)
+                {
+                    outputs.Add(rtz);
+                    RtzFormat.Write(dataset, rtz, cancellationToken);
+                }
                 break;
             default:
                 throw new NotSupportedException($"{step.To} is not a geospatial format.");
