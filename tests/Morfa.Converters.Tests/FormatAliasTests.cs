@@ -187,6 +187,61 @@ public class FormatAliasTests(EngineFixture fx) : IClassFixture<EngineFixture>
     }
 
     [Fact]
+    public async Task A_Valve_texture_decodes_its_DXT_block()
+    {
+        var dir = fx.NewFolder();
+        var vtf = Path.Combine(dir, "red.vtf");
+        File.WriteAllBytes(vtf, ValveTexture());
+
+        var job = await fx.ConvertAsync([vtf], new Preset { TargetFormat = "png" });
+
+        Assert.True(job.State == JobState.Completed, $"{job.Files[0].ErrorKey} {job.Files[0].ErrorDetail}");
+        using var image = new MagickImage(job.Outputs.Single());
+        Assert.Equal(4u, image.Width);
+        Assert.Equal(4u, image.Height);
+        using var pixels = image.GetPixels();
+        var rgba = pixels.ToByteArray(PixelMapping.RGBA)!;
+        Assert.Equal((255, 0, 0), (rgba[0], rgba[1], rgba[2])); // every pixel of the block is the first colour
+    }
+
+    [Fact]
+    public async Task A_cut_off_Valve_texture_is_refused()
+    {
+        var dir = fx.NewFolder();
+        var vtf = Path.Combine(dir, "short.vtf");
+        var bytes = ValveTexture();
+        File.WriteAllBytes(vtf, bytes[..^4]);
+
+        var job = await fx.ConvertAsync([vtf], new Preset { TargetFormat = "png" });
+
+        Assert.Equal(JobState.Failed, job.State);
+    }
+
+    /// <summary>A VTF 7.4 of 4x4 DXT1: a header of 88 bytes with one resource, then one block, all red.</summary>
+    private static byte[] ValveTexture()
+    {
+        var data = new byte[88 + 8];
+        "VTF\0"u8.CopyTo(data);
+        BinaryPrimitives.WriteInt32LittleEndian(data.AsSpan(4), 7);   // major
+        BinaryPrimitives.WriteInt32LittleEndian(data.AsSpan(8), 4);   // minor
+        BinaryPrimitives.WriteUInt32LittleEndian(data.AsSpan(12), 88); // header size
+        BinaryPrimitives.WriteUInt16LittleEndian(data.AsSpan(16), 4); // width
+        BinaryPrimitives.WriteUInt16LittleEndian(data.AsSpan(18), 4); // height
+        BinaryPrimitives.WriteUInt16LittleEndian(data.AsSpan(24), 1); // frames
+        BinaryPrimitives.WriteUInt32LittleEndian(data.AsSpan(52), 13); // DXT1
+        data[56] = 1;                                                 // mipmaps
+        BinaryPrimitives.WriteUInt32LittleEndian(data.AsSpan(57), 0xFFFF_FFFF); // no thumbnail
+        BinaryPrimitives.WriteUInt16LittleEndian(data.AsSpan(63), 1); // depth
+        BinaryPrimitives.WriteUInt32LittleEndian(data.AsSpan(68), 1); // one resource
+        data[80] = 0x30;                                               // high-res image data
+        BinaryPrimitives.WriteUInt32LittleEndian(data.AsSpan(84), 88); // at the header's end
+        BinaryPrimitives.WriteUInt16LittleEndian(data.AsSpan(88), 0xF800); // red
+        BinaryPrimitives.WriteUInt16LittleEndian(data.AsSpan(90), 0x001F); // blue
+        // Indices stay 0: every pixel is red.
+        return data;
+    }
+
+    [Fact]
     public async Task A_Krita_document_without_a_picture_is_refused()
     {
         var dir = fx.NewFolder();

@@ -30,6 +30,8 @@ internal static class ImageEncoder
         "cal",
         // Animated cursors: the frames are decoded here (AniCursor), not by ImageMagick.
         "ani",
+        // Valve textures: DXT blocks are decoded here (VtfImage).
+        "vtf",
     ];
 
     /// <summary>Vector metafiles ImageMagick rasterizes (Windows only: it uses GDI+).</summary>

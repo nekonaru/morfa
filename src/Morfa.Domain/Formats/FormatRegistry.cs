@@ -58,6 +58,7 @@ public static class FormatRegistry
         new("hgt", "SRTM elevation tile", FormatCategory.Image, ["hgt"], Writable: false),
         new("cal", "CALS raster", FormatCategory.Image, ["cal", "cals"], Writable: false),
         new("ani", "Animated cursor", FormatCategory.Image, ["ani"], Writable: false),
+        new("vtf", "Valve Texture (VTF)", FormatCategory.Image, ["vtf"], Writable: false),
         // iPhone Live Photo as one ZIP (iCloud downloads): the photo, or its video with FFmpeg.
         new("livp", "Live Photo (LIVP)", FormatCategory.Image, ["livp"], Writable: false),
         new("raw", "RAW", FormatCategory.Image,

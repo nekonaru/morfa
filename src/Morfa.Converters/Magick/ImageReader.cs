@@ -37,6 +37,8 @@ internal static class ImageReader
             return [ReadHgt(path)];
         if (formatId == "ani")
             return AniCursor.Read(File.ReadAllBytes(path));
+        if (formatId == "vtf")
+            return VtfImage.Read(path);
 
         var images = new MagickImageCollection();
         var settings = Settings(formatId, preset);
