@@ -755,7 +755,9 @@ public sealed class JobQueue : IAsyncDisposable
         {
             _log.LogInformation("{File} has {Script} text, which {Engine} can't draw: planning a route without it",
                 file.SourcePath, script, route.Steps.First(s => s.Unshaped).Converter.DisplayName);
-            route = planner.PlanThrough(source.Id, content, target, frames, shaping: true, ocr: ocr);
+            route = (opener is null
+                ? planner.Plan(content, target, frames, shaping: true, ocr: ocr)
+                : planner.PlanThrough(source.Id, content, target, frames, shaping: true, ocr: ocr));
             if (route is null)
                 return Fail(file, "error.needs_shaping", script);
         }
@@ -767,7 +769,9 @@ public sealed class JobQueue : IAsyncDisposable
         {
             _log.LogInformation("{File} has {Script} text, which {Engine} can't measure: planning a route without it",
                 file.SourcePath, unmeasured, route.Steps.First(s => s.Unshaped).Converter.DisplayName);
-            route = planner.PlanThrough(source.Id, content, target, frames, shaping: true) ?? route;
+            route = (opener is null
+                ? planner.Plan(content, target, frames, shaping: true)
+                : planner.PlanThrough(source.Id, content, target, frames, shaping: true)) ?? route;
         }
 
         // Rotate / flip: only an engine that turns images does it. Without one the file would come out unturned
