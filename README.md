@@ -2,7 +2,7 @@
   <img src="src/Morfa.Desktop/Assets/Icons/morfa.png" alt="Morfa logo" width="120" />
   <h1>Morfa: Drag. Drop. Converted.</h1>
   <p><b>Hold a key, drag your files and drop them on a format in the donut that opens at your cursor.<br/>
-  Morfa converts 263 formats locally, without uploading anything.</b></p>
+  Morfa converts 329 formats locally, without uploading anything.</b></p>
 
   <a href="https://github.com/nekonaru/morfa/releases"><img src="https://img.shields.io/github/v/release/nekonaru/morfa?style=flat-square&color=blue" alt="Release" /></a>
   <a href="https://github.com/nekonaru/morfa/actions/workflows/ci.yml"><img src="https://github.com/nekonaru/morfa/actions/workflows/ci.yml/badge.svg" alt="CI" /></a>
@@ -44,7 +44,7 @@
 
 ## About
 
-**Morfa** is a free, open-source file converter you use by dragging. Hold a key (Ctrl, Option on macOS), drag your files and drop them on a format in the donut that opens at your cursor. Morfa converts 263 formats locally: images, PDF, Word, Excel, PowerPoint, HWP, e-books, archives, fonts, CAD, 3D models and geospatial data work without Office, Hancom Office or LibreOffice. Nothing is uploaded, and the result is saved next to the original.
+**Morfa** is a free, open-source file converter you use by dragging. Hold a key (Ctrl, Option on macOS), drag your files and drop them on a format in the donut that opens at your cursor. Morfa converts 329 formats locally: images, PDF, Word, Excel, PowerPoint, HWP, e-books, archives, fonts, CAD, 3D models and geospatial data work without Office, Hancom Office or LibreOffice. Nothing is uploaded, and the result is saved next to the original.
 
 Morfa is inspired by, and builds on, [Filee](https://github.com/KnifeLemon/Filee), the open-source file converter it is a reimplementation of. The menu-at-cursor idea, the converter pipeline and the engine design come from Filee; morfa reworks the codebase, structure and identity into its own project.
 
@@ -59,7 +59,7 @@ Morfa is inspired by, and builds on, [Filee](https://github.com/KnifeLemon/Filee
 | Feature | Description |
 |---------|-------------|
 | **A donut at the cursor** | Hold a key, drag files and drop them on a format; only formats that fit the files appear. Use arrow keys, Enter and Tab in click mode, or type to filter the slices |
-| **263 formats, no other software** | Images, PDF, Word, Excel, PowerPoint, HWP, e-books, archives, fonts, CAD, 3D models and geospatial data work without Office, Hancom Office or LibreOffice |
+| **329 formats, no other software** | Images, PDF, Word, Excel, PowerPoint, HWP, e-books, archives, fonts, CAD, 3D models and geospatial data work without Office, Hancom Office or LibreOffice |
 | **Straight from the browser** | Drag a picture, a link to a file or a download out of Chrome, Edge, Firefox or Safari the same way; Morfa saves it to your Downloads folder and converts it |
 | **Many files at once, in parallel** | Routes with several steps (HWP to HWPX to DOCX) are found automatically |
 | **Watch folders** | Convert every file that lands in a folder you choose, with optional per-file routes and output retention |
@@ -76,6 +76,11 @@ Morfa is inspired by, and builds on, [Filee](https://github.com/KnifeLemon/Filee
 | **Crop before converting** | The Crop slice opens pictures one by one; drag the frame, pick a ratio, and only that part is saved |
 | **Cut a clip** | Cut a clip out of a video with a timeline, music, fades and silence removal |
 | **Sign a PDF** | Put a typed, drawn or pictured signature on a PDF page |
+| **A PDF toolbox** | Merge in a chosen order (blank pages between files if you want), split by page, every N pages, equal parts or one file per range, odd/even/reverse ranges, several pages per sheet, flatten annotations and forms, grayscale, compress |
+| **Editable slides** | PDF to PPTX as a picture per slide, or with each page's text in editable text boxes |
+| **Develop a RAW** | Exposure, white balance, tone, colour and sharpness with a live preview, then save |
+| **Clean a page** | Finds e-mail addresses, phone numbers and card numbers on a scanned page and covers them |
+| **Connect a phone** | Send notes and files from a phone over your own Wi-Fi: paired with a PIN, nothing goes to the Internet |
 
 ### Other ways in
 

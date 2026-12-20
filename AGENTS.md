@@ -3,7 +3,7 @@
 - PROJECT_NAME: Morfa
 - PROJECT_KIND: app
 - PRODUCT: Morfa (Drag. Drop. Converted.)
-- What it is: Free, open-source file converter for Windows, macOS and Linux. Hold a key, drag files, drop them on a format in the donut at the cursor; 263 formats are converted locally, without uploading anything.
+- What it is: Free, open-source file converter for Windows, macOS and Linux. Hold a key, drag files, drop them on a format in the donut at the cursor; 329 formats are converted locally, without uploading anything.
 - Stack: .NET 10, C#, Avalonia (desktop UI), xUnit (tests)
 - Repository: https://github.com/nekonaru/morfa
 - License: MIT
