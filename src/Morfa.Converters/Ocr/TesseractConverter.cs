@@ -277,6 +277,13 @@ public sealed class TesseractConverter : IConverter
     /// Recognizes the text of one picture with Tesseract, for the picture subtitle tool (SupConverter): the language
     /// data must already be in <paramref name="folder"/>'s tessdata folder.
     /// </summary>
+    /// <summary>
+    /// Recognizes the words of one picture with their boxes (TSV) with Tesseract, for the Clean tool: the language
+    /// data must already be in <paramref name="folder"/>'s tessdata folder.
+    /// </summary>
+    internal static Task<string> RecognizeTsvAsync(string tesseract, string folder, string language, string picture,
+        CancellationToken cancellationToken) =>
+        new Run(tesseract, folder, language).ToTsvAsync(picture, cancellationToken);
     internal static Task<string> RecognizeTextAsync(string tesseract, string folder, string language, string picture,
         CancellationToken cancellationToken) =>
         new Run(tesseract, folder, language).ToTextAsync(picture, cancellationToken);
@@ -298,6 +305,15 @@ public sealed class TesseractConverter : IConverter
             var result = await ProcessRunner.RunAsync(Executable, args, Timeout, cancellationToken, workingDirectory: Folder, environment: Environment);
             if (result.ExitCode != 0 || !File.Exists(Path.Combine(Folder, outputBase + ".pdf")))
                 throw new InvalidOperationException($"Tesseract failed (exit {result.ExitCode}). {result.StandardError.Trim()}");
+        }
+        /// <summary>Reads <paramref name="input"/> and returns Tesseract's TSV (words with their boxes).</summary>
+        public async Task<string> ToTsvAsync(string input, CancellationToken cancellationToken)
+        {
+            List<string> args = [input, "stdout", "--tessdata-dir", "tessdata", "-l", Language, "tsv"];
+            var result = await ProcessRunner.RunAsync(Executable, args, Timeout, cancellationToken, workingDirectory: Folder, environment: Environment);
+            if (result.ExitCode != 0)
+                throw new InvalidOperationException($"Tesseract failed (exit {result.ExitCode}). {result.StandardError.Trim()}");
+            return result.StandardOutput;
         }
         /// <summary>Reads <paramref name="input"/> and returns the text Tesseract recognizes.</summary>
         public async Task<string> ToTextAsync(string input, CancellationToken cancellationToken)

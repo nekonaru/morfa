@@ -81,6 +81,11 @@ public static class BuiltInData
         },
         new()
         {
+            Id = "tool-clean", NameKey = "preset.clean", TargetFormat = "png",
+            Kind = PresetKind.Tool, Output = { FileNamePattern = "{name}_cleaned" },
+        },
+        new()
+        {
             Id = "pdf-rotate-left", NameKey = "preset.rotate_left", TargetFormat = "pdf",
             Pdf = { Rotation = PdfRotation.Left90 }, Output = { FileNamePattern = "{name}_left" },
         },

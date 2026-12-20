@@ -1,0 +1,37 @@
+<!-- Clean: a page with the e-mails, phones and card numbers found on it boxed, and a Cover and save. -->
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:Morfa.Desktop.ViewModels"
+        x:Class="Morfa.Desktop.Views.CleanWindow"
+        x:DataType="vm:CleanViewModel"
+        Title="{DynamicResource clean.title}"
+        Icon="avares://Morfa/Assets/Icons/morfa.ico"
+        Width="900" Height="680" MinWidth="700" MinHeight="520"
+        Opened="OnOpened"
+        WindowStartupLocation="CenterScreen">
+  <DockPanel>
+    <Border DockPanel.Dock="Bottom" Padding="20,12" BorderThickness="0,1,0,0"
+            BorderBrush="{DynamicResource SubtleBorderBrush}" Background="{DynamicResource SurfaceBrush}">
+      <DockPanel>
+        <TextBlock Text="{Binding Status}" Classes="caption" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8">
+          <Button Content="{DynamicResource common.cancel}" Click="OnCancel" IsCancel="True" />
+          <Button Classes="accent" Content="{DynamicResource clean.cover}" Command="{Binding CoverCommand}" IsDefault="True" />
+        </StackPanel>
+      </DockPanel>
+    </Border>
+    <StackPanel DockPanel.Dock="Top" Margin="20,16,20,10" Spacing="4">
+      <TextBlock Classes="h2" Text="{DynamicResource clean.title}" />
+      <TextBlock Classes="caption" TextWrapping="Wrap" Text="{DynamicResource clean.hint}" />
+      <TextBlock Classes="caption" Text="{Binding Title}" TextTrimming="CharacterEllipsis" />
+    </StackPanel>
+    <Border Margin="20,0,20,14" Background="{DynamicResource SurfaceAltBrush}" CornerRadius="8"
+            BorderBrush="{DynamicResource SubtleBorderBrush}" BorderThickness="1" Padding="10" ClipToBounds="True">
+      <Grid>
+        <Image Source="{Binding Preview}" Stretch="Uniform" Margin="8" />
+        <TextBlock Classes="caption" HorizontalAlignment="Center" VerticalAlignment="Center"
+                   Text="{DynamicResource clean.loading}" IsVisible="{Binding Preview, Converter={x:Static ObjectConverters.IsNull}}" />
+      </Grid>
+    </Border>
+  </DockPanel>
+</Window>

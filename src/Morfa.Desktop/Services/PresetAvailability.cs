@@ -128,6 +128,9 @@ public sealed class PresetAvailability
             // Develop works on anything ImageMagick reads as a picture, RAW included.
             if (preset.Id == "tool-develop" && formats.Count > 0 && formats.All(f => f.Category == Morfa.Domain.Formats.FormatCategory.Image))
                 return new(PresetUse.Usable, null);
+            // Clean reads the text on a picture with OCR.
+            if (preset.Id == "tool-clean" && formats.Count > 0 && formats.All(f => f.Category == Morfa.Domain.Formats.FormatCategory.Image))
+                return new(PresetUse.Usable, null);
             return new(PresetUse.Unusable, _loc["error.unsupported_source"]);
         }
 

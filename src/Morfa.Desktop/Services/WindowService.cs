@@ -44,11 +44,13 @@ public sealed class WindowService(ILocalizer loc, IServiceProvider services, Mem
     private PdfPageEditorWindow? _pdfPageEditor;
     private PdfSignWindow? _pdfSign;
     private DevelopWindow? _develop;
+    private CleanWindow? _clean;
 
     internal MergeOrderWindow? MergeOrder => _mergeOrder;
     internal PdfPageEditorWindow? PdfPageEditor => _pdfPageEditor;
     internal PdfSignWindow? PdfSignWindow => _pdfSign;
     internal DevelopWindow? DevelopWindow => _develop;
+    internal CleanWindow? CleanWindow => _clean;
 
     private void PrepareWindow(Window window) => services.GetService<ThemeService>()?.ApplyWindowClass(window);
 
@@ -96,6 +98,8 @@ public sealed class WindowService(ILocalizer loc, IServiceProvider services, Mem
             ShowPdfSignWindow(files, preset);
         else if (preset.Id == "tool-develop")
             ShowDevelopWindow(files, preset);
+        else if (preset.Id == "tool-clean")
+            ShowCleanWindow(files, preset);
         else if (preset.IsCropTool)
             ShowCropOverlay(files, preset, near);
     }
@@ -176,6 +180,24 @@ public sealed class WindowService(ILocalizer loc, IServiceProvider services, Mem
         win.Activate();
     }
 
+    /// <summary>Opens the clean window: a page with its e-mails, phones and card numbers boxed, to cover and save.</summary>
+    public void ShowCleanWindow(IReadOnlyList<string> files, Preset preset)
+    {
+        if (files.Count == 0)
+            return;
+        _clean?.Close();
+        var vm = new CleanViewModel(files, preset, loc);
+        var win = new CleanWindow { DataContext = vm };
+        PrepareWindow(win);
+        win.Closed += (_, _) =>
+        {
+            if (_clean == win)
+                _clean = null;
+        };
+        _clean = win;
+        win.Show();
+        win.Activate();
+    }
     /// <summary>Opens the develop window: a RAW or picture with adjustment sliders and a live preview.</summary>
     public void ShowDevelopWindow(IReadOnlyList<string> files, Preset preset)
     {
