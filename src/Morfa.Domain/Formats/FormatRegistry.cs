@@ -385,6 +385,8 @@ public static class FormatRegistry
         new("smi", "SAMI", FormatCategory.Subtitle, ["smi", "sami"]),
         new("lrc", "LRC", FormatCategory.Subtitle, ["lrc"]),
         new("krc", "KRC", FormatCategory.Subtitle, ["krc"], Writable: false),
+        // Blu-ray picture subtitles: read with OCR into the text formats.
+        new("sup", "SUP (Blu-ray subtitles)", FormatCategory.Subtitle, ["sup"], Writable: false),
         new("ttml", "TTML", FormatCategory.Subtitle, ["ttml", "dfxp"]),
         new("sub", "MicroDVD", FormatCategory.Subtitle, ["sub"]),
         new("scc", "SCC", FormatCategory.Subtitle, ["scc"], Writable: false),

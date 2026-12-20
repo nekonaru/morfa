@@ -73,6 +73,7 @@ public static class EngineRegistry
         new PaletteConverter(),
         new SequenceConverter(),
         new SubtitleConverter(),
+        new SupConverter(),
         new WicImageConverter(),
         new FfmpegConverter(loggers?.CreateLogger<FfmpegConverter>()),
         new CadConverter(),
