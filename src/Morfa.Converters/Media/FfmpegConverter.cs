@@ -121,6 +121,10 @@ public sealed partial class FfmpegConverter(ILogger? logger = null) : IConverter
     public async Task<IReadOnlyList<string>> ConvertAsync(ConversionStep step, IProgress<double>? progress, CancellationToken cancellationToken)
     {
         var (ffmpeg, ffprobe) = _tools ?? Locate() ?? throw new InvalidOperationException("FFmpeg was not found.");
+        // Tracker modules have no demuxer of FFmpeg's own, only the external libraries': refuse with the reason
+        // instead of FFmpeg's "Invalid data found when processing input".
+        if (TrackerModules.Contains(step.From) && !ReadsTrackerModules(DemuxersOf(ffmpeg)))
+            throw new ConversionRefusedException("error.tracker_needs_openmpt");
         if (step.MotionPhoto)
             return await ExtractMotionAsync(step, progress, cancellationToken);
         if (step.LivePhoto)
@@ -541,6 +545,42 @@ public sealed partial class FfmpegConverter(ILogger? logger = null) : IConverter
         });
 
     private static readonly ConcurrentDictionary<string, IReadOnlySet<string>?> Filters = new();
+
+    /// <summary>Tracker modules: FFmpeg has no demuxer of its own for them, only the external libraries'.</summary>
+    internal static readonly IReadOnlySet<string> TrackerModules = new HashSet<string>(["xm", "it", "s3m"], StringComparer.OrdinalIgnoreCase);
+
+    /// <summary>
+    /// Whether an FFmpeg with these demuxers reads tracker modules: libopenmpt (Morfa's downloads have it) or the older
+    /// libmodplug. Assumed when the list couldn't be read (null).
+    /// </summary>
+    internal static bool ReadsTrackerModules(IReadOnlySet<string>? demuxers) =>
+        demuxers is null || demuxers.Contains("libopenmpt") || demuxers.Contains("libmodplug");
+
+    private static readonly ConcurrentDictionary<string, IReadOnlySet<string>?> Demuxers = new();
+
+    /// <summary>The demuxers of <paramref name="ffmpeg"/> (<c>ffmpeg -demuxers</c>), cached per executable; null when unreadable.</summary>
+    internal static IReadOnlySet<string>? DemuxersOf(string ffmpeg, TimeSpan? timeout = null) =>
+        Demuxers.GetOrAdd($"{ffmpeg}|{File.GetLastWriteTimeUtc(ffmpeg).Ticks}", _ =>
+        {
+            try
+            {
+                var result = FfmpegRunner.RunBriefly(ffmpeg, ["-hide_banner", "-demuxers"], timeout ?? QueryTimeout);
+                return result.ExitCode == 0 ? ParseDemuxers(result.StandardOutput) : null;
+            }
+            catch (Exception ex) when (ex is TimeoutException or InvalidOperationException or System.ComponentModel.Win32Exception or IOException)
+            {
+                return null;
+            }
+        });
+
+    /// <summary>The demuxer names in <c>ffmpeg -demuxers</c> output ("  D  mov,mp4,m4a  QuickTime / MOV").</summary>
+    internal static IReadOnlySet<string> ParseDemuxers(string list) =>
+        list.Split('\n')
+            .Select(line => line.Trim())
+            .Where(line => line.Length > 2 && line[0] is 'D' or '.')
+            .SelectMany(line => line.Split(' ', StringSplitOptions.RemoveEmptyEntries).Skip(1).Take(1))
+            .SelectMany(names => names.Split(',', StringSplitOptions.RemoveEmptyEntries))
+            .ToHashSet(StringComparer.OrdinalIgnoreCase);
 
     /// <summary>
     /// True when <paramref name="ffmpeg"/> has the filter <paramref name="name"/> (<c>ffmpeg -filters</c>, cached per

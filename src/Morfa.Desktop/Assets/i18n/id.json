@@ -142,6 +142,7 @@
   "error.bak_unknown_content": "Cadangan ini tidak berisi apa pun yang dikenali Morfa, jadi tidak ada yang bisa dikonversi.",
   "error.omv_newer_version": "Berkas jamovi ini disimpan oleh versi yang lebih baru (arsip {0}) dan tidak bisa dibaca di sini. Perbarui jamovi atau Morfa.",
   "error.ghostscript_missing": "Ini memerlukan Ghostscript. Pasang di Pengaturan > Engine, lalu coba lagi.",
+  "error.tracker_needs_openmpt": "FFmpeg ini tidak mendukung modul tracker. Pakai FFmpeg milik Morfa (Pengaturan > Engine) atau build lain dengan libopenmpt.",
   "error.web_download_failed": "Tidak bisa mengunduh berkas",
   "error.web_page": "Tautan ini membuka halaman web, bukan berkas. Morfa tidak bisa mengunduh berkas yang mengharuskan kamu masuk: simpan dulu dari peramban",
   "error.web_too_large": "Berkas lebih besar dari 2 GB",

@@ -282,6 +282,10 @@ public static class FormatRegistry
         new("wav", "WAV", FormatCategory.Audio, ["wav", "wave"]),
         new("flac", "FLAC", FormatCategory.Audio, ["flac"]),
         new("ogg", "OGG", FormatCategory.Audio, ["ogg", "oga"]),
+        // Tracker modules: played by FFmpeg through libopenmpt (or libmodplug) when its build has it.
+        new("xm", "XM", FormatCategory.Audio, ["xm"], Writable: false),
+        new("it", "IT", FormatCategory.Audio, ["it"], Writable: false),
+        new("s3m", "S3M", FormatCategory.Audio, ["s3m"], Writable: false),
         new("opus", "OPUS", FormatCategory.Audio, ["opus"]),
         new("wma", "WMA", FormatCategory.Audio, ["wma"]),
         new("aiff", "AIFF", FormatCategory.Audio, ["aiff", "aif", "aifc"]),

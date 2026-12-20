@@ -142,6 +142,7 @@
   "error.bak_unknown_content": "This backup holds nothing Morfa can recognise, so there is nothing to convert.",
   "error.omv_newer_version": "This jamovi file was saved by a newer version (archive {0}) and can't be read here. Update jamovi or Morfa.",
   "error.ghostscript_missing": "This needs Ghostscript. Install it under Settings > Engines, then try again.",
+  "error.tracker_needs_openmpt": "This FFmpeg has no tracker module support. Use Morfa's own FFmpeg (Settings > Engines) or another build with libopenmpt.",
   "error.web_download_failed": "Couldn't download the file",
   "error.web_page": "The link opens a web page, not a file. Morfa can't download a file that needs you to sign in: save it from the browser first",
   "error.web_too_large": "The file is larger than 2 GB",
