@@ -253,6 +253,7 @@ public static class FormatRegistry
         new("flc", "FLIC", FormatCategory.Video, ["flc", "fli"], Writable: false),
         new("bik", "BIK", FormatCategory.Video, ["bik"], Writable: false),
         new("m3u8", "M3U8 (HLS)", FormatCategory.Video, ["m3u8"], Writable: false),
+        new("dav", "DAV", FormatCategory.Video, ["dav"], Writable: false),
         new("ts", "TS", FormatCategory.Video, ["ts"]),
         new("m2ts", "M2TS", FormatCategory.Video, ["m2ts", "mts", "m2t"]),
         new("3gp", "3GP", FormatCategory.Video, ["3gp", "3gpp"]),
