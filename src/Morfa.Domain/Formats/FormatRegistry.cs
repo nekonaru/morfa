@@ -121,6 +121,8 @@ public static class FormatRegistry
         new("psw", "Pocket Word", FormatCategory.Document, ["psw"], Writable: false),
         new("pub", "PUB", FormatCategory.Document, ["pub"], Writable: false),
         new("eml", "EML", FormatCategory.Document, ["eml"]),
+        new("xps", "XPS", FormatCategory.Document, ["xps"], Writable: false),
+        new("oxps", "OpenXPS", FormatCategory.Document, ["oxps"], Writable: false),
         new("msg", "MSG", FormatCategory.Document, ["msg"], Writable: false),
         // A CMS signed envelope around one file (e-invoices, signed PDFs); the file inside is what converts.
         new("p7m", "P7M", FormatCategory.Document, ["p7m"], Writable: false),
