@@ -11,7 +11,7 @@ public sealed class FcpxmlConverter : IConverter
     public string DisplayName => "Final Cut Pro XML (built-in)";
     public int MaxParallelism => 0;
 
-    public IReadOnlyList<ConversionEdge> Edges { get; } = [new("fcpxml", "fcp7xml")];
+    public IReadOnlyList<ConversionEdge> Edges { get; } = [new("fcpxml", "xml")];
 
     public EngineStatus GetStatus() =>
         EngineStatus.Available("Final Cut Pro X timelines → Final Cut Pro 7 XML", EngineVersions.BuiltIn);

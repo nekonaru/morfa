@@ -189,9 +189,8 @@ public static class FormatRegistry
         // extensions (.svg, .fb2, .dbk, ...).
         new("json", "JSON", FormatCategory.Data, ["json"]),
         new("jsonl", "JSON Lines", FormatCategory.Data, ["jsonl", "ndjson"]),
-        // Final Cut Pro X timelines, read; Final Cut Pro 7 XML (xmeml) is written (its extension is .xml, shared).
+        // Final Cut Pro X timelines are read; the output is an xmeml XML document (the "xml" format).
         new("fcpxml", "Final Cut Pro XML", FormatCategory.Data, ["fcpxml"], Writable: false),
-        new("fcp7xml", "Final Cut Pro 7 XML", FormatCategory.Data, ["xml"], Writable: true),
         new("yaml", "YAML", FormatCategory.Data, ["yaml", "yml"]),
         new("toml", "TOML", FormatCategory.Data, ["toml"]),
         new("xml", "XML", FormatCategory.Data, ["xml"]),
@@ -250,6 +249,10 @@ public static class FormatRegistry
         new("flv", "FLV", FormatCategory.Video, ["flv", "f4v"]),
         // Video CD streams use .dat (issue #292). FFmpeg probes the contents; unrelated DAT data is rejected.
         new("mpg", "MPEG", FormatCategory.Video, ["mpg", "mpeg", "mpe", "m1v", "m2v", "dat"]),
+        // FLIC animations and Bink videos: FFmpeg's own decoders. HLS playlists: its hls demuxer with local segments.
+        new("flc", "FLIC", FormatCategory.Video, ["flc", "fli"], Writable: false),
+        new("bik", "BIK", FormatCategory.Video, ["bik"], Writable: false),
+        new("m3u8", "M3U8 (HLS)", FormatCategory.Video, ["m3u8"], Writable: false),
         new("ts", "TS", FormatCategory.Video, ["ts"]),
         new("m2ts", "M2TS", FormatCategory.Video, ["m2ts", "mts", "m2t"]),
         new("3gp", "3GP", FormatCategory.Video, ["3gp", "3gpp"]),

@@ -41,7 +41,7 @@ public class FcpxmlTests(EngineFixture fx) : IClassFixture<EngineFixture>
         var fcpxml = Path.Combine(dir, "edit.fcpxml");
         File.WriteAllText(fcpxml, Timeline);
 
-        var job = await fx.ConvertAsync([fcpxml], new Preset { TargetFormat = "fcp7xml" });
+        var job = await fx.ConvertAsync([fcpxml], new Preset { TargetFormat = "xml" });
 
         Assert.True(job.State == JobState.Completed, $"{job.Files[0].ErrorKey} {job.Files[0].ErrorDetail}");
         var output = job.Outputs.Single();
@@ -65,7 +65,7 @@ public class FcpxmlTests(EngineFixture fx) : IClassFixture<EngineFixture>
         var path = Path.Combine(dir, "fake.fcpxml");
         File.WriteAllText(path, "<not-a-timeline/>");
 
-        var job = await fx.ConvertAsync([path], new Preset { TargetFormat = "fcp7xml" });
+        var job = await fx.ConvertAsync([path], new Preset { TargetFormat = "xml" });
 
         Assert.Equal(JobState.Failed, job.State);
     }
