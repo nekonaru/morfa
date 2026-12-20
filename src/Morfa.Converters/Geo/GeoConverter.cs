@@ -40,6 +40,8 @@ public sealed class GeoConverter(ILogger? logger = null) : IConverter
         // RTZ routes in and out.
         .. new[] { "geojson", "kml", "gpx", "shp", "csv" }.Select(target => new ConversionEdge("rtz", target)),
         .. new[] { "geojson", "kml", "gpx", "shp", "csv" }.Select(source => new ConversionEdge(source, "rtz")),
+        // GeoPackage databases are read only.
+        .. new[] { "geojson", "kml", "gpx", "shp", "csv" }.Select(target => new ConversionEdge("gpkg", target)),
     ];
 
     public EngineStatus GetStatus() => EngineStatus.Available("GeoJSON, KML, KMZ, GPX, Shapefile ↔ each other and CSV",
@@ -86,6 +88,7 @@ public sealed class GeoConverter(ILogger? logger = null) : IConverter
         "osm" => OsmFormat.Read(step.InputPath, cancellationToken),
         "fit" => FitFormat.Read(step.InputPath, cancellationToken),
         "rtz" => RtzFormat.Read(step.InputPath, cancellationToken),
+        "gpkg" => GpkgFormat.Read(step.InputPath, cancellationToken),
         _ => throw new NotSupportedException($"{step.From} is not a geospatial format."),
     };
 

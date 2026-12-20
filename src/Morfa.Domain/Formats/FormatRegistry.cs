@@ -409,6 +409,7 @@ public static class FormatRegistry
         new("osm", "OpenStreetMap", FormatCategory.Geo, ["osm"], Writable: false),
         new("fit", "Garmin FIT", FormatCategory.Geo, ["fit"], Writable: false),
         new("rtz", "RTZ (ship route)", FormatCategory.Geo, ["rtz"]),
+        new("gpkg", "GeoPackage", FormatCategory.Geo, ["gpkg"], Writable: false),
     ];
 
     private static readonly Dictionary<string, FileFormat> ById =
