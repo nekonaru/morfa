@@ -1,0 +1,62 @@
+<!-- Connect: the local address and PIN for a phone, the paired devices, and what they sent. -->
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:Morfa.Desktop.ViewModels"
+        xmlns:dconnect="using:Morfa.Domain.Connect"
+        x:Class="Morfa.Desktop.Views.ConnectWindow"
+        x:DataType="vm:ConnectViewModel"
+        Title="{DynamicResource connect.title}"
+        Icon="avares://Morfa/Assets/Icons/morfa.ico"
+        Width="560" Height="640" MinWidth="460" MinHeight="480"
+        WindowStartupLocation="CenterScreen">
+  <DockPanel>
+    <Border DockPanel.Dock="Bottom" Padding="20,12" BorderThickness="0,1,0,0"
+            BorderBrush="{DynamicResource SubtleBorderBrush}" Background="{DynamicResource SurfaceBrush}">
+      <DockPanel>
+        <TextBlock Text="{Binding Status}" Classes="caption" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+        <Button HorizontalAlignment="Right" Classes="accent" Content="{DynamicResource connect.toggle}" Command="{Binding ToggleCommand}" />
+      </DockPanel>
+    </Border>
+    <StackPanel Margin="20,16,20,10" Spacing="12">
+      <TextBlock Classes="h2" Text="{DynamicResource connect.title}" />
+      <TextBlock Classes="caption" TextWrapping="Wrap" Text="{DynamicResource connect.hint}" />
+
+      <Border Classes="card" Padding="16" IsVisible="{Binding Running}">
+        <StackPanel Spacing="6">
+          <TextBlock Classes="label" Text="{DynamicResource connect.address}" />
+          <SelectableTextBlock Text="{Binding Address}" FontSize="15" />
+          <TextBlock Classes="label" Text="{DynamicResource connect.pin}" />
+          <SelectableTextBlock Text="{Binding Pin}" FontSize="34" FontWeight="Bold" LetterSpacing="6" />
+          <TextBlock Classes="caption" Text="{DynamicResource connect.pin_hint}" TextWrapping="Wrap" />
+        </StackPanel>
+      </Border>
+
+      <TextBlock Classes="h2" Text="{DynamicResource connect.devices}" IsVisible="{Binding HasDevices}" />
+      <ItemsControl ItemsSource="{Binding Devices}">
+        <ItemsControl.ItemTemplate>
+          <DataTemplate x:DataType="dconnect:ConnectDevice">
+            <Border Classes="card" Padding="12" Margin="0,0,0,6">
+              <DockPanel>
+                <Button DockPanel.Dock="Right" Content="{DynamicResource connect.disconnect}"
+                        Command="{Binding $parent[ItemsControl].((vm:ConnectViewModel)DataContext).RevokeCommand}"
+                        CommandParameter="{Binding}" />
+                <TextBlock Text="{Binding Name}" FontWeight="SemiBold" VerticalAlignment="Center" />
+              </DockPanel>
+            </Border>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+
+      <TextBlock Classes="h2" Text="{DynamicResource connect.notes}" IsVisible="{Binding HasNotes}" />
+      <ItemsControl ItemsSource="{Binding Notes}">
+        <ItemsControl.ItemTemplate>
+          <DataTemplate x:DataType="x:String">
+            <Border Classes="card" Padding="10" Margin="0,0,0,4">
+              <TextBlock Text="{Binding}" TextWrapping="Wrap" />
+            </Border>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+    </StackPanel>
+  </DockPanel>
+</Window>

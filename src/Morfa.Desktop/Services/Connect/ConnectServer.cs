@@ -49,6 +49,21 @@ public sealed class ConnectServer : IAsyncDisposable
 
     public bool IsRunning => _app is not null;
 
+    /// <summary>Raised (on a request thread) when a note or a file arrived; the window marshals it to the UI thread.</summary>
+    public event EventHandler? Arrived;
+
+    /// <summary>The notes the phone sent, oldest first.</summary>
+    public IReadOnlyList<string> Notes
+    {
+        get { lock (_lock) return [.. _notes]; }
+    }
+
+    /// <summary>The files received: id and the name the phone gave them.</summary>
+    public IReadOnlyList<(string Id, string Original)> Received
+    {
+        get { lock (_lock) return [.. _received.Select(pair => (pair.Key, pair.Value.Original))]; }
+    }
+
     /// <summary>
     /// Starts the server on the first private address of this machine (preferring a real LAN one over a link-local
     /// address). False when the machine has no private address to be reached at.
@@ -144,6 +159,7 @@ public sealed class ConnectServer : IAsyncDisposable
                     _notes.RemoveAt(0);
                 _notes.Add(text);
             }
+            Arrived?.Invoke(this, EventArgs.Empty);
             return Results.Ok();
         }).DisableAntiforgery();
 
@@ -176,6 +192,7 @@ public sealed class ConnectServer : IAsyncDisposable
             }
             lock (_lock)
                 _received[id] = (file.FileName, stored);
+            Arrived?.Invoke(this, EventArgs.Empty);
             return Results.Ok(new { id, name = file.FileName });
         }).DisableAntiforgery();
 

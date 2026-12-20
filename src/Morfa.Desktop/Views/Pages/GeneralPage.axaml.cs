@@ -15,6 +15,8 @@ public partial class GeneralPage : UserControl
 
     private GeneralPageViewModel? Vm => DataContext as GeneralPageViewModel;
 
+    private void OnConnect(object? sender, RoutedEventArgs e) => AppHost.Get<WindowService>().ShowConnectWindow();
+
     private async void OnExport(object? sender, RoutedEventArgs e)
     {
         if (Vm is null || TopLevel.GetTopLevel(this) is not { } top)

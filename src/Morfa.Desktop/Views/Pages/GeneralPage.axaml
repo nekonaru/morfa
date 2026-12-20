@@ -139,6 +139,16 @@
         </StackPanel>
       </Border>
 
+      <Border x:Name="SectionConnect" Classes="card">
+        <DockPanel>
+          <Button DockPanel.Dock="Right" VerticalAlignment="Center" Content="{DynamicResource connect.open}" Click="OnConnect" />
+          <StackPanel VerticalAlignment="Center" Spacing="2">
+            <TextBlock Classes="label" Text="{DynamicResource connect.title}" />
+            <TextBlock Classes="caption" Text="{DynamicResource connect.hint}" TextWrapping="Wrap" MaxWidth="420" />
+          </StackPanel>
+        </DockPanel>
+      </Border>
+
       <Border x:Name="SectionDataFolder" Classes="card" IsVisible="{Binding #TocDataFolder.IsChecked}">
         <DockPanel>
           <Button DockPanel.Dock="Right" VerticalAlignment="Center" Content="{DynamicResource general.open_data_folder}" Command="{Binding OpenDataFolderCommand}" />

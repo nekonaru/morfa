@@ -45,6 +45,7 @@ public sealed class WindowService(ILocalizer loc, IServiceProvider services, Mem
     private PdfSignWindow? _pdfSign;
     private DevelopWindow? _develop;
     private CleanWindow? _clean;
+    private ConnectWindow? _connect;
 
     internal MergeOrderWindow? MergeOrder => _mergeOrder;
     internal PdfPageEditorWindow? PdfPageEditor => _pdfPageEditor;
@@ -180,6 +181,23 @@ public sealed class WindowService(ILocalizer loc, IServiceProvider services, Mem
         win.Activate();
     }
 
+    /// <summary>Opens the Connect window (or brings it back): the phone bridge's address, PIN, devices and notes.</summary>
+    public void ShowConnectWindow()
+    {
+        if (_connect is { } open)
+        {
+            open.Activate();
+            return;
+        }
+        var store = services.GetRequiredService<UserDataStore>();
+        var vm = new ConnectViewModel(loc, Path.Combine(store.Directory, "ConnectShared"));
+        var win = new ConnectWindow { DataContext = vm };
+        PrepareWindow(win);
+        win.Closed += (_, _) => _connect = null;
+        _connect = win;
+        win.Show();
+        win.Activate();
+    }
     /// <summary>Opens the clean window: a page with its e-mails, phones and card numbers boxed, to cover and save.</summary>
     public void ShowCleanWindow(IReadOnlyList<string> files, Preset preset)
     {
