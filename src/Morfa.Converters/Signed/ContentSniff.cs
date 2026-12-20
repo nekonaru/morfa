@@ -20,7 +20,9 @@ internal static class ContentSniff
     public static string? Sniff(byte[] content)
     {
         if (content is [0x25, 0x50, 0x44, 0x46, ..]) return "pdf";
-        if (content is [0x50, 0x4B, 0x03, 0x04, ..]) return "zip";
+        if (content is [0x50, 0x4B, 0x03, 0x04, ..]) return OfficePackage(content);
+        // An OLE2 compound file: the old Office formats, read by LibreOffice.
+        if (content is [0xD0, 0xCF, 0x11, 0xE0, ..]) return "doc";
         if (content is [0x89, 0x50, 0x4E, 0x47, ..]) return "png";
         if (content is [0xFF, 0xD8, 0xFF, ..]) return "jpg";
         if (content is [0x47, 0x49, 0x46, 0x38, ..]) return "gif";
@@ -34,6 +36,27 @@ internal static class ContentSniff
         if (start.StartsWith("%!PS", StringComparison.Ordinal))
             return "ps";
         return IsText(content) ? "txt" : null;
+    }
+
+    /// <summary>A ZIP that is an Office package (docx, xlsx, pptx) by its main part, or plain "zip".</summary>
+    private static string OfficePackage(byte[] content)
+    {
+        try
+        {
+            using var zip = new System.IO.Compression.ZipArchive(new MemoryStream(content), System.IO.Compression.ZipArchiveMode.Read);
+            var names = zip.Entries.Select(entry => entry.FullName).ToHashSet(StringComparer.OrdinalIgnoreCase);
+            if (names.Contains("word/document.xml"))
+                return "docx";
+            if (names.Contains("xl/workbook.xml"))
+                return "xlsx";
+            if (names.Contains("ppt/presentation.xml"))
+                return "pptx";
+        }
+        catch (InvalidDataException)
+        {
+            // Not a ZIP after all: 7-Zip and the archive reader still take it as one.
+        }
+        return "zip";
     }
 
     private static bool IsText(byte[] content)

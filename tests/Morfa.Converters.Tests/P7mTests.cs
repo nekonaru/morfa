@@ -65,6 +65,23 @@ public class P7mTests(EngineFixture fx) : IClassFixture<EngineFixture>
     }
 
     [Fact]
+    public async Task A_Word_backup_is_read_as_its_document()
+    {
+        var dir = fx.NewFolder();
+        var wbk = Path.Combine(dir, "letter.wbk");
+        using (var zip = System.IO.Compression.ZipFile.Open(wbk, System.IO.Compression.ZipArchiveMode.Create))
+        {
+            zip.CreateEntry("word/document.xml");
+            zip.CreateEntry("[Content_Types].xml");
+        }
+
+        var job = await fx.ConvertAsync([wbk], new Preset { TargetFormat = "docx" });
+
+        Assert.True(job.State == JobState.Completed, $"{job.Files[0].ErrorKey} {job.Files[0].ErrorDetail}");
+        Assert.EndsWith(".docx", job.Outputs.Single());
+    }
+
+    [Fact]
     public async Task A_backup_of_nothing_known_is_refused()
     {
         var dir = fx.NewFolder();
