@@ -86,6 +86,8 @@ public static class FormatRegistry
         new("mol", "MOL", FormatCategory.Vector, ["mol"], Writable: false),
         // Obsidian boards (JSON Canvas), read as Markdown.
         new("canvas", "Obsidian Canvas", FormatCategory.Vector, ["canvas"], Writable: false),
+        // XMind mind maps, drawn as SVG.
+        new("xmind", "XMind", FormatCategory.Vector, ["xmind"], Writable: false),
         new("odg", "ODG", FormatCategory.Vector, ["odg"]),
         new("fodg", "FODG", FormatCategory.Vector, ["fodg"], Writable: false),
 

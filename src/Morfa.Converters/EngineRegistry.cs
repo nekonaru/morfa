@@ -55,6 +55,7 @@ public static class EngineRegistry
         new VectorConverter(),
         new ChemistryConverter(),
         new CanvasConverter(),
+        new XMindConverter(),
         new MidiConverter(),
         new P7mConverter(),
         new BakConverter(),
