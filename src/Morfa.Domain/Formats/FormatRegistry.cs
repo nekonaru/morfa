@@ -183,6 +183,9 @@ public static class FormatRegistry
         // extensions (.svg, .fb2, .dbk, ...).
         new("json", "JSON", FormatCategory.Data, ["json"]),
         new("jsonl", "JSON Lines", FormatCategory.Data, ["jsonl", "ndjson"]),
+        // Final Cut Pro X timelines, read; Final Cut Pro 7 XML (xmeml) is written (its extension is .xml, shared).
+        new("fcpxml", "Final Cut Pro XML", FormatCategory.Data, ["fcpxml"], Writable: false),
+        new("fcp7xml", "Final Cut Pro 7 XML", FormatCategory.Data, ["xml"], Writable: true),
         new("yaml", "YAML", FormatCategory.Data, ["yaml", "yml"]),
         new("toml", "TOML", FormatCategory.Data, ["toml"]),
         new("xml", "XML", FormatCategory.Data, ["xml"]),
@@ -396,8 +399,10 @@ public static class FormatRegistry
         Known.ToDictionary(f => f.Id, StringComparer.OrdinalIgnoreCase);
 
     private static readonly Dictionary<string, FileFormat> ByExtension =
-        Known.SelectMany(f => f.Extensions.Where(e => e.Length > 0).Select(e => (e, f)))
-             .ToDictionary(x => x.e, x => x.f, StringComparer.OrdinalIgnoreCase);
+        Known.SelectMany(f => f.Extensions.Where(e => e.Length > 0).Select(e => (Extension: e, Format: f)))
+             // An extension two formats share ("xml") belongs to the first one listed; the other is written, not read.
+             .GroupBy(x => x.Extension, StringComparer.OrdinalIgnoreCase)
+             .ToDictionary(g => g.Key, g => g.First().Format, StringComparer.OrdinalIgnoreCase);
 
     /// <summary>Extensions made of two parts ("tar.gz"), checked before the last part alone.</summary>
     private static readonly string[] CompoundExtensions =
