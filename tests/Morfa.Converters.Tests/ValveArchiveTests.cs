@@ -1,5 +1,6 @@
 // Valve VPK and Garry's Mod GMA archives: their own directory format read by Morfa, unpacked to a folder or repacked.
 
+using System.Buffers.Binary;
 using System.IO.Compression;
 using System.Text;
 using Morfa.Domain.Conversion;
@@ -51,6 +52,55 @@ public class ValveArchiveTests(EngineFixture fx) : IClassFixture<EngineFixture>
         var entry = zip.Entries.Single(e => e.FullName == "readme.txt");
         using var reader = new StreamReader(entry.Open());
         Assert.Equal("ABCDEF", reader.ReadToEnd()); // preload then data
+    }
+
+    /// <summary>A Source map: a VBSP header whose pakfile lump (40) holds a one-file ZIP.</summary>
+    private static byte[] Map()
+    {
+        const int header = 8 + 64 * 16 + 4;
+        using var zipBytes = new MemoryStream();
+        using (var zip = new ZipArchive(zipBytes, ZipArchiveMode.Create, leaveOpen: true))
+        {
+            var entry = zip.CreateEntry("materials/test.vmt");
+            using var stream = entry.Open();
+            stream.Write("// test"u8);
+        }
+        var pakfile = zipBytes.ToArray();
+        var bytes = new byte[header + pakfile.Length];
+        "VBSP"u8.CopyTo(bytes);
+        BinaryPrimitives.WriteInt32LittleEndian(bytes.AsSpan(4), 20);
+        BinaryPrimitives.WriteInt32LittleEndian(bytes.AsSpan(8 + 40 * 16), header);
+        BinaryPrimitives.WriteInt32LittleEndian(bytes.AsSpan(8 + 40 * 16 + 4), pakfile.Length);
+        pakfile.CopyTo(bytes, header);
+        return bytes;
+    }
+
+    [Fact]
+    public async Task A_Source_map_unpacks_its_packed_files()
+    {
+        var dir = fx.NewFolder();
+        var bsp = Path.Combine(dir, "map.bsp");
+        File.WriteAllBytes(bsp, Map());
+
+        var job = await fx.ConvertAsync([bsp], new Preset { TargetFormat = "zip" });
+
+        Assert.Equal(JobState.Completed, job.State);
+        using var output = ZipFile.OpenRead(job.Outputs.Single());
+        Assert.Contains(output.Entries, e => e.FullName == "materials/test.vmt");
+    }
+
+    [Fact]
+    public async Task A_map_without_packed_files_is_refused()
+    {
+        var dir = fx.NewFolder();
+        var bsp = Path.Combine(dir, "empty.bsp");
+        var bytes = new byte[8 + 64 * 16 + 4];
+        "VBSP"u8.CopyTo(bytes);
+        File.WriteAllBytes(bsp, bytes);
+
+        var job = await fx.ConvertAsync([bsp], new Preset { TargetFormat = "zip" });
+
+        Assert.Equal(JobState.Failed, job.State);
     }
 
     [Fact]
