@@ -186,6 +186,7 @@ public sealed partial class PresetEditorViewModel : ObservableObject
         _sheetGapMm = _edit.Pdf.SheetGapMm;
         _sheetBorders = _edit.Pdf.SheetBorders;
         _pdfGrayscale = _edit.Pdf.Grayscale;
+        _flattenPdf = _edit.Pdf.Flatten;
         _editableSlides = _edit.Pdf.EditableSlides;
         _combinePages = _edit.Pdf.CombinePages;
         _trimPageMargins = _edit.Pdf.TrimPageMargins;
@@ -440,6 +441,7 @@ public sealed partial class PresetEditorViewModel : ObservableObject
     [ObservableProperty] private double _sheetGapMm;
     [ObservableProperty] private bool _sheetBorders;
     [ObservableProperty] private bool _pdfGrayscale;
+    [ObservableProperty] private bool _flattenPdf;
     [ObservableProperty] private bool _editableSlides;
 
     [ObservableProperty, NotifyPropertyChangedFor(nameof(ShowPdfCompressionOptions))]
@@ -721,6 +723,7 @@ public sealed partial class PresetEditorViewModel : ObservableObject
         pdf.SheetGapMm = Math.Clamp(SheetGapMm, 0, 50);
         pdf.SheetBorders = SheetBorders;
         pdf.Grayscale = PdfGrayscale;
+        pdf.Flatten = FlattenPdf;
         pdf.EditableSlides = EditableSlides;
         pdf.CombinePages = CombinePages;
         pdf.TrimPageMargins = TrimPageMargins;

@@ -529,6 +529,32 @@ public class ImageAndPdfTests(EngineFixture fx) : IClassFixture<EngineFixture>
     }
 
     [Fact]
+    public async Task Flattening_bakes_an_annotation_into_the_page()
+    {
+        var dir = fx.NewFolder();
+        var pdf = Path.Combine(dir, "annotated.pdf");
+        using (var document = new PdfDocument())
+        {
+            var page = document.AddPage();
+            var annotation = new PdfSharp.Pdf.Annotations.PdfTextAnnotation(document)
+            {
+                Rectangle = new PdfSharp.Pdf.PdfRectangle(new PdfSharp.Drawing.XRect(30, 30, 40, 40)),
+                Contents = "Note",
+            };
+            page.Annotations.Add(annotation);
+            document.Save(pdf);
+        }
+        using (var before = PdfReader.Open(pdf, PdfDocumentOpenMode.Import))
+            Assert.NotEmpty(before.Pages[0].Annotations);
+
+        var job = await fx.ConvertAsync([pdf], new Preset { TargetFormat = "pdf", Pdf = { Flatten = true } });
+
+        Assert.True(job.State == JobState.Completed, $"{job.Files[0].ErrorKey} {job.Files[0].ErrorDetail}");
+        using var after = PdfReader.Open(job.Outputs.Single(), PdfDocumentOpenMode.Import);
+        Assert.Empty(after.Pages[0].Annotations);
+    }
+
+    [Fact]
     public async Task Merging_with_blank_pages_adds_one_between_files()
     {
         var dir = fx.NewFolder();

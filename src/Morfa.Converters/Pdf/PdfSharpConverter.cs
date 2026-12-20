@@ -37,6 +37,8 @@ public sealed class PdfSharpConverter : IConverter, IPdfMerger, IPdfFinisher, II
 
     public Task<IReadOnlyList<string>> ConvertAsync(ConversionStep step, IProgress<double>? progress, CancellationToken cancellationToken) =>
         step.From != "pdf" ? Task.Run(() => ImageToPdf(step, progress, cancellationToken), cancellationToken)
+        : step.Preset.Pdf is { Flatten: true }
+            ? Task.Run(() => FlattenAsync(step, progress, cancellationToken), cancellationToken)
         : step.Preset.Pdf is { Grayscale: true }
             ? Task.Run(() => GrayscaleAsync(step, progress, cancellationToken), cancellationToken)
         : step.Preset.Pdf is { PagesPerSheet: > 1 }
@@ -170,6 +172,47 @@ public sealed class PdfSharpConverter : IConverter, IPdfMerger, IPdfFinisher, II
             if (item is PdfDictionary dictionary && dictionary.Elements.ContainsKey("/Metadata"))
                 dictionary.Elements.Remove("/Metadata");
         }
+    }
+
+    /// <summary>
+    /// PDF → PDF with the annotations and form fields flattened into the pages (PDFium), then grayscale when that is
+    /// asked too. A page range is extracted first.
+    /// </summary>
+    private static async Task<IReadOnlyList<string>> FlattenAsync(ConversionStep step, IProgress<double>? progress, CancellationToken ct)
+    {
+        var scratch = Path.Combine(step.WorkDirectory, "flatten-" + Guid.NewGuid().ToString("N")[..8]);
+        Directory.CreateDirectory(scratch);
+        var input = step.InputPath;
+        using (var source = Open(step.InputPath, PdfDocumentOpenMode.Import))
+        {
+            var pages = PageRange.Ordered(step.Preset.Pdf.PageRange, source.PageCount);
+            if (!pages.SequenceEqual(Enumerable.Range(0, source.PageCount)))
+            {
+                using var extract = new PdfDocument();
+                foreach (var index in pages)
+                    extract.AddPage(source.Pages[index]);
+                input = Path.Combine(scratch, "pages.pdf");
+                extract.Save(input);
+            }
+        }
+        var flattened = Path.Combine(scratch, "flattened.pdf");
+        PdfFlattener.Flatten(input, flattened, ct);
+        progress?.Report(0.6);
+        var output = step.Output.Allocate("pdf");
+        if (output is null)
+            return [];
+        if (step.Preset.Pdf.Grayscale)
+        {
+            var gs = GhostscriptConverter.Locate()
+                ?? throw new ConversionRefusedException("error.ghostscript_missing");
+            await GhostscriptConverter.GrayscalePdfAsync(gs, flattened, output, scratch, ct);
+        }
+        else
+        {
+            File.Move(flattened, output, overwrite: true);
+        }
+        progress?.Report(1);
+        return [output];
     }
 
     /// <summary>PDF → grayscale PDF through Ghostscript, after extracting a page range when one is set.</summary>
