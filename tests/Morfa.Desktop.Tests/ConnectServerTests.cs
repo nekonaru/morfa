@@ -1,6 +1,7 @@
 // Connect server on loopback: PIN pairing, token enforcement, notes and a file round trip.
 
 using System.Net;
+using System.Net.WebSockets;
 using System.Text.Json;
 using Morfa.Desktop.Services.Connect;
 using Morfa.Domain.Connect;
@@ -53,6 +54,45 @@ public class ConnectServerTests
             var id = json.RootElement.GetProperty("id").GetString()!;
             Assert.Equal("a small file", await http.GetStringAsync($"/download/{id}", token));
             Assert.True(File.Exists(Path.Combine(folder.FullName, id + ".txt")));
+        }
+        finally
+        {
+            folder.Delete(recursive: true);
+        }
+    }
+
+    [Fact]
+    public async Task An_arrival_is_pushed_to_the_open_phone_page()
+    {
+        var token = TestContext.Current.CancellationToken;
+        var folder = Directory.CreateTempSubdirectory("morfa-connect-");
+        try
+        {
+            var session = new ConnectSession();
+            await using var server = new ConnectServer(session, folder.FullName);
+            Assert.True(await server.StartAsync(IPAddress.Loopback, token));
+            var cookies = new CookieContainer();
+            using var http = new HttpClient(new HttpClientHandler { CookieContainer = cookies }) { BaseAddress = server.Address };
+            var paired = await http.PostAsync("/api/pin", new FormUrlEncodedContent(
+                new Dictionary<string, string> { ["pin"] = session.Pin, ["name"] = "Test phone" }), token);
+            Assert.Equal(HttpStatusCode.OK, paired.StatusCode);
+
+            using var socket = new ClientWebSocket();
+            socket.Options.Cookies = cookies;
+            var wsAddress = new Uri($"ws://{server.Address!.Authority}/ws");
+            await socket.ConnectAsync(wsAddress, token);
+            Assert.Equal(WebSocketState.Open, socket.State);
+
+            // A note from the same phone is pushed to the page.
+            var note = await http.PostAsync("/api/notes", new FormUrlEncodedContent(
+                new Dictionary<string, string> { ["text"] = "push me" }), token);
+            Assert.Equal(HttpStatusCode.OK, note.StatusCode);
+            var buffer = new byte[1024];
+            using var timeout = CancellationTokenSource.CreateLinkedTokenSource(token);
+            timeout.CancelAfter(TimeSpan.FromSeconds(10));
+            var received = await socket.ReceiveAsync(buffer, timeout.Token);
+            Assert.Equal(WebSocketMessageType.Text, received.MessageType);
+            Assert.Contains("\"notes\":1", System.Text.Encoding.UTF8.GetString(buffer, 0, received.Count));
         }
         finally
         {

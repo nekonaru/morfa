@@ -10,6 +10,8 @@
 using System.Net;
 using System.Net.NetworkInformation;
 using System.Net.Sockets;
+using System.Net.WebSockets;
+using System.Threading.Channels;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Hosting.Server;
@@ -35,6 +37,8 @@ public sealed class ConnectServer : IAsyncDisposable
     private readonly List<string> _notes = [];
     private readonly Dictionary<string, (string Original, string Stored)> _received = new(StringComparer.Ordinal);
     private readonly object _lock = new();
+    /// <summary>The push channel of every open phone page (one bounded channel each).</summary>
+    private readonly List<Channel<string>> _channels = [];
     private WebApplication? _app;
     private string? _authority;
 
@@ -84,6 +88,7 @@ public sealed class ConnectServer : IAsyncDisposable
         builder.Logging.ClearProviders();
         builder.WebHost.ConfigureKestrel(options => options.Listen(address, 0));
         var app = builder.Build();
+        app.UseWebSockets();
 
         var authority = "";
         app.Use(async (context, next) =>
@@ -135,6 +140,54 @@ public sealed class ConnectServer : IAsyncDisposable
 
         app.MapGet("/", () => Results.Content(PairingPage, "text/html; charset=utf-8"));
 
+        app.Map("/ws", async (HttpContext context) =>
+        {
+            // A browser's WebSocket can send no header: the token comes from the cookie only.
+            if (!context.WebSockets.IsWebSocketRequest || !Authorized(context))
+            {
+                context.Response.StatusCode = StatusCodes.Status401Unauthorized;
+                return;
+            }
+            using var socket = await context.WebSockets.AcceptWebSocketAsync();
+            var channel = Channel.CreateBounded<string>(new BoundedChannelOptions(16) { FullMode = BoundedChannelFullMode.DropOldest });
+            lock (_lock)
+                _channels.Add(channel);
+            var sending = Task.Run(async () =>
+            {
+                try
+                {
+                    await foreach (var message in channel.Reader.ReadAllAsync(context.RequestAborted))
+                    {
+                        var bytes = System.Text.Encoding.UTF8.GetBytes(message);
+                        await socket.SendAsync(bytes, WebSocketMessageType.Text, true, context.RequestAborted);
+                    }
+                }
+                catch (Exception ex) when (ex is WebSocketException or OperationCanceledException or ObjectDisposedException)
+                {
+                }
+            }, context.RequestAborted);
+            try
+            {
+                // Reading keeps the socket open and notices when the phone goes away.
+                var buffer = new byte[1024];
+                while (socket.State == WebSocketState.Open)
+                {
+                    var result = await socket.ReceiveAsync(buffer, context.RequestAborted);
+                    if (result.MessageType == WebSocketMessageType.Close)
+                        break;
+                }
+            }
+            catch (Exception ex) when (ex is WebSocketException or OperationCanceledException)
+            {
+            }
+            finally
+            {
+                lock (_lock)
+                    _channels.Remove(channel);
+                channel.Writer.TryComplete();
+                await sending;
+            }
+        });
         app.MapGet("/api/notes", (HttpContext context) =>
         {
             if (!Authorized(context))
@@ -160,6 +213,7 @@ public sealed class ConnectServer : IAsyncDisposable
                 _notes.Add(text);
             }
             Arrived?.Invoke(this, EventArgs.Empty);
+            Push();
             return Results.Ok();
         }).DisableAntiforgery();
 
@@ -193,6 +247,7 @@ public sealed class ConnectServer : IAsyncDisposable
             lock (_lock)
                 _received[id] = (file.FileName, stored);
             Arrived?.Invoke(this, EventArgs.Empty);
+            Push();
             return Results.Ok(new { id, name = file.FileName });
         }).DisableAntiforgery();
 
@@ -218,6 +273,19 @@ public sealed class ConnectServer : IAsyncDisposable
         return true;
     }
 
+    /// <summary>Tells every open phone page that something arrived (a note or a file).</summary>
+    private void Push()
+    {
+        string notes;
+        string files;
+        lock (_lock)
+        {
+            notes = _notes.Count.ToString(System.Globalization.CultureInfo.InvariantCulture);
+            files = _received.Count.ToString(System.Globalization.CultureInfo.InvariantCulture);
+            foreach (var channel in _channels)
+                channel.Writer.TryWrite($"{{\"event\":\"arrived\",\"notes\":{notes},\"files\":{files}}}");
+        }
+    }
     /// <summary>The token from the cookie or the Bearer header (never the query string).</summary>
     private bool Authorized(HttpContext context)
     {
@@ -346,6 +414,8 @@ public sealed class ConnectServer : IAsyncDisposable
           e.target.reset();
         };
         notes();
+        // The computer pushes when a note or a file arrives; polling stays as the fallback.
+        try { const ws = new WebSocket(`ws://${location.host}/ws`); ws.onmessage = () => notes(); } catch (e) {}
         </script></body></html>
         """;
 }
