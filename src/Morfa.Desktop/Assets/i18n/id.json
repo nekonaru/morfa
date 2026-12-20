@@ -168,6 +168,7 @@
   "trash.failed": "tidak bisa dipindahkan ke Recycle Bin / Trash",
   "trash.cannot_place": "hasilnya tidak bisa disimpan di folder berkas asli",
   "notice.empty_spreadsheet_pages_removed": "Halaman lembar kerja yang kosong dihapus",
+  "notice.drawio_first_page_only": "Hanya halaman pertama diagram yang digambar",
   "notice.ocr_has_text": "Setiap halaman sudah punya teks, jadi disalin apa adanya",
   "notice.live_photo_pair": "Disimpan sebagai foto dan MOV dengan nama sama. Impor keduanya bersamaan (iCloud Photos, AirDrop, atau Photos di Mac) untuk mendapatkan Live Photo",
   "notice.geo_datum_assumed": "Datumnya bukan WGS 84; posisi dikonversi seolah-olah ya dan bisa meleset hingga ratusan meter",

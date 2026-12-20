@@ -88,6 +88,8 @@ public static class FormatRegistry
         new("canvas", "Obsidian Canvas", FormatCategory.Vector, ["canvas"], Writable: false),
         // XMind mind maps, drawn as SVG.
         new("xmind", "XMind", FormatCategory.Vector, ["xmind"], Writable: false),
+        // draw.io diagrams, drawn as SVG (first page).
+        new("drawio", "draw.io diagram", FormatCategory.Vector, ["drawio", "dio"], Writable: false),
         new("odg", "ODG", FormatCategory.Vector, ["odg"]),
         new("fodg", "FODG", FormatCategory.Vector, ["fodg"], Writable: false),
 

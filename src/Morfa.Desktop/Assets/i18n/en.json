@@ -168,6 +168,7 @@
   "trash.failed": "it couldn't be moved to the Recycle Bin / Trash",
   "trash.cannot_place": "the result couldn't be saved in the original's folder",
   "notice.empty_spreadsheet_pages_removed": "Empty spreadsheet pages were removed",
+  "notice.drawio_first_page_only": "Only the first page of the diagram was drawn",
   "notice.ocr_has_text": "Every page already has text, so it was copied as it is",
   "notice.live_photo_pair": "Saved as a photo and a MOV with the same name. Import both together (iCloud Photos, AirDrop or Photos on a Mac) to get a Live Photo",
   "notice.geo_datum_assumed": "The datum isn't WGS 84; positions were converted as if it were and can be off by up to hundreds of metres",
