@@ -42,7 +42,7 @@ public class PdfEditableSlidesTests(EngineFixture fx) : IClassFixture<EngineFixt
         using var presentation = DocumentFormat.OpenXml.Packaging.PresentationDocument.Open(pptx, false);
         var errors = new DocumentFormat.OpenXml.Validation.OpenXmlValidator(
                 DocumentFormat.OpenXml.FileFormatVersions.Microsoft365)
-            .Validate(presentation)
+            .Validate(presentation, TestContext.Current.CancellationToken)
             .ToList();
         Assert.True(errors.Count == 0, string.Join("\n", errors.Select(e => e.Description)));
     }
