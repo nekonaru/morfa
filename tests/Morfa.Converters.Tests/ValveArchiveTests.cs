@@ -76,6 +76,43 @@ public class ValveArchiveTests(EngineFixture fx) : IClassFixture<EngineFixture>
     }
 
     [Fact]
+    public async Task A_BIN_CUE_image_becomes_a_plain_ISO()
+    {
+        var dir = fx.NewFolder();
+        // Two raw MODE1/2352 sectors: 16 bytes of header, 2048 user bytes, 288 of error correction.
+        var bin = Path.Combine(dir, "disc.bin");
+        var bytes = new byte[2 * 2352];
+        for (var sector = 0; sector < 2; sector++)
+        {
+            for (var i = 0; i < 2048; i++)
+                bytes[sector * 2352 + 16 + i] = (byte)(sector * 10 + i % 10);
+        }
+        File.WriteAllBytes(bin, bytes);
+        var cue = Path.Combine(dir, "disc.cue");
+        File.WriteAllText(cue, "FILE \"disc.bin\" BINARY\n  TRACK 01 MODE1/2352\n    INDEX 01 00:00:00\n");
+
+        var job = await fx.ConvertAsync([cue], new Preset { TargetFormat = "iso" });
+
+        Assert.Equal(JobState.Completed, job.State);
+        var iso = File.ReadAllBytes(job.Outputs.Single());
+        Assert.Equal(2 * 2048, iso.Length);
+        Assert.Equal(0, iso[0]);
+        Assert.Equal(10, iso[2048]); // the second sector's user data
+    }
+
+    [Fact]
+    public async Task A_cue_without_a_data_track_is_refused()
+    {
+        var dir = fx.NewFolder();
+        var cue = Path.Combine(dir, "audio.cue");
+        File.WriteAllText(cue, "FILE \"audio.bin\" BINARY\n  TRACK 01 AUDIO\n    INDEX 01 00:00:00\n");
+
+        var job = await fx.ConvertAsync([cue], new Preset { TargetFormat = "iso" });
+
+        Assert.Equal(JobState.Failed, job.State);
+    }
+
+    [Fact]
     public async Task A_Source_map_unpacks_its_packed_files()
     {
         var dir = fx.NewFolder();

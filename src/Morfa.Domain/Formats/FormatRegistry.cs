@@ -359,6 +359,7 @@ public static class FormatRegistry
         new("vpk", "Valve pak (VPK)", FormatCategory.Archive, ["vpk"], Writable: false),
         new("gma", "Garry's Mod addon (GMA)", FormatCategory.Archive, ["gma"]),
         new("bsp", "Source map (BSP)", FormatCategory.Archive, ["bsp"], Writable: false),
+        new("cue", "CUE sheet (BIN/CUE)", FormatCategory.Archive, ["cue"], Writable: false),
         new("zst", "ZST", FormatCategory.Archive, ["zst"], Writable: false),
         new("tzst", "TAR.ZST", FormatCategory.Archive, ["tar.zst", "tzst"], Writable: false),
         new(Folder, "Folder", FormatCategory.Archive, [""]),
