@@ -76,6 +76,7 @@ public static class EngineRegistry
         new FfmpegConverter(loggers?.CreateLogger<FfmpegConverter>()),
         new CadConverter(),
         new GcodeConverter(),
+        new GerberConverter(),
         new FcpxmlConverter(),
         new ModelConverter(),
         new GeoConverter(),

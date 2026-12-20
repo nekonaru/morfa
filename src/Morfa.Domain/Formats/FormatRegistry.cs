@@ -357,6 +357,7 @@ public static class FormatRegistry
         new("dwg", "DWG", FormatCategory.Cad, ["dwg"]),
         new("dxf", "DXF", FormatCategory.Cad, ["dxf"]),
         new("gcode", "G-code", FormatCategory.Cad, ["gcode", "gco", "ngc"], Writable: false),
+        new("gerber", "Gerber", FormatCategory.Cad, ["gbr", "gtl", "gbl", "gto", "gbo", "gts", "gbs", "gko", "gm1", "pho"], Writable: false),
 
         // Fonts
         new("ttf", "TTF", FormatCategory.Font, ["ttf"]),
