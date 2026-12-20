@@ -1,0 +1,64 @@
+<!-- Develop: a RAW or picture with adjustment sliders, a live preview, and a Save of the developed copy. -->
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:Morfa.Desktop.ViewModels"
+        x:Class="Morfa.Desktop.Views.DevelopWindow"
+        x:DataType="vm:DevelopViewModel"
+        Title="{DynamicResource develop.title}"
+        Icon="avares://Morfa/Assets/Icons/morfa.ico"
+        Width="1040" Height="720" MinWidth="820" MinHeight="560"
+        Opened="OnOpened"
+        WindowStartupLocation="CenterScreen">
+  <DockPanel>
+    <Border DockPanel.Dock="Bottom" Padding="20,12" BorderThickness="0,1,0,0"
+            BorderBrush="{DynamicResource SubtleBorderBrush}" Background="{DynamicResource SurfaceBrush}">
+      <DockPanel>
+        <TextBlock Text="{Binding Status}" Classes="caption" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8">
+          <Button Content="{DynamicResource develop.reset}" Command="{Binding ResetCommand}" />
+          <Button Content="{DynamicResource common.cancel}" Click="OnCancel" IsCancel="True" />
+          <Button Classes="accent" Content="{DynamicResource develop.save}" Command="{Binding SaveCommand}" IsDefault="True" />
+        </StackPanel>
+      </DockPanel>
+    </Border>
+
+    <Grid ColumnDefinitions="*,12,280" Margin="20,16,20,14">
+      <Border Background="{DynamicResource SurfaceAltBrush}" CornerRadius="8"
+              BorderBrush="{DynamicResource SubtleBorderBrush}" BorderThickness="1" Padding="10" ClipToBounds="True">
+        <Grid>
+          <Image Source="{Binding Preview}" Stretch="Uniform" Margin="8" />
+          <TextBlock Classes="caption" HorizontalAlignment="Center" VerticalAlignment="Center"
+                     Text="{DynamicResource develop.loading}" IsVisible="{Binding Preview, Converter={x:Static ObjectConverters.IsNull}}" />
+        </Grid>
+      </Border>
+
+      <StackPanel Grid.Column="2" Spacing="10">
+        <TextBlock Classes="h2" Text="{Binding Title}" TextTrimming="CharacterEllipsis" />
+        <Border Classes="card" Padding="14">
+          <StackPanel Spacing="4">
+            <TextBlock Classes="label" Text="{DynamicResource develop.exposure}" />
+            <Slider Minimum="-3" Maximum="3" TickFrequency="0.1" Value="{Binding Exposure}" />
+            <TextBlock Classes="label" Text="{DynamicResource develop.temperature}" />
+            <Slider Minimum="-100" Maximum="100" Value="{Binding Temperature}" />
+            <TextBlock Classes="label" Text="{DynamicResource develop.tint}" />
+            <Slider Minimum="-100" Maximum="100" Value="{Binding Tint}" />
+          </StackPanel>
+        </Border>
+        <Border Classes="card" Padding="14">
+          <StackPanel Spacing="4">
+            <TextBlock Classes="label" Text="{DynamicResource develop.contrast}" />
+            <Slider Minimum="-100" Maximum="100" Value="{Binding Contrast}" />
+            <TextBlock Classes="label" Text="{DynamicResource develop.saturation}" />
+            <Slider Minimum="-100" Maximum="100" Value="{Binding Saturation}" />
+            <TextBlock Classes="label" Text="{DynamicResource develop.shadows}" />
+            <Slider Minimum="-100" Maximum="100" Value="{Binding Shadows}" />
+            <TextBlock Classes="label" Text="{DynamicResource develop.highlights}" />
+            <Slider Minimum="-100" Maximum="100" Value="{Binding Highlights}" />
+            <TextBlock Classes="label" Text="{DynamicResource develop.sharpness}" />
+            <Slider Minimum="0" Maximum="100" Value="{Binding Sharpness}" />
+          </StackPanel>
+        </Border>
+      </StackPanel>
+    </Grid>
+  </DockPanel>
+</Window>

@@ -43,10 +43,12 @@ public sealed class WindowService(ILocalizer loc, IServiceProvider services, Mem
     private MergeOrderWindow? _mergeOrder;
     private PdfPageEditorWindow? _pdfPageEditor;
     private PdfSignWindow? _pdfSign;
+    private DevelopWindow? _develop;
 
     internal MergeOrderWindow? MergeOrder => _mergeOrder;
     internal PdfPageEditorWindow? PdfPageEditor => _pdfPageEditor;
     internal PdfSignWindow? PdfSignWindow => _pdfSign;
+    internal DevelopWindow? DevelopWindow => _develop;
 
     private void PrepareWindow(Window window) => services.GetService<ThemeService>()?.ApplyWindowClass(window);
 
@@ -92,6 +94,8 @@ public sealed class WindowService(ILocalizer loc, IServiceProvider services, Mem
             ShowPdfPageEditor(files, preset, addPages: true);
         else if (preset.Id == "tool-pdf-sign")
             ShowPdfSignWindow(files, preset);
+        else if (preset.Id == "tool-develop")
+            ShowDevelopWindow(files, preset);
         else if (preset.IsCropTool)
             ShowCropOverlay(files, preset, near);
     }
@@ -172,6 +176,24 @@ public sealed class WindowService(ILocalizer loc, IServiceProvider services, Mem
         win.Activate();
     }
 
+    /// <summary>Opens the develop window: a RAW or picture with adjustment sliders and a live preview.</summary>
+    public void ShowDevelopWindow(IReadOnlyList<string> files, Preset preset)
+    {
+        if (files.Count == 0)
+            return;
+        _develop?.Close();
+        var vm = new DevelopViewModel(files, preset, loc);
+        var win = new DevelopWindow { DataContext = vm };
+        PrepareWindow(win);
+        win.Closed += (_, _) =>
+        {
+            if (_develop == win)
+                _develop = null;
+        };
+        _develop = win;
+        win.Show();
+        win.Activate();
+    }
     /// <summary>Opens the signature window: a typed, drawn or pictured signature stamped on a PDF page.</summary>
     public void ShowPdfSignWindow(IReadOnlyList<string> files, Preset preset)
     {

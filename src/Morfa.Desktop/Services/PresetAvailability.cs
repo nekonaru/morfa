@@ -125,6 +125,9 @@ public sealed class PresetAvailability
                     : new(PresetUse.Unusable, _loc["error.unsupported_source"]);
             if (preset.IsCropTool && formats.Count > 0 && formats.All(f => WritableSingleFrameRasterFormats.Contains(f.Id)))
                 return new(PresetUse.Usable, null);
+            // Develop works on anything ImageMagick reads as a picture, RAW included.
+            if (preset.Id == "tool-develop" && formats.Count > 0 && formats.All(f => f.Category == Morfa.Domain.Formats.FormatCategory.Image))
+                return new(PresetUse.Usable, null);
             return new(PresetUse.Unusable, _loc["error.unsupported_source"]);
         }
 
