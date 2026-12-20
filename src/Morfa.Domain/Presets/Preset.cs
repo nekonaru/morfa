@@ -612,9 +612,15 @@ public sealed class PdfOptions
     /// they are.
     /// </summary>
     public bool Ocr { get; set; }
-
     /// <summary>With <see cref="Ocr"/>: the language of the text, as a Tesseract code (<c>eng</c>, <c>deu</c>, <c>chi_sim</c>).</summary>
     public string OcrLanguage { get; set; } = "eng";
+
+    /// <summary>
+    /// For PDF → PPTX: the text of each page becomes editable text boxes over the page picture, instead of one picture
+    /// per slide. Off by default, so a preset saved before it reads unchanged; the built-in PDF slides preset turns it
+    /// on.
+    /// </summary>
+    public bool EditableSlides { get; set; }
 
     public PdfOptions Clone() => (PdfOptions)MemberwiseClone();
 }

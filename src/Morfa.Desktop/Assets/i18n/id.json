@@ -757,6 +757,7 @@
   "presets.sheet_gap": "Jarak (mm)",
   "presets.sheet_borders": "Garis di sekeliling setiap halaman",
   "presets.pdf_grayscale": "Hitam putih (perlu Ghostscript)",
+  "presets.editable_slides": "Teks yang bisa diedit (PDF → PPTX)",
   "presets.pdf_tables_note": "Dari PDF, setiap tabel yang digambar dengan garis menjadi lembar tersendiri (tabel yang berlanjut ke halaman berikutnya tetap satu lembar), dengan angka dan tanggal sebagai nilai sesungguhnya. Teks di luar tabel ditinggalkan.",
   "presets.pdf_compression": "Kompres",
   "presets.pdf_compression.None": "Jangan kompres",

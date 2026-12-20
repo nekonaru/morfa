@@ -270,7 +270,7 @@ public static class BuiltInData
     /// </summary>
     public static List<Preset> PdfSlidesPresets() =>
     [
-        new() { Id = "pdf-slides", NameKey = "preset.pdf_slides", TargetFormat = "pptx", Image = { Quality = 90 } },
+        new() { Id = "pdf-slides", NameKey = "preset.pdf_slides", TargetFormat = "pptx", Image = { Quality = 90 }, Pdf = { EditableSlides = true } },
     ];
 
     /// <summary>

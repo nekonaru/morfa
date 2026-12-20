@@ -372,6 +372,7 @@
         <CheckBox Content="{DynamicResource presets.sheet_borders}" IsChecked="{Binding SheetBorders}"
                   IsVisible="{Binding PagesPerSheet}" Margin="28,0,0,0" />
         <CheckBox Content="{DynamicResource presets.pdf_grayscale}" IsChecked="{Binding PdfGrayscale}" IsVisible="{Binding ShowPdfSplit}" />
+        <CheckBox Content="{DynamicResource presets.editable_slides}" IsChecked="{Binding EditableSlides}" IsVisible="{Binding ShowPdfSplit}" />
         <TextBlock Classes="caption" TextWrapping="Wrap" Text="{DynamicResource presets.pdf_tables_note}" IsVisible="{Binding ShowPdfTablesNote}" />
         <!-- PDF → PDF: make the file smaller -->
         <StackPanel Spacing="2" IsVisible="{Binding ShowPdfCompression}">

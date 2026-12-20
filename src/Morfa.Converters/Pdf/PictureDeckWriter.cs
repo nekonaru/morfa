@@ -15,6 +15,9 @@ using Morfa.Converters.Hwp.Hwpx;
 
 namespace Morfa.Converters.Pdf;
 
+/// <summary>One line of editable text on a slide, in the page's points (top-left origin).</summary>
+public readonly record struct SlideText(string Text, double X, double Y, double Width, double Height, double FontSize, bool Bold = false);
+
 /// <summary>A PPTX of picture slides, written slide by slide.</summary>
 internal sealed class PictureDeckWriter : IDisposable
 {
@@ -106,9 +109,11 @@ internal sealed class PictureDeckWriter : IDisposable
     /// <summary>
     /// Adds a slide showing <paramref name="jpeg"/>, fitted and centred like <see cref="Fit"/> for a picture of
     /// <paramref name="width"/> × <paramref name="height"/>, with <paramref name="notes"/> (lines separated by CR LF or
-    /// LF) as its speaker notes when there are any.
+    /// LF) as its speaker notes when there are any, and <paramref name="texts"/> as editable text boxes over it (page
+    /// points, mapped through the same fit as the picture).
     /// </summary>
-    public void AddSlide(ReadOnlySpan<byte> jpeg, double width, double height, string name, string? notes)
+    public void AddSlide(ReadOnlySpan<byte> jpeg, double width, double height, string name, string? notes,
+        IReadOnlyList<SlideText>? texts = null)
     {
         var number = _slideHasNotes.Count + 1;
         var hasNotes = !string.IsNullOrWhiteSpace(notes);
@@ -124,8 +129,29 @@ internal sealed class PictureDeckWriter : IDisposable
             .Append("<p:cNvPicPr><a:picLocks noChangeAspect=\"1\"/></p:cNvPicPr><p:nvPr/></p:nvPicPr>")
             .Append("<p:blipFill><a:blip r:embed=\"rId2\"/><a:stretch><a:fillRect/></a:stretch></p:blipFill>")
             .Append($"<p:spPr><a:xfrm><a:off x=\"{N(x)}\" y=\"{N(y)}\"/><a:ext cx=\"{N(cx)}\" cy=\"{N(cy)}\"/></a:xfrm>")
-            .Append("<a:prstGeom prst=\"rect\"><a:avLst/></a:prstGeom></p:spPr></p:pic>")
-            .Append("</p:spTree></p:cSld><p:clrMapOvr><a:masterClrMapping/></p:clrMapOvr></p:sld>");
+            .Append("<a:prstGeom prst=\"rect\"><a:avLst/></a:prstGeom></p:spPr></p:pic>");
+        if (texts is not null)
+        {
+            var scaleX = cx / Math.Max(width, 1e-6);
+            var scaleY = cy / Math.Max(height, 1e-6);
+            for (var i = 0; i < texts.Count; i++)
+            {
+                var text = texts[i];
+                if (string.IsNullOrWhiteSpace(text.Text))
+                    continue;
+                slide.Append($"<p:sp><p:nvSpPr><p:cNvPr id=\"{3 + i}\" name=\"Text {i + 1}\"/><p:cNvSpPr txBox=\"1\"/><p:nvPr/></p:nvSpPr>")
+                    .Append("<p:spPr><a:xfrm>")
+                    .Append($"<a:off x=\"{N((long)Math.Round(x + text.X * scaleX))}\" y=\"{N((long)Math.Round(y + text.Y * scaleY))}\"/>")
+                    .Append($"<a:ext cx=\"{N((long)Math.Max(1, Math.Round(text.Width * scaleX)))}\" cy=\"{N((long)Math.Max(1, Math.Round(text.Height * scaleY)))}\"/>")
+                    .Append("</a:xfrm><a:prstGeom prst=\"rect\"><a:avLst/></a:prstGeom><a:noFill/><a:ln><a:noFill/></a:ln></p:spPr>")
+                    .Append("<p:txBody><a:bodyPr wrap=\"square\" lIns=\"0\" tIns=\"0\" rIns=\"0\" bIns=\"0\" anchor=\"t\"><a:noAutofit/></a:bodyPr><a:lstStyle/>")
+                    // The slide's size in hundredths of a point, scaled with the page.
+                    .Append($"<a:p><a:pPr algn=\"l\"/><a:r><a:rPr lang=\"en-US\" sz=\"{Math.Clamp((int)Math.Round(text.FontSize * scaleX / EmuPerPoint * 100), 100, 400000)}\"")
+                    .Append(text.Bold ? " b=\"1\"" : "").Append(" dirty=\"0\"/>")
+                    .Append($"<a:t>{Escape(text.Text)}</a:t></a:r><a:endParaRPr lang=\"en-US\"/></a:p></p:txBody></p:sp>");
+            }
+        }
+        slide.Append("</p:spTree></p:cSld><p:clrMapOvr><a:masterClrMapping/></p:clrMapOvr></p:sld>");
         Write($"ppt/slides/slide{number}.xml", slide.ToString());
         List<(string, string, string)> relationships =
         [
@@ -364,4 +390,6 @@ internal sealed class PictureDeckWriter : IDisposable
     private static string Escape(string text) => HwpxWriter.Escape(text);
 
     private static string N(long value) => value.ToString(CultureInfo.InvariantCulture);
+
+    private static string N(double value) => value.ToString("0.##", CultureInfo.InvariantCulture);
 }

@@ -757,6 +757,7 @@
   "presets.sheet_gap": "Gap (mm)",
   "presets.sheet_borders": "Line around each page",
   "presets.pdf_grayscale": "Grayscale (needs Ghostscript)",
+  "presets.editable_slides": "Editable text (PDF → PPTX)",
   "presets.pdf_tables_note": "From a PDF, each table drawn with lines becomes its own sheet (a table that goes on over the next page stays one sheet), with numbers and dates as real values. Text outside the tables is left out.",
   "presets.pdf_compression": "Compress",
   "presets.pdf_compression.None": "Don't compress",
