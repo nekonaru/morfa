@@ -2,6 +2,33 @@
 
 Apa yang berubah di setiap versi Morfa. Versi terbaru di paling atas.
 
+## v2.2.0
+
+Update format besar: puluhan format dan reader baru, kotak alat PDF lengkap, tool Sign, Develop, Clean dan Connect, serta envelope yang mengonversi berkas di dalam berkas bertanda tangan atau cadangan.
+
+## Fitur baru
+
+- **Kotak alat PDF.** Rentang halaman menerima `odd`, `even`, dan `reverse`; Split bisa membuat satu berkas tiap N halaman, sejumlah bagian sama besar, atau satu berkas per rentang; PDF gabungan bisa punya halaman kosong antar berkas; beberapa halaman bisa muat di satu lembar; anotasi dan formulir bisa diratakan; PDF bisa dibuat grayscale; `--pages` mengatur halamannya di baris perintah.
+- **Slide yang bisa diedit.** PDF ke PPTX menaruh teks setiap halaman di kotak teks editable di atas gambar halaman, bukan hanya gambar per slide.
+- **Tandatangani PDF.** Tanda tangan diketik, digambar, atau berupa gambar foto, diletakkan di halaman PDF dan disimpan sebagai salinan.
+- **Develop.** Gambar atau RAW kamera dengan slider eksposur, white balance, tone, warna, dan ketajaman, pratinjau langsung, lalu simpan.
+- **Clean.** Menemukan alamat email, nomor telepon, dan nomor kartu di halaman dengan OCR lalu menutupinya hitam pada salinan.
+- **Connect.** Ponsel menjangkau komputer lewat Wi-Fi lokal dengan PIN atau tautan sekali pakai, mengirim catatan dan berkas, dan menerima notifikasi; ponsel yang terpasang bisa diputus kapan saja. Tidak ada yang ke Internet.
+- **Envelope.** `.p7m` bertanda tangan dan `.bak` generik (atau `.wbk` Word) dikonversi sebagai berkas di dalamnya, jadi P7M ke PDF ke JPG satu konversi.
+- **Banyak format baru, dibaca**: Krita, tile elevasi SRTM, CALS, kursor animasi, tekstur Valve VTF dan Blizzard BLP, dokumen Paint.NET, property list XML dan biner, alignment FASTA / PHYLIP / NEXUS, struktur MDL MOL, Obsidian Canvas, XMind, draw.io, Final Cut FCPXML, lirik KuGou KRC, subtitle Blu-ray SUP (dengan OCR), Studiomdl SMD, Autodesk 3DS, OpenStreetMap, Garmin FIT, rute RTZ, GeoPackage, kamus Sogou, jamovi OMV, workbook XLSB, XPS dan OpenXPS, arsip VPK / GMA / BSP, image BIN/CUE, DAV, FLIC, Bink, HLS, modul tracker, dan MIDI.
+- **Banyak format baru, ditulis**: palet GIMP dan Adobe, MIDI ke partitur MusicXML, ringtone M4R iPhone, XML Final Cut Pro 7, SMD dan 3DS lewat engine model, alias paket ZIP (paket Minecraft, NuGet, paket Android dan Windows).
+
+## Peningkatan
+
+- **Decoder DXT bersama** untuk reader tekstur, dan satu penulis SVG bordir untuk DST, JEF, dan PES.
+- **Skema settings 49**: Sign PDF bergabung ke tool PDF.
+- **Password PDF dilindungi DPAPI di Windows** (dari v2.1.1).
+
+## Perbaikan bug
+
+- **Re-plan shaping hanya lewat envelope** bila ada, sehingga berkas yang butuh shaping aksara kompleks tetap mengambil rute LibreOffice.
+- **Halaman engine dan ekspektasi donut** diperbarui untuk setiap reader baru.
+
 ## v2.1.1
 
 Proteksi kata sandi dan actions diperbarui: password PDF tersimpan dilindungi DPAPI di Windows, dan action cache CI naik ke v6.1.0.

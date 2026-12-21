@@ -2,6 +2,33 @@
 
 What changed in each version of Morfa. Newest version on top.
 
+## v2.2.0
+
+The big format update: dozens of new formats and readers, a full PDF toolbox, the Sign, Develop, Clean and Connect tools, and envelopes that convert the file inside a signed or backup file.
+
+## New features
+
+- **A PDF toolbox.** Page ranges take `odd`, `even` and `reverse`; Split can make one file every N pages, a number of equal parts, or one file per range; merged PDFs can have a blank page between files; several pages can go on one sheet; annotations and forms can be flattened; a PDF can be made grayscale; `--pages` sets the pages on the command line.
+- **Editable slides.** PDF to PPTX puts each page's text in editable text boxes over the page picture, not only a picture per slide.
+- **Sign PDF.** A typed, drawn or pictured signature placed on a PDF page, saved as a copy.
+- **Develop.** A picture or camera RAW with exposure, white balance, tone, colour and sharpness sliders, a live preview, and a save.
+- **Clean.** Finds e-mail addresses, phone numbers and card numbers on a page with OCR and covers them in black on a copy.
+- **Connect.** A phone reaches the computer over the local Wi-Fi with a PIN or a one-time link, sends notes and files, and gets a notification pushed back; paired phones can be disconnected at any time. Nothing goes to the Internet.
+- **Envelopes.** A signed `.p7m` and a generic `.bak` (or Word `.wbk`) are converted as the file inside them, so P7M to PDF to JPG is one conversion.
+- **Many new formats, read**: Krita, SRTM elevation tiles, CALS raster, animated cursors, Valve VTF and Blizzard BLP textures, Paint.NET documents, XML and binary property lists, FASTA / PHYLIP / NEXUS alignments, MDL MOL structures, Obsidian Canvas, XMind, draw.io, Final Cut FCPXML, KuGou KRC lyrics, Blu-ray SUP subtitles (with OCR), Studiomdl SMD, Autodesk 3DS, OpenStreetMap, Garmin FIT, RTZ routes, GeoPackage, Sogou dictionaries, jamovi OMV, XLSB workbooks, XPS and OpenXPS, VPK / GMA / BSP archives, BIN/CUE images, DAV, FLIC, Bink, HLS, tracker modules and MIDI.
+- **Many new formats, written**: GIMP and Adobe palettes, MIDI to MusicXML sheet music, iPhone M4R ringtones, Final Cut Pro 7 XML, SMD and 3DS through the model engine, ZIP package aliases (Minecraft packs, NuGet, Android and Windows packages).
+
+## Improvements
+
+- **A shared DXT decoder** for the texture readers, and one embroidery SVG writer for DST, JEF and PES.
+- **Settings schema 49**: Sign PDF joins the PDF tools.
+- **PDF passwords are DPAPI-protected on Windows** (from v2.1.1).
+
+## Bug fixes
+
+- **Shaping replans only go through envelopes** when there is one, so a file needing complex-script shaping still takes the LibreOffice route.
+- **Engine pages and donut expectations** updated for every new reader.
+
 ## v2.1.1
 
 Password protection and refreshed actions: saved PDF passwords are DPAPI-protected on Windows, and CI cache actions move to v6.1.0.
