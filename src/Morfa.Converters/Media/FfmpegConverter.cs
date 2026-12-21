@@ -133,6 +133,12 @@ public sealed partial class FfmpegConverter(ILogger? logger = null) : IConverter
         if (step.To == "heic")
             return await HeicWriter.ConvertAsync(ffmpeg, step, progress, cancellationToken);
         var input = Path.GetFullPath(step.InputPath);
+        if (step.From == "nov")
+        {
+            // The export is a container of recordings: FFmpeg reads the largest one, copied out as a plain file.
+            input = NovExport.ExtractRecording(input, Path.Combine(step.WorkDirectory, "nov"), step.Notice, cancellationToken)
+                ?? input;
+        }
         var info = await MediaInfo.ProbeAsync(ffprobe, input, cancellationToken);
         progress?.Report(0.02);
 
