@@ -139,6 +139,7 @@ public static class FormatRegistry
         new("xlsm", "XLSM", FormatCategory.Spreadsheet, ["xlsm"]),
         new("xltx", "XLTX", FormatCategory.Spreadsheet, ["xltx"]),
         new("xls", "XLS", FormatCategory.Spreadsheet, ["xls"]),
+        new("xlsb", "XLSB", FormatCategory.Spreadsheet, ["xlsb"], Writable: false),
         new("xlt", "XLT", FormatCategory.Spreadsheet, ["xlt"]),
         new("ods", "ODS", FormatCategory.Spreadsheet, ["ods"]),
         new("ots", "OTS", FormatCategory.Spreadsheet, ["ots"]),
