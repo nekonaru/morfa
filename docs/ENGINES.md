@@ -277,6 +277,9 @@ pinned source in `build/build-linux-native.py` like rhwp (PR #113 did this for S
   nothing extra; PostScript-based ones need Ghostscript.
 - EPS and PS → PNG go straight through Ghostscript's `pngalpha` device, so the background stays transparent;
   JPG, WebP, … and AI reach images through PDF (Ghostscript → PDFium), and SVG reaches EPS through PDF.
+- **Textures and special pictures are decoded in-process**: Valve VTF and Blizzard BLP (DXT1/3/5 blocks, palettes),
+  Windows animated cursors (ANI, as an animation), SRTM elevation tiles (HGT, as a gray relief), CALS raster, and
+  Krita documents (KRA, their merged picture) (`Magick/VtfImage.cs`, `BlpImage.cs`, `AniCursor.cs`, `ImageReader.cs`).
 
 ## Tracing (raster images → SVG)
 
@@ -461,7 +464,8 @@ built-in XLSX route reads the workbook into Morfa's document model.
 ## Fonts
 
 Fonts are converted in-process (`Morfa.Converters/Fonts`); zlib and Brotli come with .NET. The input format is
-recognised by content, so a mislabelled file still converts.
+recognised by content, so a mislabelled file still converts. Windows bitmap fonts (`.fon`, a NE executable of FNT
+resources) are turned into TrueType outlines, one font per size (`FonFile.cs`, `BitmapFontToTrueType.cs`).
 
 - **WOFF 1.0**: every table zlib-compressed (stored as-is when that isn't smaller). Lossless both ways.
 - **WOFF2**: one Brotli stream at the highest quality with the glyf/loca transform and, where it applies, the hmtx
@@ -880,6 +884,10 @@ again, so structure and types carry over as far as the target can hold them. Out
 line ends, indented by two spaces (CSV: like the spreadsheet engine, UTF-8 with BOM and CRLF for Excel). There are no
 options: the output is always pretty-printed.
 
+Property lists (`.plist`, XML or the binary kind), colour palettes (GPL, ACT, PAL), biological sequence alignments
+(FASTA, PHYLIP, NEXUS) and Sogou cell dictionaries (`.scel`) have their own readers and writers in the same folder
+(`PlistData.cs`, `Palettes.cs`, `SequenceAlignment.cs`, `SogouScel.cs`).
+
 | Format | Library | Read | Written / lost |
 |---|---|---|---|
 | JSON (`.json`) | System.Text.Json | comments and trailing commas allowed (JSONC) | non-ASCII text as it is; NaN / infinities as text ("NaN") |
@@ -990,8 +998,8 @@ and writes the files; Morfa's own renderer draws them with SkiaSharp (one drawin
 
 ## 3D models
 
-`Morfa.Converters/Models3D` converts GLB, glTF, STL, OBJ, 3MF and PLY into each other, and FBX into any of them, in
-managed code: every reader
+`Morfa.Converters/Models3D` converts GLB, glTF, STL, OBJ, 3MF and PLY into each other, and FBX, SMD and 3DS into any
+of them, in managed code: every reader
 fills one in-memory model (`Model3D`: parts with positions, normals, UVs, vertex colours and triangles; materials
 with a base colour and a base colour texture) and every writer takes it, so each pair is one step. glTF and GLB are
 read and written with [SharpGLTF](https://github.com/vpenades/SharpGLTF) (MIT); STL, OBJ/MTL, PLY, 3MF and the FBX
@@ -1057,7 +1065,9 @@ materials by polygon, and every cut or flipped byte of a file, which must read o
 `Morfa.Converters/Geo` converts geospatial **vector** data between GeoJSON, KML, KMZ, GPX, Shapefile and CSV in managed
 code, with no GDAL and no download. Every reader fills one in-memory model (`GeoModel`: features, each with an optional
 geometry and its attributes in file order) and every writer takes it, so each pair is one step; through CSV the data
-also reaches the spreadsheet and data engines (Shapefile → XLSX, GeoJSON → JSON, KML → HWPX, …).
+also reaches the spreadsheet and data engines (Shapefile ↔ XLSX, GeoJSON → JSON, KML → HWPX, …).
+OpenStreetMap extracts (`.osm`), Garmin FIT activities (`.fit`), RTZ ship routes and GeoPackage databases (`.gpkg`,
+through SQLite) are read as well (`OsmFormat.cs`, `FitFormat.cs`, `RtzFormat.cs`, `GpkgFormat.cs`).
 
 - **Always WGS 84.** Whatever the source's coordinate system, results are longitude / latitude in degrees (and a height
   where there is one). A Shapefile in UTM, Web Mercator or Lambert becomes a GeoJSON that opens in the right place.
@@ -1264,6 +1274,10 @@ minutes, Ghostscript 5, Pandoc 2 and calibre 10 (it made the 640-page novel's PD
 The archive engine (`Archives/ArchiveConverter.cs`, id `archive`) uses Morfa's own copy of the 7-Zip console program
 (`7z.exe` + `7z.dll`, taken from the official x64 MSI with `msiexec /a` by `build/fetch-engines.ps1 -Only 7zip` and
 bundled with the installer), never a 7-Zip installed on the PC. It runs as a separate process (LGPL).
+ZIP-shaped packages (NuGet, Android APK sets, MSIX, Adobe extensions, Minecraft packs), source maps and Zstandard
+files go through 7-Zip as well; Valve pak files (`.vpk`), Garry's Mod addons (`.gma`) and Source maps (`.bsp`, whose
+ZIP lump is unpacked in-process) have their own readers (`Archives/VpkArchive.cs`, `GmaArchive.cs`, `BspArchive.cs`),
+each checking every name and size against the target folder before writing.
 
 | Format | Read | Write |
 |---|---|---|
