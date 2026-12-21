@@ -34,6 +34,8 @@ internal static class ImageEncoder
         "vtf",
         // Blizzard textures: palettes and DXT blocks are decoded here (BlpImage).
         "blp",
+        // Paint.NET documents: the NRBF document and the layer chunks are read here (PaintNetImage).
+        "pdn",
     ];
 
     /// <summary>Vector metafiles ImageMagick rasterizes (Windows only: it uses GDI+).</summary>

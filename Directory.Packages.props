@@ -26,6 +26,7 @@
     <PackageVersion Include="Microsoft.Extensions.Logging.Abstractions" Version="11.0.1" />
     <PackageVersion Include="SharpHook" Version="8.0.3" />
     <PackageVersion Include="Microsoft.Data.Sqlite" Version="10.0.16" />
+    <PackageVersion Include="System.Formats.Nrbf" Version="10.0.16" />
   </ItemGroup>
 
   <ItemGroup Label="Conversion engines">

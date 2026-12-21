@@ -60,6 +60,7 @@ public static class FormatRegistry
         new("ani", "Animated cursor", FormatCategory.Image, ["ani"], Writable: false),
         new("vtf", "Valve Texture (VTF)", FormatCategory.Image, ["vtf"], Writable: false),
         new("blp", "Blizzard Texture (BLP)", FormatCategory.Image, ["blp"], Writable: false),
+        new("pdn", "Paint.NET (PDN)", FormatCategory.Image, ["pdn"], Writable: false),
         // iPhone Live Photo as one ZIP (iCloud downloads): the photo, or its video with FFmpeg.
         new("livp", "Live Photo (LIVP)", FormatCategory.Image, ["livp"], Writable: false),
         new("raw", "RAW", FormatCategory.Image,

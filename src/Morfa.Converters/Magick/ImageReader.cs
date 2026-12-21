@@ -41,6 +41,8 @@ internal static class ImageReader
             return VtfImage.Read(path);
         if (formatId == "blp")
             return BlpImage.Read(path);
+        if (formatId == "pdn")
+            return PaintNetImage.Read(path);
 
         var images = new MagickImageCollection();
         var settings = Settings(formatId, preset);
