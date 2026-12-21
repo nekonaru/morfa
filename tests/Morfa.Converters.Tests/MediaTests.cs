@@ -200,7 +200,7 @@ public class MediaTests(EngineFixture fx) : IClassFixture<EngineFixture>
             FormatRegistry.Known.Where(f => f.Category == FormatCategory.Video && f.Writable).Select(f => f.Id).Order(),
             MediaEncoding.VideoTargets.Keys.Order());
         Assert.Equal(
-            FormatRegistry.Known.Where(f => f.Category == FormatCategory.Audio && f.Writable).Select(f => f.Id).Order(),
+            FormatRegistry.Known.Where(f => f.Category == FormatCategory.Audio && f.Writable && f.Sound).Select(f => f.Id).Order(),
             MediaEncoding.AudioTargets.Keys.Order());
     }
 
