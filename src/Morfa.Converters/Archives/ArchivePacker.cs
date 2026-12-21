@@ -60,6 +60,9 @@ internal sealed class ArchivePacker(SevenZip? sevenZip)
                         }
                         break;
                     }
+                case "iso":
+                    await Task.Run(() => IsoWriter.Write(items, temp, "MORFA", cancellationToken), cancellationToken);
+                    break;
                 case "7z":
                     await RunSevenZipAsync("7z", await NamedAsAsync(items, workDirectory, cancellationToken), temp, level, workDirectory, progress, 0, cancellationToken);
                     break;

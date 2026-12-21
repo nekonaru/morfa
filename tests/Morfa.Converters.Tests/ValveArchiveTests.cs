@@ -141,6 +141,47 @@ public class ValveArchiveTests(EngineFixture fx) : IClassFixture<EngineFixture>
     }
 
     [Fact]
+    public async Task A_folder_written_as_an_ISO_reads_back_with_its_files_and_folders()
+    {
+        var dir = fx.NewFolder();
+        var source = Path.Combine(dir, "disc");
+        Directory.CreateDirectory(Path.Combine(source, "sub"));
+        File.WriteAllText(Path.Combine(source, "hello.txt"), "hello from the ISO");
+        File.WriteAllText(Path.Combine(source, "sub", "deep.txt"), "a file in a folder");
+
+        var written = await fx.ConvertAsync([source], new Preset { TargetFormat = "iso", Archive = { CombineIntoOne = true } });
+        Assert.True(written.State == JobState.Completed, $"{written.Files[0].ErrorKey} {written.Files[0].ErrorDetail}");
+        var iso = written.Outputs.Single();
+        Assert.Equal(".iso", Path.GetExtension(iso));
+
+        // Read back through Morfa's own ISO reader (7-Zip).
+        var read = await fx.ConvertAsync([iso], new Preset { TargetFormat = "zip" });
+        Assert.Equal(JobState.Completed, read.State);
+        using var zip = ZipFile.OpenRead(read.Outputs.Single());
+        var names = zip.Entries.Select(e => e.FullName.Replace('\\', '/')).ToList();
+        Assert.Contains(names, name => name.EndsWith("hello.txt", StringComparison.OrdinalIgnoreCase));
+        var deep = zip.Entries.First(e => e.FullName.Replace('\\', '/').EndsWith("deep.txt", StringComparison.OrdinalIgnoreCase));
+        using var reader = new StreamReader(deep.Open());
+        Assert.Equal("a file in a folder", reader.ReadToEnd());
+    }
+
+    [Fact]
+    public async Task An_archive_written_as_an_ISO_holds_the_same_files()
+    {
+        var dir = fx.NewFolder();
+        var source = Path.Combine(dir, "in.txt");
+        File.WriteAllText(source, "one file");
+        var zipPath = Path.Combine(dir, "in.zip");
+        using (var zip = ZipFile.Open(zipPath, ZipArchiveMode.Create))
+            zip.CreateEntryFromFile(source, "in.txt");
+        var job = await fx.ConvertAsync([zipPath], new Preset { TargetFormat = "iso" });
+        Assert.Equal(JobState.Completed, job.State);
+        var back = await fx.ConvertAsync([job.Outputs.Single()], new Preset { TargetFormat = "zip" });
+        using var read = ZipFile.OpenRead(back.Outputs.Single());
+        Assert.Contains(read.Entries, e => e.FullName.EndsWith("in.txt", StringComparison.OrdinalIgnoreCase));
+    }
+
+    [Fact]
     public async Task A_GMA_addon_unpacks_its_files()
     {
         var dir = fx.NewFolder();
