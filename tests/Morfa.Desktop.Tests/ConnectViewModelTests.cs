@@ -27,8 +27,10 @@ public class ConnectViewModelTests
             {
                 Assert.Contains("http", vm.Address);
                 Assert.Equal(6, vm.Pin.Length);
+                Assert.NotNull(vm.QrCode); // the pairing link as a QR
                 await vm.ToggleAsync();
                 Assert.False(vm.Running);
+                Assert.Null(vm.QrCode);
             }
             else
             {

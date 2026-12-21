@@ -345,6 +345,7 @@
   "connect.hint": "Ponsel menjangkau komputer ini lewat Wi-Fi kamu sendiri, bukan Internet. Buka alamat di bawah pada ponsel lalu ketik PIN (atau buka tautan dari aplikasi QR). Berkas yang dikirim ponsel masuk ke folder Connect di folder data kamu.",
   "connect.toggle": "Mulai / berhenti",
   "connect.address": "Alamat yang dibuka di ponsel",
+  "connect.scan": "Pindai kode ini dengan kamera ponsel",
   "connect.pin": "PIN",
   "connect.pin_hint": "PIN berganti setiap 30 detik; lima percobaan salah memblokir ponsel dua menit.",
   "connect.devices": "Ponsel terhubung",

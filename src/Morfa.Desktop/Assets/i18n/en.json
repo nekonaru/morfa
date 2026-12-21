@@ -345,6 +345,7 @@
   "connect.hint": "Your phone reaches this computer over your own Wi-Fi, never the Internet. Open the address below on the phone and type the PIN (or scan the link from the QR shown by your phone app). Files the phone sends land in the Connect folder of your data folder.",
   "connect.toggle": "Start / stop",
   "connect.address": "Address to open on the phone",
+  "connect.scan": "Scan this code with the phone camera",
   "connect.pin": "PIN",
   "connect.pin_hint": "The PIN changes every 30 seconds; five wrong tries block the phone for two minutes.",
   "connect.devices": "Connected phones",

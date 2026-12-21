@@ -23,6 +23,8 @@
 
       <Border Classes="card" Padding="16" IsVisible="{Binding Running}">
         <StackPanel Spacing="6">
+          <TextBlock Classes="label" Text="{DynamicResource connect.scan}" />
+          <Image Source="{Binding QrCode}" Width="220" Height="220" Stretch="Uniform" HorizontalAlignment="Left" />
           <TextBlock Classes="label" Text="{DynamicResource connect.address}" />
           <SelectableTextBlock Text="{Binding Address}" FontSize="15" />
           <TextBlock Classes="label" Text="{DynamicResource connect.pin}" />

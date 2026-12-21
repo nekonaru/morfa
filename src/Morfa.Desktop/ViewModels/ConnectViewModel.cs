@@ -2,6 +2,7 @@
 // paired phones with a Disconnect each, and the notes and files they sent.
 
 using System.Collections.ObjectModel;
+using Avalonia.Media.Imaging;
 using Avalonia.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -25,7 +26,11 @@ public sealed partial class ConnectViewModel : ObservableObject, IDisposable
         _server = new ConnectServer(_session, sharedFolder);
         _server.Arrived += OnArrived;
         _clock = new DispatcherTimer { Interval = TimeSpan.FromSeconds(1) };
-        _clock.Tick += (_, _) => Pin = _session.Pin;
+        _clock.Tick += (_, _) =>
+        {
+            Pin = _session.Pin;
+            RefreshQr();
+        };
         Pin = _session.Pin;
     }
 
@@ -35,6 +40,11 @@ public sealed partial class ConnectViewModel : ObservableObject, IDisposable
     [ObservableProperty] private string _status = "";
     [ObservableProperty] private bool _hasDevices;
     [ObservableProperty] private bool _hasNotes;
+
+    /// <summary>The pairing link as a QR code the phone camera opens, or null when stopped.</summary>
+    [ObservableProperty] private Bitmap? _qrCode;
+
+    private string? _qrSecret;
 
     public ObservableCollection<ConnectDevice> Devices { get; } = [];
     public ObservableCollection<string> Notes { get; } = [];
@@ -49,6 +59,8 @@ public sealed partial class ConnectViewModel : ObservableObject, IDisposable
             _clock.Stop();
             Running = false;
             Address = "";
+            QrCode = null;
+            _qrSecret = null;
             Status = _loc["connect.stopped"];
             return;
         }
@@ -63,6 +75,20 @@ public sealed partial class ConnectViewModel : ObservableObject, IDisposable
         _clock.Start();
         Status = _loc["connect.running"];
         Refresh();
+        RefreshQr();
+    }
+
+    /// <summary>The QR of the current pairing link (the secret pairs once, so it is remade after each pairing).</summary>
+    private void RefreshQr()
+    {
+        if (!Running || _server.Address is not { } address || _qrSecret == _session.PairingSecret)
+            return;
+        _qrSecret = _session.PairingSecret;
+        using var generator = new QRCoder.QRCodeGenerator();
+        using var data = generator.CreateQrCode($"{address}mobile/{_qrSecret}", QRCoder.QRCodeGenerator.ECCLevel.M);
+        var png = new QRCoder.PngByteQRCode(data).GetGraphic(8);
+        using var stream = new MemoryStream(png);
+        QrCode = new Bitmap(stream);
     }
 
     [RelayCommand]
@@ -90,6 +116,7 @@ public sealed partial class ConnectViewModel : ObservableObject, IDisposable
     {
         _clock.Stop();
         _server.Arrived -= OnArrived;
+        QrCode?.Dispose();
         _ = _server.DisposeAsync();
     }
 }
