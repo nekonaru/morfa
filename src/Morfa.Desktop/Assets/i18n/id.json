@@ -260,6 +260,8 @@
   "engine.gcode.description": "G-code printer 3D dan mesin CNC digambar sebagai toolpath tampak atas: gerakan cetak, atau setiap gerakan tanpa ekstrusi.",
   "engine.fcpxml.name": "Final Cut Pro XML (bawaan)",
   "engine.fcpxml.description": "Timeline Final Cut Pro X dikonversi ke XML Final Cut Pro 7 untuk Premiere Pro dan DaVinci Resolve.",
+  "engine.sup.name": "Subtitle gambar (SUP)",
+  "engine.sup.description": "Subtitle gambar Blu-ray (.sup) dibaca sebagai subtitle teks dengan OCR (Tesseract).",
   "engine.ffmpeg.description": "Video dan audio: MP4, MOV, MKV, WEBM, MP3, M4A, WAV, FLAC, dan lainnya.\nJuga mengekstrak suara dan subtitle, membuat animasi GIF dan APNG, serta menyimpan gambar sebagai HEIC.",
   "engine.pandoc.description": "Markdown dan HTML ↔ ODT dan RTF, DOCX → Markdown\nreStructuredText, LaTeX, Org, AsciiDoc, Typst, MediaWiki, DocBook, Jupyter, dan lainnya ↔ Markdown, HTML, DOCX, dan ODT\nMarkdown dan Org → slide PPTX",
   "engine.ghostscript.description": "EPS, PostScript, dan berkas Illustrator lama menjadi PDF dan gambar; PDF menjadi EPS dan PS.",
