@@ -23,6 +23,8 @@
     <PackageReference Include="SkiaSharp" />
     <PackageReference Include="SkiaSharp.NativeAssets.Linux.NoDependencies" />
     <PackageReference Include="SharpCompress" />
+    <PackageReference Include="Microsoft.Data.Sqlite" />
+    <PackageReference Include="System.Formats.Nrbf" />
     <PackageReference Include="ExcelDataReader" />
     <PackageReference Include="PdfPig" />
     <PackageReference Include="MimeKitLite" />

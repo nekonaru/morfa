@@ -71,6 +71,21 @@ public static class BuiltInData
         },
         new()
         {
+            Id = "tool-pdf-sign", NameKey = "preset.pdf_sign", TargetFormat = SameAsSource,
+            Kind = PresetKind.Tool, Output = { FileNamePattern = "{name}_signed" },
+        },
+        new()
+        {
+            Id = "tool-develop", NameKey = "preset.develop", TargetFormat = "jpg",
+            Kind = PresetKind.Tool, Output = { FileNamePattern = "{name}_developed" },
+        },
+        new()
+        {
+            Id = "tool-clean", NameKey = "preset.clean", TargetFormat = "png",
+            Kind = PresetKind.Tool, Output = { FileNamePattern = "{name}_cleaned" },
+        },
+        new()
+        {
             Id = "pdf-rotate-left", NameKey = "preset.rotate_left", TargetFormat = "pdf",
             Pdf = { Rotation = PdfRotation.Left90 }, Output = { FileNamePattern = "{name}_left" },
         },
@@ -265,7 +280,7 @@ public static class BuiltInData
     /// </summary>
     public static List<Preset> PdfSlidesPresets() =>
     [
-        new() { Id = "pdf-slides", NameKey = "preset.pdf_slides", TargetFormat = "pptx", Image = { Quality = 90 } },
+        new() { Id = "pdf-slides", NameKey = "preset.pdf_slides", TargetFormat = "pptx", Image = { Quality = 90 }, Pdf = { EditableSlides = true } },
     ];
 
     /// <summary>
@@ -508,7 +523,7 @@ public static class BuiltInData
             Id = "pdf", NameKey = "profile.pdf",
             Extensions = ["pdf"],
             PresetIds = [.. PdfDonut],
-            BackPresetIds = ["pdf-edit", "compress-pdf", "to-webp", "to-tiff", "to-html", "to-odt", "to-rtf", "to-azw3", "to-cbz", "remove-metadata", "zip-all"],
+            BackPresetIds = ["pdf-edit", "tool-pdf-sign", "compress-pdf", "to-webp", "to-tiff", "to-html", "to-odt", "to-rtf", "to-azw3", "to-cbz", "remove-metadata", "zip-all"],
         },
         new()
         {

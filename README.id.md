@@ -2,7 +2,7 @@
   <img src="src/Morfa.Desktop/Assets/Icons/morfa.png" alt="Logo Morfa" width="120" />
   <h1>Morfa: Drag. Drop. Converted.</h1>
   <p><b>Tahan sebuah tombol, tarik file kamu dan jatuhkan ke sebuah format di donut yang terbuka di posisi kursor.<br/>
-  Morfa mengonversi 263 format secara lokal, tanpa mengunggah apa pun.</b></p>
+  Morfa mengonversi 329 format secara lokal, tanpa mengunggah apa pun.</b></p>
 
   <a href="https://github.com/nekonaru/morfa/releases"><img src="https://img.shields.io/github/v/release/nekonaru/morfa?style=flat-square&color=blue" alt="Release" /></a>
   <a href="https://github.com/nekonaru/morfa/actions/workflows/ci.yml"><img src="https://github.com/nekonaru/morfa/actions/workflows/ci.yml/badge.svg" alt="CI" /></a>
@@ -44,7 +44,7 @@
 
 ## Tentang
 
-**Morfa** adalah konverter file gratis dan open-source yang kamu pakai dengan cara men-drag. Tahan sebuah tombol (Ctrl, atau Option di macOS), tarik file kamu dan jatuhkan ke sebuah format di donut yang terbuka di posisi kursor. Morfa mengonversi 263 format secara lokal: gambar, PDF, Word, Excel, PowerPoint, HWP, e-book, arsip, font, CAD, model 3D dan data geospasial berjalan tanpa Office, Hancom Office atau LibreOffice. Tidak ada yang diunggah, dan hasilnya disimpan di samping file aslinya.
+**Morfa** adalah konverter file gratis dan open-source yang kamu pakai dengan cara men-drag. Tahan sebuah tombol (Ctrl, atau Option di macOS), tarik file kamu dan jatuhkan ke sebuah format di donut yang terbuka di posisi kursor. Morfa mengonversi 329 format secara lokal: gambar, PDF, Word, Excel, PowerPoint, HWP, e-book, arsip, font, CAD, model 3D dan data geospasial berjalan tanpa Office, Hancom Office atau LibreOffice. Tidak ada yang diunggah, dan hasilnya disimpan di samping file aslinya.
 
 Morfa terinspirasi dari, dan membangun atas, [Filee](https://github.com/KnifeLemon/Filee), konverter file open-source yang menjadi dasar reimplementasinya. Ide menu di kursor, pipeline konversi dan perancangan engine berasal dari Filee; morfa mengolah ulang basis kode, struktur proyek dan identitasnya menjadi proyeknya sendiri.
 
@@ -59,7 +59,7 @@ Morfa terinspirasi dari, dan membangun atas, [Filee](https://github.com/KnifeLem
 | Fitur | Deskripsi |
 |---------|-------------|
 | **Donut di kursor** | Tahan sebuah tombol, tarik file dan jatuhkan ke sebuah format; hanya format yang cocok untuk file itu yang muncul. Mode klik mendukung panah, Enter, Tab, dan mengetik untuk menyaring slice |
-| **263 format, tanpa software lain** | Gambar, PDF, Word, Excel, PowerPoint, HWP, e-book, arsip, font, CAD, model 3D dan data geospasial berjalan tanpa Office, Hancom Office atau LibreOffice |
+| **329 format, tanpa software lain** | Gambar, PDF, Word, Excel, PowerPoint, HWP, e-book, arsip, font, CAD, model 3D dan data geospasial berjalan tanpa Office, Hancom Office atau LibreOffice |
 | **Langsung dari browser** | Tarik gambar, tautan ke file atau unduhan dari Chrome, Edge, Firefox atau Safari dengan cara yang sama; Morfa menyimpannya ke folder Downloads lalu mengonversinya |
 | **Banyak file sekaligus, paralel** | Rute dengan beberapa langkah (HWP ke HWPX ke DOCX) ditemukan otomatis |
 | **Watch folder** | Konversi setiap file yang masuk ke folder yang kamu pilih, dengan rute per file dan retensi output opsional |
@@ -75,6 +75,12 @@ Morfa terinspirasi dari, dan membangun atas, [Filee](https://github.com/KnifeLem
 | **Dua sisi di setiap donut** | Tekan Tab atau putar roda mouse saat donut terbuka untuk membaliknya ke format dan alat yang lebih jarang |
 | **Crop sebelum mengonversi** | Slice Crop membuka gambar satu per satu; geser bingkainya, pilih rasio, dan hanya bagian itu yang disimpan |
 | **Potong klip** | Potong klip dari video dengan timeline, musik, fade dan penghapusan bagian sepi |
+| **Tandatangani PDF** | Letakkan tanda tangan yang diketik, digambar, atau berupa gambar di halaman PDF |
+| **Kotak alat PDF** | Gabung sesuai urutan pilihan (dengan halaman kosong antar berkas bila mau), pecah per halaman, tiap N halaman, bagian sama besar atau satu berkas per rentang, rentang ganjil/genap/terbalik, beberapa halaman per lembar, ratakan anotasi dan formulir, grayscale, kompres |
+| **Slide yang bisa diedit** | PDF ke PPTX sebagai gambar per slide, atau dengan teks setiap halaman di kotak teks yang bisa diedit |
+| **Kembangkan RAW** | Eksposur, white balance, tone, warna, dan ketajaman dengan pratinjau langsung, lalu simpan |
+| **Bersihkan halaman** | Menemukan alamat email, nomor telepon, dan nomor kartu di halaman hasil pindai lalu menutupinya |
+| **Hubungkan ponsel** | Kirim catatan dan berkas dari ponsel lewat Wi-Fi kamu sendiri: dipasangkan dengan PIN, tidak ada yang ke Internet |
 
 ### Cara lain masuk
 
@@ -152,7 +158,7 @@ Format tanpa tanda berjalan langsung. Format bertanda butuh engine opsional, diu
 ### Opsi A: Installer Windows (paling mudah)
 
 1. Buka halaman [Releases](https://github.com/nekonaru/morfa/releases).
-2. Download `Morfa-2.1.1-win-Setup.exe`.
+2. Download `Morfa-2.2.0-win-Setup.exe`.
 3. Klik dua kali file yang di-download.
 4. Windows SmartScreen akan menampilkan **"Windows protected your PC"**. Build Windows tidak ditandatangani, jadi ini normal. Klik **More info**, lalu **Run anyway**.
 5. Jendela Morfa Setup muncul.
@@ -168,7 +174,7 @@ Format tanpa tanda berjalan langsung. Format bertanda butuh engine opsional, diu
 Install senyap (untuk skrip dan manifest seperti winget):
 
 ```powershell
-Morfa-2.1.1-win-Setup.exe /VERYSILENT /SUPPRESSMSGBOXES /NORESTART
+Morfa-2.2.0-win-Setup.exe /VERYSILENT /SUPPRESSMSGBOXES /NORESTART
 ```
 
 Switch berguna:
@@ -188,7 +194,7 @@ Jika installer tidak melakukan apa-apa atau menampilkan error, jalankan sebagai 
 
 ### Opsi B: Windows portable (tanpa installer)
 
-1. Download `Morfa-2.1.1-win-Portable.zip`.
+1. Download `Morfa-2.2.0-win-Portable.zip`.
 2. Ekstrak ke folder pilihanmu (misalnya `D:\Morfa`).
 3. Klik dua kali `Morfa.exe`.
 
@@ -197,11 +203,11 @@ Copy portable ini tidak menambahkan shortcut, menu konteks Explorer, dan command
 ### Opsi C: Linux (x64 / ARM64)
 
 1. Buka halaman [Releases](https://github.com/nekonaru/morfa/releases).
-2. Download `Morfa-2.1.1-linux-x64.tar.gz` (atau `-arm64.tar.gz` untuk ARM64).
+2. Download `Morfa-2.2.0-linux-x64.tar.gz` (atau `-arm64.tar.gz` untuk ARM64).
 3. Ekstrak:
 
 ```bash
-tar xzf Morfa-2.1.1-linux-x64.tar.gz
+tar xzf Morfa-2.2.0-linux-x64.tar.gz
 ```
 
 4. Jalankan `./install.sh`. Script ini memasang untuk user kamu ke `~/.local/share/morfa` (atau lokasi serupa) dan menambahkan commandline `morfa`.
@@ -213,7 +219,7 @@ tar xzf Morfa-2.1.1-linux-x64.tar.gz
 ### Opsi D: macOS (Apple Silicon / Intel)
 
 1. Buka halaman [Releases](https://github.com/nekonaru/morfa/releases).
-2. Download `Morfa-2.1.1-osx-arm64.dmg` (Apple Silicon) atau `Morfa-2.1.1-osx-x64.dmg` (Intel).
+2. Download `Morfa-2.2.0-osx-arm64.dmg` (Apple Silicon) atau `Morfa-2.2.0-osx-x64.dmg` (Intel).
 3. Buka DMG dan seret Morfa ke Applications.
 4. Pada peluncuran pertama, izinkan lewat **Pengaturan Sistem > Privasi & Keamanan > Buka Anyway**. Aplikasi tidak di-notarize.
 

@@ -129,7 +129,7 @@ public sealed class TesseractConverter : IConverter
     {
         var bytes = await File.ReadAllBytesAsync(step.InputPath, cancellationToken);
         var hasText = PagesWithText(step.InputPath);
-        var pages = PageRange.Parse(step.Preset.Pdf.PageRange, hasText.Count);
+        var pages = PageRange.Ordered(step.Preset.Pdf.PageRange, hasText.Count);
         var scans = pages.Where(p => !hasText[p]).ToList();
         if (scans.Count == 0 && pages.Count == hasText.Count)
         {
@@ -274,6 +274,21 @@ public sealed class TesseractConverter : IConverter
     }
 
     /// <summary>
+    /// Recognizes the text of one picture with Tesseract, for the picture subtitle tool (SupConverter): the language
+    /// data must already be in <paramref name="folder"/>'s tessdata folder.
+    /// </summary>
+    /// <summary>
+    /// Recognizes the words of one picture with their boxes (TSV) with Tesseract, for the Clean tool: the language
+    /// data must already be in <paramref name="folder"/>'s tessdata folder.
+    /// </summary>
+    internal static Task<string> RecognizeTsvAsync(string tesseract, string folder, string language, string picture,
+        CancellationToken cancellationToken) =>
+        new Run(tesseract, folder, language).ToTsvAsync(picture, cancellationToken);
+    internal static Task<string> RecognizeTextAsync(string tesseract, string folder, string language, string picture,
+        CancellationToken cancellationToken) =>
+        new Run(tesseract, folder, language).ToTextAsync(picture, cancellationToken);
+
+    /// <summary>
     /// One language, one Tesseract, working in <paramref name="Folder"/> (the job's scratch folder, with the language in
     /// its <c>tessdata</c>). Tesseract only ever sees plain relative names there: some Windows builds of Tesseract and
     /// Leptonica open files through the ANSI code page and fail on a user name or folder in Korean or Cyrillic.
@@ -290,6 +305,24 @@ public sealed class TesseractConverter : IConverter
             var result = await ProcessRunner.RunAsync(Executable, args, Timeout, cancellationToken, workingDirectory: Folder, environment: Environment);
             if (result.ExitCode != 0 || !File.Exists(Path.Combine(Folder, outputBase + ".pdf")))
                 throw new InvalidOperationException($"Tesseract failed (exit {result.ExitCode}). {result.StandardError.Trim()}");
+        }
+        /// <summary>Reads <paramref name="input"/> and returns Tesseract's TSV (words with their boxes).</summary>
+        public async Task<string> ToTsvAsync(string input, CancellationToken cancellationToken)
+        {
+            List<string> args = [input, "stdout", "--tessdata-dir", "tessdata", "-l", Language, "tsv"];
+            var result = await ProcessRunner.RunAsync(Executable, args, Timeout, cancellationToken, workingDirectory: Folder, environment: Environment);
+            if (result.ExitCode != 0)
+                throw new InvalidOperationException($"Tesseract failed (exit {result.ExitCode}). {result.StandardError.Trim()}");
+            return result.StandardOutput;
+        }
+        /// <summary>Reads <paramref name="input"/> and returns the text Tesseract recognizes.</summary>
+        public async Task<string> ToTextAsync(string input, CancellationToken cancellationToken)
+        {
+            List<string> args = [input, "stdout", "--tessdata-dir", "tessdata", "-l", Language];
+            var result = await ProcessRunner.RunAsync(Executable, args, Timeout, cancellationToken, workingDirectory: Folder, environment: Environment);
+            if (result.ExitCode != 0)
+                throw new InvalidOperationException($"Tesseract failed (exit {result.ExitCode}). {result.StandardError.Trim()}");
+            return result.StandardOutput;
         }
     }
 }

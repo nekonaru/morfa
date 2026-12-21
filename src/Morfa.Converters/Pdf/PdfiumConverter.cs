@@ -42,7 +42,7 @@ public sealed class PdfiumConverter : IConverter, IImageTransformer
         {
             var pdf = File.ReadAllBytes(step.InputPath);
             var pageCount = Conversion.GetPageCount(pdf, null);
-            var pages = PageRange.Parse(step.Preset.Pdf.PageRange, pageCount);
+            var pages = PageRange.Ordered(step.Preset.Pdf.PageRange, pageCount);
             var dpi = Math.Clamp(step.Preset.Pdf.RenderDpi, 36, 1200);
             var options = new RenderOptions(Dpi: dpi, WithAnnotations: true, WithFormFill: true, BackgroundColor: SKColors.White);
             var written = new List<string>();

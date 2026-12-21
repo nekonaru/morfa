@@ -14,7 +14,7 @@ namespace Morfa.Converters.Archives;
 public sealed class ArchiveConverter : IConverter, IFileCombiner
 {
     /// <summary>Archive formats Morfa writes (plus <see cref="FormatRegistry.Folder"/>).</summary>
-    private static readonly string[] ArchiveTargets = ["zip", "7z", "tar", "tgz", "tbz2", "txz"];
+    private static readonly string[] ArchiveTargets = ["zip", "7z", "tar", "tgz", "tbz2", "txz", "iso"];
 
     /// <summary>Compressed single files (no names or folders inside); they convert among each other.</summary>
     private static readonly string[] SingleFileSources = ["gz", "bz2", "xz", "lzma", "z", "lz"];

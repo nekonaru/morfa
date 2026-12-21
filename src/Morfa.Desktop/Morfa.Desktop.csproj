@@ -13,6 +13,8 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <!-- Connect's local web server (Kestrel) -->
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
     <ProjectReference Include="..\Morfa.Domain\Morfa.Domain.csproj" />
     <ProjectReference Include="..\Morfa.Converters\Morfa.Converters.csproj" />
     <ProjectReference Include="..\Morfa.Platforms.Windows\Morfa.Platforms.Windows.csproj" />
@@ -34,6 +36,7 @@
       <PrivateAssets Condition="'$(Configuration)' != 'Debug'">All</PrivateAssets>
     </PackageReference>
     <PackageReference Include="CommunityToolkit.Mvvm" />
+    <PackageReference Include="QRCoder" />
     <PackageReference Include="Markdig" />
     <PackageReference Include="Microsoft.Extensions.Logging" />
     <PackageReference Include="SharpHook" />

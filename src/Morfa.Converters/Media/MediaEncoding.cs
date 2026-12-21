@@ -60,6 +60,8 @@ internal static partial class MediaEncoding
         // The iPod muxer writes the M4A/M4B brands iTunes and phones expect.
         ["m4a"] = new("ipod", null, "aac"),
         ["m4b"] = new("ipod", null, "aac"),
+        // iPhone ringtone: the same AAC in the iPod muxer, named .m4r.
+        ["m4r"] = new("ipod", null, "aac"),
         ["aac"] = new("adts", null, "aac"),
         ["wav"] = new("wav", null, "pcm_s16le"),
         ["flac"] = new("flac", null, "flac"),

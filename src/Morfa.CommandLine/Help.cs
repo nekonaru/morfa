@@ -124,6 +124,7 @@ internal static class Help
               --skip             Leave existing output files alone
               --keep-dates       Give converted files the created and modified dates of the originals
               --zip              Save the result of each file as one ZIP (a Shapefile's files together)
+              --pages <range>    Pages to convert: 1-3, 5, odd, even, reverse (PDF tools)
               --json             Print the result as JSON (for scripts and other programs)
               --json-events      Print NDJSON events: file results, then one done event
               --dry-run          Show the planned route and output path; write no files

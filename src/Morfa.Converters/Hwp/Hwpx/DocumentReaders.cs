@@ -29,6 +29,8 @@ internal static class DocumentReaders
     private static readonly Dictionary<string, Func<string, string, HDocument>> BuiltIn = new(StringComparer.OrdinalIgnoreCase)
     {
         ["docx"] = DocxReader.Read,
+        ["xps"] = (path, media) => XpsReader.Read(path, media),
+        ["oxps"] = (path, media) => XpsReader.Read(path, media),
         ["docm"] = DocxReader.Read,
         ["dotx"] = DocxReader.Read,
         ["dotm"] = DocxReader.Read,

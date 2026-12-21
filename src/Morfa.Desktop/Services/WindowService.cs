@@ -42,9 +42,16 @@ public sealed class WindowService(ILocalizer loc, IServiceProvider services, Mem
     internal IReadOnlyCollection<SpreadsheetPrintStudioWindow> SpreadsheetStudios => _spreadsheetStudios;
     private MergeOrderWindow? _mergeOrder;
     private PdfPageEditorWindow? _pdfPageEditor;
+    private PdfSignWindow? _pdfSign;
+    private DevelopWindow? _develop;
+    private CleanWindow? _clean;
+    private ConnectWindow? _connect;
 
     internal MergeOrderWindow? MergeOrder => _mergeOrder;
     internal PdfPageEditorWindow? PdfPageEditor => _pdfPageEditor;
+    internal PdfSignWindow? PdfSignWindow => _pdfSign;
+    internal DevelopWindow? DevelopWindow => _develop;
+    internal CleanWindow? CleanWindow => _clean;
 
     private void PrepareWindow(Window window) => services.GetService<ThemeService>()?.ApplyWindowClass(window);
 
@@ -88,6 +95,12 @@ public sealed class WindowService(ILocalizer loc, IServiceProvider services, Mem
             ShowPdfPageEditor(files, preset);
         else if (preset.Id == "tool-pdf-add")
             ShowPdfPageEditor(files, preset, addPages: true);
+        else if (preset.Id == "tool-pdf-sign")
+            ShowPdfSignWindow(files, preset);
+        else if (preset.Id == "tool-develop")
+            ShowDevelopWindow(files, preset);
+        else if (preset.Id == "tool-clean")
+            ShowCleanWindow(files, preset);
         else if (preset.IsCropTool)
             ShowCropOverlay(files, preset, near);
     }
@@ -164,6 +177,78 @@ public sealed class WindowService(ILocalizer loc, IServiceProvider services, Mem
         if (addPages)
             win.Opened += async (_, _) => await win.PickAndAddAsync();
         _pdfPageEditor = win;
+        win.Show();
+        win.Activate();
+    }
+
+    /// <summary>Opens the Connect window (or brings it back): the phone bridge's address, PIN, devices and notes.</summary>
+    public void ShowConnectWindow()
+    {
+        if (_connect is { } open)
+        {
+            open.Activate();
+            return;
+        }
+        var store = services.GetRequiredService<UserDataStore>();
+        var vm = new ConnectViewModel(loc, Path.Combine(store.Directory, "ConnectShared"));
+        var win = new ConnectWindow { DataContext = vm };
+        PrepareWindow(win);
+        win.Closed += (_, _) => _connect = null;
+        _connect = win;
+        win.Show();
+        win.Activate();
+    }
+    /// <summary>Opens the clean window: a page with its e-mails, phones and card numbers boxed, to cover and save.</summary>
+    public void ShowCleanWindow(IReadOnlyList<string> files, Preset preset)
+    {
+        if (files.Count == 0)
+            return;
+        _clean?.Close();
+        var vm = new CleanViewModel(files, preset, loc);
+        var win = new CleanWindow { DataContext = vm };
+        PrepareWindow(win);
+        win.Closed += (_, _) =>
+        {
+            if (_clean == win)
+                _clean = null;
+        };
+        _clean = win;
+        win.Show();
+        win.Activate();
+    }
+    /// <summary>Opens the develop window: a RAW or picture with adjustment sliders and a live preview.</summary>
+    public void ShowDevelopWindow(IReadOnlyList<string> files, Preset preset)
+    {
+        if (files.Count == 0)
+            return;
+        _develop?.Close();
+        var vm = new DevelopViewModel(files, preset, loc);
+        var win = new DevelopWindow { DataContext = vm };
+        PrepareWindow(win);
+        win.Closed += (_, _) =>
+        {
+            if (_develop == win)
+                _develop = null;
+        };
+        _develop = win;
+        win.Show();
+        win.Activate();
+    }
+    /// <summary>Opens the signature window: a typed, drawn or pictured signature stamped on a PDF page.</summary>
+    public void ShowPdfSignWindow(IReadOnlyList<string> files, Preset preset)
+    {
+        if (files.Count == 0)
+            return;
+        _pdfSign?.Close();
+        var vm = new PdfSignViewModel(files, preset, loc);
+        var win = new PdfSignWindow { DataContext = vm };
+        PrepareWindow(win);
+        win.Closed += (_, _) =>
+        {
+            if (_pdfSign == win)
+                _pdfSign = null;
+        };
+        _pdfSign = win;
         win.Show();
         win.Activate();
     }

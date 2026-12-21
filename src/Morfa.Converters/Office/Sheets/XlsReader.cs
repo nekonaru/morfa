@@ -16,8 +16,9 @@ internal static class XlsReader
     public static Workbook Read(string path)
     {
         // Web apps often save XLSX with an .xls name; the XLSX reader keeps more of such files (fonts, fills).
+        // An XLSB is the same ZIP package with binary parts (xl/workbook.bin): ExcelDataReader reads it.
         if (StartsWith(path, "PK"u8))
-            return XlsxReader.Read(path);
+            return IsBinaryPackage(path) ? ReadBinary(path) : XlsxReader.Read(path);
 
         // BIFF5 and older store text in the workbook's ANSI code page (cp1252, cp949, ...).
         Encoding.RegisterProvider(CodePagesEncodingProvider.Instance);
@@ -51,6 +52,50 @@ internal static class XlsReader
         catch (Exception ex) when (ex is ExcelReaderException or NotSupportedException or EndOfStreamException)
         {
             throw new InvalidDataException("The Excel 97-2003 workbook could not be read: " + ex.Message, ex);
+        }
+    }
+
+    /// <summary>
+    /// Reads an XLSB (BIFF12 in a ZIP) through ExcelDataReader, with the same cell loop as XLS: no fonts, fills or
+    /// borders (ExcelDataReader exposes none), so the cells keep the default look.
+    /// </summary>
+    private static Workbook ReadBinary(string path)
+    {
+        try
+        {
+            using var stream = File.OpenRead(path);
+            using var reader = ExcelReaderFactory.CreateReader(stream);
+            var formatter = new NumberFormatter();
+            var book = new Workbook();
+            do
+            {
+                if (reader.VisibleState is null or "visible")
+                    book.Sheets.Add(ReadSheet(reader, formatter, null));
+            }
+            while (reader.NextResult());
+            return book;
+        }
+        catch (InvalidPasswordException)
+        {
+            throw new InvalidDataException("The workbook is protected with a password (encrypted). Remove the password in Excel and convert it again.");
+        }
+        catch (Exception ex) when (ex is ExcelReaderException or NotSupportedException or EndOfStreamException or InvalidDataException)
+        {
+            throw new InvalidDataException("The Excel binary workbook (XLSB) could not be read: " + ex.Message, ex);
+        }
+    }
+
+    /// <summary>True for a ZIP package with binary parts (XLSB), false for an XML one (XLSX).</summary>
+    private static bool IsBinaryPackage(string path)
+    {
+        try
+        {
+            using var zip = System.IO.Compression.ZipFile.OpenRead(path);
+            return zip.Entries.Any(entry => entry.FullName.Equals("xl/workbook.bin", StringComparison.OrdinalIgnoreCase));
+        }
+        catch (InvalidDataException)
+        {
+            return false;
         }
     }
 

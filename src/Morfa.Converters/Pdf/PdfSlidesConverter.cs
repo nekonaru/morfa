@@ -58,7 +58,7 @@ public sealed class PdfSlidesConverter : IConverter
             {
                 throw PdfDocumentReader.PasswordProtected();
             }
-            var pages = PageRange.Parse(step.Preset.Pdf.PageRange, pageCount);
+            var pages = PageRange.Ordered(step.Preset.Pdf.PageRange, pageCount);
             if (pages.Count == 0)
                 throw new InvalidOperationException("The PDF has no pages.");
 
@@ -92,8 +92,14 @@ public sealed class PdfSlidesConverter : IConverter
                                 var (slideWidth, slideHeight) = PictureDeckWriter.SlideSize(width, height);
                                 deck = new PictureDeckWriter(output, slideWidth, slideHeight);
                             }
+                            // Editable text: the lines are covered on the picture and laid over it as text boxes.
+                            var editable = step.Preset.Pdf.EditableSlides ? EditableLines(step.InputPath, page, cancellationToken) : null;
+                            if (editable is { Count: > 0 })
+                                Cover(bitmap, editable, width, height);
                             using var jpeg = bitmap.Encode(SKEncodedImageFormat.Jpeg, quality);
-                            deck.AddSlide(jpeg.AsSpan(), width, height, $"Page {page + 1}", notes?[done]);
+                            var texts = editable?.Select(line => new SlideText(line.Text, line.Left, line.Top, line.Width, line.Height,
+                                line.FontSize, line.Bold)).ToList();
+                            deck.AddSlide(jpeg.AsSpan(), width, height, $"Page {page + 1}", notes?[done], texts);
                         }
                         done++;
                         progress?.Report(0.1 + 0.85 * done / pages.Count);
@@ -160,6 +166,43 @@ public sealed class PdfSlidesConverter : IConverter
         catch (Exception ex) when (ex is not OperationCanceledException)
         {
             return null;
+        }
+    }
+
+    /// <summary>
+    /// The page's text lines for editable slides, or null when PdfPig can't read the page: the slide picture still
+    /// comes out, just without editable text on it.
+    /// </summary>
+    private static List<PdfEditableText.Line>? EditableLines(string path, int page, CancellationToken cancellationToken)
+    {
+        try
+        {
+            return PdfEditableText.Lines(path, page + 1, cancellationToken);
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            return null;
+        }
+    }
+
+    /// <summary>
+    /// Paints the lines white on the rendered page, so the editable text boxes are the only text: what is under them
+    /// (usually white paper) stays as it is, and a page whose text sits on a picture loses that bit of the picture.
+    /// </summary>
+    private static void Cover(SKBitmap bitmap, IReadOnlyList<PdfEditableText.Line> lines, double width, double height)
+    {
+        if (bitmap.Width == 0 || bitmap.Height == 0 || width <= 0 || height <= 0)
+            return;
+        var scaleX = bitmap.Width / width;
+        var scaleY = bitmap.Height / height;
+        using var canvas = new SKCanvas(bitmap);
+        using var paint = new SKPaint { Color = SKColors.White, IsAntialias = false };
+        foreach (var line in lines)
+        {
+            // A pixel of margin, so the old text's edges are covered too.
+            var rect = new SKRect((float)(line.Left * scaleX) - 1, (float)(line.Top * scaleY) - 1,
+                (float)((line.Left + line.Width) * scaleX) + 1, (float)((line.Top + line.Height) * scaleY) + 1);
+            canvas.DrawRect(rect, paint);
         }
     }
 }

@@ -23,6 +23,9 @@ internal sealed record CliOptions
     public bool DryRun { get; set; }
     public bool JsonEvents { get; set; }
 
+    /// <summary>Pages to convert, as the PDF tools read them ("1-3, odd"). Null keeps the preset's.</summary>
+    public string? Pages { get; set; }
+
     public bool Zip { get; set; }
     public double? SettleSeconds { get; set; }
     public string? Error { get; set; }
@@ -111,6 +114,9 @@ internal sealed record CliOptions
                     break;
                 case "--json-events":
                     options.JsonEvents = true;
+                    break;
+                case "--pages":
+                    options.Pages = Value();
                     break;
                 case "--settle":
                     var settle = Value();

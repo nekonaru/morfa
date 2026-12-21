@@ -156,7 +156,7 @@ internal static class ComicBook
     public static List<string> RenderPdf(string pdf, ConversionStep step, string folder, IProgress<double>? progress, CancellationToken cancellationToken)
     {
         var bytes = File.ReadAllBytes(pdf);
-        var pageNumbers = PageRange.Parse(step.Preset.Pdf.PageRange, Conversion.GetPageCount(bytes, null));
+        var pageNumbers = PageRange.Ordered(step.Preset.Pdf.PageRange, Conversion.GetPageCount(bytes, null));
         var dpi = Math.Clamp(step.Preset.Pdf.RenderDpi, 36, 600);
         var quality = Math.Clamp(step.Preset.Image.Quality, 1, 100);
         var options = new RenderOptions(Dpi: dpi, WithAnnotations: true, WithFormFill: true, BackgroundColor: SKColors.White);

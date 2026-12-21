@@ -1,7 +1,14 @@
 using ImageMagick;
+using Morfa.Converters.Pdf;
+using Morfa.Converters.Vector;
 using Morfa.Domain.Conversion;
 using Morfa.Domain.Presets;
+using PdfSharp.Pdf;
 using PdfSharp.Pdf.IO;
+using PDFtoImage;
+using SkiaSharp;
+
+#pragma warning disable CA1416
 
 namespace Morfa.Converters.Tests;
 
@@ -390,5 +397,179 @@ public class ImageAndPdfTests(EngineFixture fx) : IClassFixture<EngineFixture>
 
         AssertDone(job);
         Assert.Equal(["pages_p2.pdf", "pages_p3.pdf"], job.Outputs.Select(Path.GetFileName).Order(StringComparer.Ordinal));
+    }
+
+    [Fact]
+    public async Task Split_pdf_every_two_pages_and_in_equal_parts()
+    {
+        var dir = fx.NewFolder();
+        var pdf = (await fx.ConvertAsync([EngineFixture.MakeMultiPageTiff(dir, 5)], new Preset { TargetFormat = "pdf" })).Outputs.Single();
+
+        var every = await fx.ConvertAsync([pdf], new Preset
+        {
+            TargetFormat = "pdf",
+            Pdf = { SplitPages = true, SplitEvery = 2 },
+            Output = { Location = OutputLocation.Subfolder, SubfolderName = "every" },
+        });
+        AssertDone(every);
+        Assert.Equal(["pages_p1-2.pdf", "pages_p3-4.pdf", "pages_p5.pdf"],
+            every.Outputs.Select(Path.GetFileName).Order(StringComparer.Ordinal));
+
+        var parts = await fx.ConvertAsync([pdf], new Preset
+        {
+            TargetFormat = "pdf",
+            Pdf = { SplitPages = true, SplitParts = 2 },
+            Output = { Location = OutputLocation.Subfolder, SubfolderName = "parts" },
+        });
+        AssertDone(parts);
+        Assert.Equal(["pages_p1-3.pdf", "pages_p4-5.pdf"],
+            parts.Outputs.Select(Path.GetFileName).Order(StringComparer.Ordinal));
+        using var first = PdfReader.Open(parts.Outputs.Order(StringComparer.Ordinal).First(), PdfDocumentOpenMode.Import);
+        Assert.Equal(3, first.PageCount);
+    }
+
+    [Fact]
+    public async Task Reverse_range_puts_the_last_page_first()
+    {
+        var dir = fx.NewFolder();
+        var pdf = (await fx.ConvertAsync([EngineFixture.MakeMultiPageTiff(dir, 3)], new Preset { TargetFormat = "pdf" })).Outputs.Single();
+
+        var job = await fx.ConvertAsync([pdf], new Preset { TargetFormat = "pdf", Pdf = { PageRange = "reverse" } });
+
+        AssertDone(job);
+        using var output = PdfReader.Open(job.Outputs.Single(), PdfDocumentOpenMode.Import);
+        using var source = PdfReader.Open(pdf, PdfDocumentOpenMode.Import);
+        Assert.Equal(source.Pages[2].Height, output.Pages[0].Height);
+    }
+
+    [Fact]
+    public async Task Several_pages_fit_on_one_sheet()
+    {
+        var dir = fx.NewFolder();
+        var pdf = (await fx.ConvertAsync([EngineFixture.MakeMultiPageTiff(dir, 4)], new Preset { TargetFormat = "pdf" })).Outputs.Single();
+
+        var job = await fx.ConvertAsync([pdf], new Preset
+        {
+            TargetFormat = "pdf",
+            Pdf = { PagesPerSheet = 4, PageSize = PdfPageSize.A4, MarginMm = 10 },
+        });
+
+        AssertDone(job);
+        using var output = PdfReader.Open(job.Outputs.Single(), PdfDocumentOpenMode.Import);
+        Assert.Equal(1, output.PageCount); // four pages on one sheet
+    }
+
+    [Fact]
+    public async Task Grayscale_PDF_has_no_colour_left()
+    {
+        Assert.SkipUnless(GhostscriptConverter.Locate() is not null, "Ghostscript is not installed (pwsh build/fetch-engines.ps1 -Only ghostscript)");
+        var dir = fx.NewFolder();
+        var red = Path.Combine(dir, "red.png");
+        using (var image = new MagickImage(MagickColors.Red, 64, 48))
+            image.Write(red, MagickFormat.Png);
+        var pdf = (await fx.ConvertAsync([red], new Preset { TargetFormat = "pdf" })).Outputs.Single();
+
+        var job = await fx.ConvertAsync([pdf], new Preset { TargetFormat = "pdf", Pdf = { Grayscale = true } });
+
+        AssertDone(job);
+        using var bitmap = Conversion.ToImage(File.ReadAllBytes(job.Outputs.Single()), 0, null,
+            new RenderOptions(Dpi: 36, BackgroundColor: SKColors.White));
+        var colour = 0;
+        for (var y = 0; y < bitmap.Height; y++)
+            for (var x = 0; x < bitmap.Width; x++)
+            {
+                var pixel = bitmap.GetPixel(x, y);
+                if (pixel.Red != pixel.Green || pixel.Green != pixel.Blue)
+                    colour++;
+            }
+        Assert.Equal(0, colour);
+    }
+
+    [Fact]
+    public void A_typed_and_a_drawn_signature_are_drawn_on_the_chosen_page()
+    {
+        var dir = fx.NewFolder();
+        var pdf = Path.Combine(dir, "blank.pdf");
+        using (var document = new PdfDocument())
+        {
+            document.AddPage();
+            document.AddPage();
+            document.Save(pdf);
+        }
+
+        var typed = Path.Combine(dir, "typed.pdf");
+        PdfSigner.Sign(pdf, typed, 1, 40, 40, 200,
+            new SignatureStamp { Kind = SignatureKind.Typed, Text = "Morfa" }, CancellationToken.None);
+        var drawn = Path.Combine(dir, "drawn.pdf");
+        PdfSigner.Sign(pdf, drawn, 0, 40, 40, 200, new SignatureStamp
+        {
+            Kind = SignatureKind.Drawn,
+            Strokes = [[new SKPoint(0, 0.5f), new SKPoint(0.5f, 0.1f), new SKPoint(1, 0.5f)]],
+        }, CancellationToken.None);
+
+        var before0 = Marked(pdf, 0);
+        var before1 = Marked(pdf, 1);
+
+        Assert.True(Marked(typed, 1) > before1, "the typed signature is on page 2");
+        Assert.True(Marked(typed, 0) <= before0, "page 1 is unchanged");
+        Assert.True(Marked(drawn, 0) > before0, "the drawn signature is on page 1");
+        Assert.True(Marked(drawn, 1) <= before1, "page 2 is unchanged");
+    }
+
+    private static int Marked(string pdf, int page)
+    {
+        using var bitmap = Conversion.ToImage(File.ReadAllBytes(pdf), page, null,
+            new RenderOptions(Dpi: 72, BackgroundColor: SKColors.White));
+        var count = 0;
+        for (var y = 0; y < bitmap.Height; y++)
+            for (var x = 0; x < bitmap.Width; x++)
+                if (bitmap.GetPixel(x, y).Red < 200)
+                    count++;
+        return count;
+    }
+
+    [Fact]
+    public async Task Flattening_bakes_an_annotation_into_the_page()
+    {
+        var dir = fx.NewFolder();
+        var pdf = Path.Combine(dir, "annotated.pdf");
+        using (var document = new PdfDocument())
+        {
+            var page = document.AddPage();
+            var annotation = new PdfSharp.Pdf.Annotations.PdfTextAnnotation(document)
+            {
+                Rectangle = new PdfSharp.Pdf.PdfRectangle(new PdfSharp.Drawing.XRect(30, 30, 40, 40)),
+                Contents = "Note",
+            };
+            page.Annotations.Add(annotation);
+            document.Save(pdf);
+        }
+        using (var before = PdfReader.Open(pdf, PdfDocumentOpenMode.Import))
+            Assert.NotEmpty(before.Pages[0].Annotations);
+
+        var job = await fx.ConvertAsync([pdf], new Preset { TargetFormat = "pdf", Pdf = { Flatten = true } });
+
+        Assert.True(job.State == JobState.Completed, $"{job.Files[0].ErrorKey} {job.Files[0].ErrorDetail}");
+        using var after = PdfReader.Open(job.Outputs.Single(), PdfDocumentOpenMode.Import);
+        Assert.Empty(after.Pages[0].Annotations);
+    }
+
+    [Fact]
+    public async Task Merging_with_blank_pages_adds_one_between_files()
+    {
+        var dir = fx.NewFolder();
+        var a = (await fx.ConvertAsync([EngineFixture.MakeMultiPageTiff(dir, 1)], new Preset { TargetFormat = "pdf" })).Outputs.Single();
+        var b = (await fx.ConvertAsync([EngineFixture.MakeMultiPageTiff(dir, 2)], new Preset { TargetFormat = "pdf" })).Outputs.Single();
+
+        var job = await fx.ConvertAsync([a, b], new Preset
+        {
+            TargetFormat = "pdf",
+            Pdf = { MergeIntoSingle = true, InsertBlankPageBetweenFiles = true },
+            Output = { FileNamePattern = "{name}_padded" },
+        });
+
+        AssertDone(job);
+        using var output = PdfReader.Open(job.Outputs.Single(), PdfDocumentOpenMode.Import);
+        Assert.Equal(4, output.PageCount);
     }
 }

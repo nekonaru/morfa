@@ -105,7 +105,8 @@ public class JobQueueTests
         await using (var queue = new JobQueue(new ConverterCatalog([writer, rhwp, office])))
         {
             var job = await Run(queue, [arabic, english], preset);
-            Assert.Equal(JobState.Completed, job.State);
+            Assert.True(job.State == JobState.Completed, string.Join("; ",
+                job.Files.Select(f => $"{Path.GetFileName(f.SourcePath)}: {f.State} {f.ErrorKey} {f.ErrorDetail}")));
             Assert.Equal(1, rhwp.Converted); // English only
             Assert.Equal(["arabic.docx", "english.docx"], rhwp.Checked.Order().Select(Path.GetFileName));
         }

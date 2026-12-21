@@ -307,7 +307,7 @@ public sealed class JobQueue : IAsyncDisposable
 
         try
         {
-            await _pdfMerger!.MergeAsync(inputs, output, job.CancellationToken);
+            await _pdfMerger!.MergeAsync(inputs, output, job.Preset.Pdf.InsertBlankPageBetweenFiles, job.CancellationToken);
             // Once for the merged PDF, so its pages are numbered through.
             await FinishPdfsAsync(job.Preset, [output], job.CancellationToken);
         }
@@ -706,40 +706,58 @@ public sealed class JobQueue : IAsyncDisposable
         var source = FormatRegistry.Detect(file.SourcePath);
         if (source is null)
             return Fail(file, "error.unsupported_source", "." + FormatRegistry.ExtensionOf(file.SourcePath));
+        // An envelope (.p7m, .bak) is planned from the file inside it: the opener's first step takes that file out.
+        var opener = _catalog.All.OfType<IEnvelopeOpener>().FirstOrDefault(o => o.Opens(source.Id));
+        var content = source.Id;
+        if (opener is not null)
+        {
+            try
+            {
+                content = opener.InnerFormat(file.SourcePath, source.Id);
+            }
+            catch (ConversionRefusedException ex)
+            {
+                return Fail(file, ex.ErrorKey, ex.Detail);
+            }
+        }
         // A file just made with "New" in the file manager stays 0 bytes until its app saves it: no engine can read it,
         // and their errors ("Central Directory corrupt") don't say why.
         if (IsEmptyFile(file.SourcePath))
             return Fail(file, "error.empty_file", null);
 
         var target = !finalOutput ? intermediate
-            : job.Preset.TargetFormat == BuiltInData.SameAsSource ? source.Id
+            : job.Preset.TargetFormat == BuiltInData.SameAsSource ? content
             : job.Preset.TargetFormat;
 
         // "Save every frame": a video becomes a folder of pictures in one step of its own; "Extract Live/Motion Photo
         // video" likewise takes a photo's video, and "Live / Motion Photo" makes one of a video. Never for an
         // intermediate file, and never on the way to another format (video → JPG is otherwise one still frame, photo →
         // MP4 a video of the still picture).
-        var frames = finalOutput && job.Preset.SavesFramesOf(source.Id);
-        var motionPhoto = finalOutput && job.Preset.ExtractsMotionOf(source.Id);
-        var livePhoto = finalOutput && job.Preset.MakesLivePhotoOf(source.Id);
+        var frames = finalOutput && job.Preset.SavesFramesOf(content);
+        var motionPhoto = finalOutput && job.Preset.ExtractsMotionOf(content);
+        var livePhoto = finalOutput && job.Preset.MakesLivePhotoOf(content);
         // "Recognize text": Tesseract writes a searchable PDF first, read on into DOCX, TXT, … from there. Also for the
         // PDFs that are merged into one.
-        var ocr = (finalOutput || target == "pdf") && job.Preset.RecognizesTextOf(source.Id);
-        var route = planner.Plan(source.Id, target, frames, motionPhoto: motionPhoto, livePhoto: livePhoto, ocr: ocr);
+        var ocr = (finalOutput || target == "pdf") && job.Preset.RecognizesTextOf(content);
+        var route = opener is null
+            ? planner.Plan(content, target, frames, motionPhoto: motionPhoto, livePhoto: livePhoto, ocr: ocr)
+            : planner.PlanThrough(source.Id, content, target, frames, motionPhoto: motionPhoto, livePhoto: livePhoto, ocr: ocr);
         if (route is null)
-            return Fail(file, "error.no_route", $"{source.Id} → {target}");
+            return Fail(file, "error.no_route", $"{content} → {target}");
 
         // A step that draws text without shaping (rhwp) would break Arabic, Hebrew, Indic or Thai text: such a file
         // takes a route without it (LibreOffice), or is refused with the reason rather than written broken. One
         // scan of the file's text answers this and the widths question below.
-        var scripts = route.Steps.FirstOrDefault(s => s.Unshaped)?.Converter is ITextShapingCheck check
-            ? ScanScripts(check, file.SourcePath, source.Id)
+        var scripts = opener is null && route.Steps.FirstOrDefault(s => s.Unshaped)?.Converter is ITextShapingCheck check
+            ? ScanScripts(check, file.SourcePath, content)
             : null;
         if (scripts?.NeedsShaping is { } script)
         {
             _log.LogInformation("{File} has {Script} text, which {Engine} can't draw: planning a route without it",
                 file.SourcePath, script, route.Steps.First(s => s.Unshaped).Converter.DisplayName);
-            route = planner.Plan(source.Id, target, frames, shaping: true, ocr: ocr);
+            route = (opener is null
+                ? planner.Plan(content, target, frames, shaping: true, ocr: ocr)
+                : planner.PlanThrough(source.Id, content, target, frames, shaping: true, ocr: ocr));
             if (route is null)
                 return Fail(file, "error.needs_shaping", script);
         }
@@ -751,14 +769,16 @@ public sealed class JobQueue : IAsyncDisposable
         {
             _log.LogInformation("{File} has {Script} text, which {Engine} can't measure: planning a route without it",
                 file.SourcePath, unmeasured, route.Steps.First(s => s.Unshaped).Converter.DisplayName);
-            route = planner.Plan(source.Id, target, frames, shaping: true) ?? route;
+            route = (opener is null
+                ? planner.Plan(content, target, frames, shaping: true)
+                : planner.PlanThrough(source.Id, content, target, frames, shaping: true)) ?? route;
         }
 
         // Rotate / flip: only an engine that turns images does it. Without one the file would come out unturned
         // (a PDF or a video re-encoded "as rotated"); with two in the route (EPS → PNG → JPG) it would turn twice.
         var turnAt = job.Preset.Image.TurnsOrMirrors ? route.FirstTransformStep() : -1;
         if (job.Preset.Image.TurnsOrMirrors && turnAt < 0)
-            return Fail(file, "error.cannot_turn", $"{source.Id} → {target}");
+            return Fail(file, "error.cannot_turn", $"{content} → {target}");
         var unturned = turnAt < 0 ? job.Preset : Unturned(job.Preset);
 
         file.State = FileState.Running;

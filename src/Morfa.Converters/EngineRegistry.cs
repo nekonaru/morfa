@@ -15,9 +15,11 @@ using Morfa.Converters.Infrastructure;
 using Morfa.Converters.Magick;
 using Morfa.Converters.Media;
 using Morfa.Converters.Models3D;
+using Morfa.Converters.Music;
 using Morfa.Converters.Ocr;
 using Morfa.Converters.Office;
 using Morfa.Converters.Pdf;
+using Morfa.Converters.Signed;
 using Morfa.Converters.Subtitles;
 using Morfa.Converters.Text;
 using Morfa.Converters.Vector;
@@ -51,6 +53,15 @@ public static class EngineRegistry
         new HwpxConverter(),
         new ArchiveConverter(),
         new VectorConverter(),
+        new ChemistryConverter(),
+        new CanvasConverter(),
+        new XMindConverter(),
+        new DrawIoConverter(),
+        new MidiConverter(),
+        new P7mConverter(),
+        new BakConverter(),
+        new SogouConverter(),
+        new CueConverter(),
         new IcnsConverter(),
         new FontConverter(),
         new DocxWriterConverter(),
@@ -59,10 +70,16 @@ public static class EngineRegistry
         new PdfTablesConverter(),
         new EmlConverter(),
         new DataConverter(),
+        new PaletteConverter(),
+        new SequenceConverter(),
         new SubtitleConverter(),
+        new SupConverter(),
         new WicImageConverter(),
         new FfmpegConverter(loggers?.CreateLogger<FfmpegConverter>()),
         new CadConverter(),
+        new GcodeConverter(),
+        new GerberConverter(),
+        new FcpxmlConverter(),
         new ModelConverter(),
         new GeoConverter(),
         new EbookConverter(),

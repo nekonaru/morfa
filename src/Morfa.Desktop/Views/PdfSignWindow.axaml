@@ -1,0 +1,99 @@
+<!-- Sign PDF: a signature typed, drawn or picked as a picture, placed on a page and stamped onto a copy. -->
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:Morfa.Desktop.ViewModels"
+        x:Class="Morfa.Desktop.Views.PdfSignWindow"
+        x:DataType="vm:PdfSignViewModel"
+        Title="{DynamicResource sign.title}"
+        Icon="avares://Morfa/Assets/Icons/morfa.ico"
+        Width="980" Height="700" MinWidth="760" MinHeight="540"
+        Opened="OnOpened"
+        WindowStartupLocation="CenterScreen">
+  <DockPanel>
+    <Border DockPanel.Dock="Bottom" Padding="20,12" BorderThickness="0,1,0,0"
+            BorderBrush="{DynamicResource SubtleBorderBrush}" Background="{DynamicResource SurfaceBrush}">
+      <DockPanel>
+        <TextBlock Text="{Binding Status}" Classes="caption" VerticalAlignment="Center"
+                   TextTrimming="CharacterEllipsis" />
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8">
+          <Button Content="{DynamicResource common.cancel}" Click="OnCancel" IsCancel="True" />
+          <Button Classes="accent" Content="{DynamicResource sign.apply}" Click="OnApply" IsDefault="True" />
+        </StackPanel>
+      </DockPanel>
+    </Border>
+
+    <StackPanel DockPanel.Dock="Top" Margin="20,18,20,10" Spacing="10">
+      <TextBlock Classes="h2" Text="{DynamicResource sign.title}" />
+      <TextBlock Classes="caption" TextWrapping="Wrap" Text="{DynamicResource sign.hint}" />
+      <WrapPanel Orientation="Horizontal">
+        <Button Margin="0,0,6,0" Command="{Binding PreviousCommand}" AutomationProperties.Name="{DynamicResource sign.previous}">
+          <PathIcon Width="12" Height="12" Data="{StaticResource Icon.ChevronRight}" RenderTransform="rotate(180deg)" />
+        </Button>
+        <TextBlock VerticalAlignment="Center" Margin="6,0" Text="{Binding PageText}" />
+        <Button Command="{Binding NextCommand}" AutomationProperties.Name="{DynamicResource sign.next}">
+          <PathIcon Width="12" Height="12" Data="{StaticResource Icon.ChevronRight}" />
+        </Button>
+        <TextBlock VerticalAlignment="Center" Margin="18,0,6,0" Classes="caption" Text="{Binding Title}" />
+      </WrapPanel>
+    </StackPanel>
+
+    <Grid ColumnDefinitions="*,12,300" Margin="20,0,20,14">
+      <!-- The page: click where the signature's top-left corner goes. -->
+      <Border Background="{DynamicResource SurfaceAltBrush}" CornerRadius="8"
+              BorderBrush="{DynamicResource SubtleBorderBrush}" BorderThickness="1" Padding="10" ClipToBounds="True">
+        <Grid>
+          <Image x:Name="PageImage" Source="{Binding Preview}" Stretch="Uniform" Margin="10"
+                 PointerPressed="OnPagePressed" />
+          <TextBlock Classes="caption" HorizontalAlignment="Center" VerticalAlignment="Center"
+                     Text="{DynamicResource sign.loading}" IsVisible="{Binding Preview, Converter={x:Static ObjectConverters.IsNull}}" />
+        </Grid>
+      </Border>
+
+      <StackPanel Grid.Column="2" Spacing="10">
+        <Border Classes="card" Padding="14">
+          <StackPanel Spacing="8">
+            <RadioButton GroupName="mode" Content="{DynamicResource sign.typed}" IsChecked="{Binding IsTyped}" />
+            <TextBox Text="{Binding Typed}" PlaceholderText="{DynamicResource sign.text_placeholder}" Margin="22,0,0,0" />
+            <CheckBox Content="{DynamicResource sign.bold}" IsChecked="{Binding Bold}" Margin="22,0,0,0" />
+          </StackPanel>
+        </Border>
+
+        <Border Classes="card" Padding="14">
+          <StackPanel Spacing="8">
+            <RadioButton GroupName="mode" Content="{DynamicResource sign.drawn}" IsChecked="{Binding IsDrawn}" />
+            <Border x:Name="DrawBox" Height="110" Background="White" CornerRadius="6" Margin="22,0,0,0"
+                    BorderBrush="{DynamicResource SubtleBorderBrush}" BorderThickness="1"
+                    PointerPressed="OnDrawPressed" PointerMoved="OnDrawMoved" PointerReleased="OnDrawReleased">
+              <Canvas x:Name="Ink" />
+            </Border>
+            <Button Content="{DynamicResource sign.clear}" Command="{Binding ClearStrokesCommand}" Margin="22,0,0,0" HorizontalAlignment="Left" />
+          </StackPanel>
+        </Border>
+
+        <Border Classes="card" Padding="14">
+          <StackPanel Spacing="8">
+            <RadioButton GroupName="mode" Content="{DynamicResource sign.picture}" IsChecked="{Binding IsPicture}" />
+            <DockPanel Margin="22,0,0,0">
+              <Button DockPanel.Dock="Right" Content="{DynamicResource presets.browse}" Click="OnBrowsePicture" Margin="6,0,0,0" />
+              <TextBox Text="{Binding PicturePath}" PlaceholderText="signature.png" />
+            </DockPanel>
+          </StackPanel>
+        </Border>
+
+        <Border Classes="card" Padding="14">
+          <StackPanel Spacing="6">
+            <TextBlock Classes="label" Text="{DynamicResource sign.width}" />
+            <Slider Minimum="0.05" Maximum="0.9" Value="{Binding WidthFraction}" />
+            <TextBlock Classes="label" Text="{DynamicResource sign.position}" />
+            <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto">
+              <TextBlock Text="X" VerticalAlignment="Center" Margin="0,0,8,0" />
+              <Slider Grid.Column="1" Minimum="0" Maximum="1" Value="{Binding PositionX}" />
+              <TextBlock Grid.Row="1" Text="Y" VerticalAlignment="Center" Margin="0,0,8,0" />
+              <Slider Grid.Row="1" Grid.Column="1" Minimum="0" Maximum="1" Value="{Binding PositionY}" />
+            </Grid>
+          </StackPanel>
+        </Border>
+      </StackPanel>
+    </Grid>
+  </DockPanel>
+</Window>

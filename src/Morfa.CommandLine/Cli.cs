@@ -314,6 +314,8 @@ internal static class Cli
             preset.Output.KeepDates = true;
         if (options.Zip)
             preset.Output.ZipResult = true;
+        if (!string.IsNullOrWhiteSpace(options.Pages))
+            preset.Pdf.PageRange = options.Pages.Trim();
         return preset;
     }
 

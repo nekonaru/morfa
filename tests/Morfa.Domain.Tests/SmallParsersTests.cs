@@ -18,6 +18,53 @@ public class PageRangeTests
     [InlineData("x, 2", 5, new[] { 1 })]
     public void Parses_ranges(string expression, int pages, int[] expected) =>
         Assert.Equal(expected, PageRange.Parse(expression, pages));
+
+    [Theory]
+    [InlineData("odd", 7, new[] { 0, 2, 4, 6 })]
+    [InlineData("even", 7, new[] { 1, 3, 5 })]
+    [InlineData("1-5 odd", 10, new[] { 0, 2, 4 })]
+    [InlineData("2-6 even", 10, new[] { 1, 3, 5 })]
+    [InlineData("odd even", 4, new[] { 0, 1, 2, 3 })] // both words: every page
+    [InlineData("x, odd", 4, new[] { 0, 2 })]         // an unknown word drops only its own part
+    public void Parses_the_odd_and_even_words(string expression, int pages, int[] expected) =>
+        Assert.Equal(expected, PageRange.Parse(expression, pages));
+
+    [Fact]
+    public void Reverse_orders_one_document_last_page_first()
+    {
+        Assert.Equal([0, 1, 2, 3], PageRange.Parse("reverse", 4));   // selection stays ascending
+        Assert.Equal([3, 2, 1, 0], PageRange.Ordered("reverse", 4));
+        Assert.Equal([4, 3, 2, 1, 0], PageRange.Ordered("1-5 reverse", 5));
+        Assert.Equal([3, 1], PageRange.Ordered("even reverse", 5)); // reverse reorders the selection, it does not filter
+    }
+
+    [Fact]
+    public void Parts_keeps_each_comma_part_separate_and_in_order()
+    {
+        var parts = PageRange.Parts("3-4, 1, 7-", 8);
+
+        Assert.Equal(3, parts.Count);
+        Assert.Equal([2, 3], parts[0]);
+        Assert.Equal([0], parts[1]);
+        Assert.Equal([6, 7], parts[2]);
+    }
+
+    [Fact]
+    public void Parts_reverses_every_part_with_reverse_and_falls_back_to_every_page()
+    {
+        Assert.Equal([[0, 1], [2, 3]], PageRange.Parts("1-2, 3-4", 4));
+        Assert.Equal([[1, 0], [3, 2]], PageRange.Parts("1-2, 3-4 reverse", 4));
+        Assert.Equal([[0, 1, 2]], PageRange.Parts("999", 3)); // nothing valid: every page once
+    }
+
+    [Fact]
+    public void Uses_words_tells_old_readers_about_text_ranges()
+    {
+        Assert.True(PageRange.UsesWords("odd"));
+        Assert.True(PageRange.UsesWords("1-5 even"));
+        Assert.False(PageRange.UsesWords("1-5"));
+        Assert.False(PageRange.UsesWords(""));
+    }
 }
 
 public class FormatRegistryTests
