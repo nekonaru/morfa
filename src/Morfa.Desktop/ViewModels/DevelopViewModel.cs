@@ -142,7 +142,7 @@ public sealed partial class DevelopViewModel : ObservableObject, IDisposable
         {
             throw;
         }
-        catch (MagickException ex)
+        catch (Exception ex) when (ex is MagickException or IOException or UnauthorizedAccessException or InvalidDataException)
         {
             Status = ex.Message;
         }

@@ -10,6 +10,9 @@ Each component remains under its own license.
 | Avalonia UI | MIT | https://github.com/AvaloniaUI/Avalonia |
 | NWayland (used by Avalonia.Wayland) | MIT | https://github.com/kekekeks/NWayland |
 | CommunityToolkit.Mvvm | MIT | https://github.com/CommunityToolkit/dotnet |
+| QRCoder | MIT | https://github.com/codebude/QRCoder |
+| Microsoft.Data.Sqlite (with SQLitePCLRaw and SQLite) | MIT / SQLite: public domain | https://github.com/dotnet/efcore |
+| System.Formats.Nrbf | MIT | https://github.com/dotnet/runtime |
 | SharpHook (libuiohook) | MIT (libuiohook: GPL-3.0 with linking exception / LGPL-3.0) | https://github.com/TolikPylypchuk/SharpHook |
 | Magick.NET / ImageMagick | Apache-2.0 / ImageMagick License | https://github.com/dlemstra/Magick.NET |
 | ImageMagick delegate libraries (libheif, libde265, libwebp, libjpeg-turbo, libpng, libtiff, zlib, …) | Various (LGPL-2.1+, BSD, zlib) | bundled inside Magick.NET |

@@ -66,6 +66,47 @@ public class ConnectSessionTests
     }
 
     [Fact]
+    public void Parallel_guesses_count_one_by_one()
+    {
+        var time = new FakeTime();
+        var session = new ConnectSession(time);
+        var results = new System.Collections.Concurrent.ConcurrentBag<PairingResult>();
+        // Twenty wrong guesses at once from one address: the lockout must still come after five.
+        Parallel.For(0, 20, i => results.Add(session.TryPairWithPin("000000", "10.0.0.9", $"Phone {i}", out _)));
+
+        Assert.Equal(PairingResult.LockedOut, session.TryPairWithPin(session.Pin, "10.0.0.9", "Phone", out _));
+        Assert.True(results.Count(r => r == PairingResult.WrongPin) <= ConnectSession.MaxPinAttempts, string.Join(",", results));
+    }
+
+    [Fact]
+    public void The_QR_secret_pairs_only_one_of_two_parallel_requests()
+    {
+        var session = new ConnectSession();
+        var secret = session.PairingSecret;
+        var devices = new System.Collections.Concurrent.ConcurrentBag<string?>();
+        Parallel.For(0, 8, i => devices.Add(session.TryPairWithSecret(secret, $"Phone {i}")?.Id));
+
+        Assert.Single(devices, d => d is not null);
+    }
+
+    [Fact]
+    public void A_folder_that_already_holds_files_counts_against_the_quota()
+    {
+        var session = new ConnectSession();
+        session.PrimeUsedSpace(ConnectSession.MaxFolderBytes - 100);
+        Assert.True(session.ReserveSpace(50));
+        Assert.False(session.ReserveSpace(100));
+    }
+
+    [Fact]
+    public void An_IPv6_address_is_limited_by_its_64()
+    {
+        Assert.Equal("10.0.0.9", ConnectSession.KeyOf("10.0.0.9"));
+        Assert.Equal(ConnectSession.KeyOf("2001:db8:1:2:aaaa::1"), ConnectSession.KeyOf("2001:db8:1:2:bbbb::9"));
+        Assert.NotEqual(ConnectSession.KeyOf("2001:db8:1:2::1"), ConnectSession.KeyOf("2001:db8:1:3::1"));
+    }
+
+    [Fact]
     public void A_token_works_until_its_device_is_revoked()
     {
         var session = new ConnectSession();

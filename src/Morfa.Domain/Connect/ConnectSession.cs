@@ -57,6 +57,8 @@ public sealed class ConnectSession
     };
 
     private readonly TimeProvider _time;
+    /// <summary>Guards the devices, the attempts and the pairing secret: Kestrel serves requests on many threads.</summary>
+    private readonly object _sync = new();
     private readonly byte[] _pinKey = RandomNumberGenerator.GetBytes(32);
     private readonly Dictionary<string, ConnectDevice> _devices = new(StringComparer.Ordinal);
     private readonly Dictionary<string, (int Attempts, DateTimeOffset Until)> _attempts = new(StringComparer.Ordinal);
@@ -70,7 +72,10 @@ public sealed class ConnectSession
     }
 
     /// <summary>The single-use secret of the QR code; a new one after each pairing.</summary>
-    public string PairingSecret => _secret;
+    public string PairingSecret
+    {
+        get { lock (_sync) return _secret; }
+    }
 
     /// <summary>The PIN of the current window (it changes every <see cref="PinLifetime"/>).</summary>
     public string Pin
@@ -84,7 +89,10 @@ public sealed class ConnectSession
         }
     }
 
-    public IReadOnlyCollection<ConnectDevice> Devices => _devices.Values;
+    public IReadOnlyCollection<ConnectDevice> Devices
+    {
+        get { lock (_sync) return [.. _devices.Values]; }
+    }
 
     /// <summary>Space the shared folder holds now, in bytes.</summary>
     public long UsedSpace => Interlocked.Read(ref _used);
@@ -95,10 +103,14 @@ public sealed class ConnectSession
     /// </summary>
     public ConnectDevice? TryPairWithSecret(string secret, string deviceName)
     {
-        if (!FixedEquals(secret, _secret))
-            return null;
-        _secret = NewSecret();
-        return Add(deviceName);
+        lock (_sync)
+        {
+            // Checked and rotated in one lock, so two requests can't both use the same secret.
+            if (!FixedEquals(secret, _secret))
+                return null;
+            _secret = NewSecret();
+            return AddLocked(deviceName);
+        }
     }
 
     /// <summary>
@@ -108,24 +120,47 @@ public sealed class ConnectSession
     public PairingResult TryPairWithPin(string pin, string clientAddress, string deviceName, out ConnectDevice? device)
     {
         device = null;
+        var key = KeyOf(clientAddress);
         var now = _time.GetUtcNow();
-        if (_attempts.TryGetValue(clientAddress, out var state) && state.Until > now)
-            return PairingResult.LockedOut;
-        if (!FixedEquals(pin, Pin))
+        lock (_sync)
         {
-            // The count adds up across calls: state is the address's stored count (0 when it has none yet).
-            var attempts = state.Attempts + 1;
-            _attempts[clientAddress] = attempts >= MaxPinAttempts
-                ? (0, now + Lockout)
-                : (attempts, DateTimeOffset.MinValue);
-            return PairingResult.WrongPin;
+            // Entries of finished lockouts are dropped, so the table can't grow with every address ever tried.
+            foreach (var stale in _attempts.Where(pair => pair.Value.Until != DateTimeOffset.MinValue && pair.Value.Until <= now)
+                         .Select(pair => pair.Key).ToList())
+                _attempts.Remove(stale);
+            if (_attempts.TryGetValue(key, out var state) && state.Until > now)
+                return PairingResult.LockedOut;
+            if (!FixedEquals(pin, Pin))
+            {
+                // The count adds up across calls, inside the lock: parallel guesses count one by one.
+                var attempts = state.Attempts + 1;
+                _attempts[key] = attempts >= MaxPinAttempts
+                    ? (0, now + Lockout)
+                    : (attempts, DateTimeOffset.MinValue);
+                return PairingResult.WrongPin;
+            }
+            _attempts.Remove(key);
+            device = AddLocked(deviceName);
+            return device is null ? PairingResult.WrongPin : PairingResult.Paired;
         }
-        _attempts.Remove(clientAddress);
-        device = Add(deviceName);
-        return device is null ? PairingResult.WrongPin : PairingResult.Paired;
     }
 
-    private ConnectDevice? Add(string deviceName)
+    /// <summary>
+    /// The key an address is limited by: itself for IPv4, its /64 for IPv6 (one client usually owns a whole /64, so
+    /// counting per full address would give it 2^64 times five tries).
+    /// </summary>
+    internal static string KeyOf(string clientAddress)
+    {
+        if (clientAddress.Contains(':') && System.Net.IPAddress.TryParse(clientAddress, out var address)
+            && address.AddressFamily == System.Net.Sockets.AddressFamily.InterNetworkV6)
+        {
+            // The first 64 bits as hex: a readable key for the whole prefix.
+            return Convert.ToHexString(address.GetAddressBytes(), 0, 8) + "/64";
+        }
+        return clientAddress;
+    }
+
+    private ConnectDevice? AddLocked(string deviceName)
     {
         // The same phone pairs again: the old token is dropped so the list stays short and no token lingers.
         var name = string.IsNullOrWhiteSpace(deviceName) ? "Phone" : deviceName.Trim()[..Math.Min(64, deviceName.Trim().Length)];
@@ -145,11 +180,16 @@ public sealed class ConnectSession
     {
         if (string.IsNullOrEmpty(token))
             return false;
-        return _devices.Values.Any(device => FixedEquals(token, device.Token));
+        lock (_sync)
+            return _devices.Values.Any(device => FixedEquals(token, device.Token));
     }
 
     /// <summary>Unpairs a device: its token stops working at once.</summary>
-    public bool Revoke(string deviceId) => _devices.Remove(deviceId);
+    public bool Revoke(string deviceId)
+    {
+        lock (_sync)
+            return _devices.Remove(deviceId);
+    }
 
     /// <summary>Reserves room in the shared folder before a file is written (a large one fails with false).</summary>
     public bool ReserveSpace(long bytes)
@@ -168,6 +208,10 @@ public sealed class ConnectSession
 
     /// <summary>Gives reserved room back (a failed write, or a file deleted).</summary>
     public void ReleaseSpace(long bytes) => Interlocked.Add(ref _used, -Math.Clamp(bytes, 0, MaxFolderBytes));
+
+    /// <summary>Counts what the shared folder already holds, so the quota holds across sessions.</summary>
+    public void PrimeUsedSpace(long bytes) =>
+        Interlocked.Exchange(ref _used, Math.Clamp(bytes, 0, MaxFolderBytes));
 
     /// <summary>True for an extension that may be opened directly after receiving.</summary>
     public static bool IsSafeExtension(string extension) =>
