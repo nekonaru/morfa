@@ -2,6 +2,17 @@
 
 What changed in each version of Morfa. Newest version on top.
 
+## v2.2.1
+
+Security and stability fixes for Connect, and a Develop preview fix.
+
+## Bug fixes
+
+- **Connect is safe under parallel requests.** The session was shared by request threads without a lock: the PIN lockout could be bypassed by parallel guesses, the single-use pairing code could be redeemed twice, and the device list could fail while being changed.
+- **Connect's uploads and quota hold.** A failed upload no longer leaves a partial file, the 2 GB quota counts what the shared folder already holds (also across restarts), and uploads up to 500 MB work: Kestrel's 30 MB default was quietly refusing them.
+- **The phone page's WebSocket checks where it comes from**, like the other requests.
+- **Develop reports an unreadable picture** instead of failing in the background.
+
 ## v2.2.0
 
 The big format update: dozens of new formats and readers, a full PDF toolbox, the Sign, Develop, Clean and Connect tools, and envelopes that convert the file inside a signed or backup file.
