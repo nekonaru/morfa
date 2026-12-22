@@ -41,12 +41,23 @@ public class DevelopTests
     [AvaloniaFact]
     public void Neutral_settings_are_neutral()
     {
-        var vm = new DevelopViewModel(["x.png"], new Preset { TargetFormat = "png" }, AppHost.Get<ILocalizer>());
-        Assert.True(vm.Settings.IsNeutral);
-        vm.Contrast = 25;
-        Assert.False(vm.Settings.IsNeutral);
-        vm.ResetCommand.Execute(null);
-        Assert.True(vm.Settings.IsNeutral);
-        vm.Dispose();
+        var dir = Directory.CreateTempSubdirectory("morfa-develop-vm-");
+        try
+        {
+            var png = Path.Combine(dir.FullName, "photo.png");
+            using (var image = new MagickImage(MagickColors.Gray, 8, 8))
+                image.Write(png, MagickFormat.Png);
+            var vm = new DevelopViewModel([png], new Preset { TargetFormat = "png" }, AppHost.Get<ILocalizer>());
+            Assert.True(vm.Settings.IsNeutral);
+            vm.Contrast = 25;
+            Assert.False(vm.Settings.IsNeutral);
+            vm.ResetCommand.Execute(null);
+            Assert.True(vm.Settings.IsNeutral);
+            vm.Dispose();
+        }
+        finally
+        {
+            dir.Delete(recursive: true);
+        }
     }
 }
