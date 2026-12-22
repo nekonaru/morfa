@@ -151,6 +151,36 @@ public class ConnectServerTests
         }
     }
 
+    [Fact]
+    public async Task A_foreign_Host_or_Origin_is_refused()
+    {
+        var token = TestContext.Current.CancellationToken;
+        var folder = Directory.CreateTempSubdirectory("morfa-connect-");
+        try
+        {
+            await using var server = new ConnectServer(new ConnectSession(), folder.FullName);
+            Assert.True(await server.StartAsync(IPAddress.Loopback, token));
+            using var http = Client(server);
+
+            // DNS rebinding: a request for another name that resolves here carries that name as Host.
+            using var rebound = new HttpRequestMessage(HttpMethod.Get, "/api/notes");
+            rebound.Headers.Host = "evil.example";
+            Assert.Equal(HttpStatusCode.BadRequest, (await http.SendAsync(rebound, token)).StatusCode);
+
+            // CSRF: a state-changing request from another page is refused even with a valid form.
+            using var cross = new HttpRequestMessage(HttpMethod.Post, "/api/pin")
+            {
+                Content = new FormUrlEncodedContent(new Dictionary<string, string> { ["pin"] = "123456" }),
+            };
+            cross.Headers.Add("Origin", "http://evil.example");
+            Assert.Equal(HttpStatusCode.Forbidden, (await http.SendAsync(cross, token)).StatusCode);
+        }
+        finally
+        {
+            folder.Delete(recursive: true);
+        }
+    }
+
     [Theory]
     [InlineData("192.168.1.5", true)]
     [InlineData("10.0.0.2", true)]

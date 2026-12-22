@@ -86,7 +86,14 @@ public sealed class ConnectServer : IAsyncDisposable
             EnvironmentName = Environments.Production,
         });
         builder.Logging.ClearProviders();
-        builder.WebHost.ConfigureKestrel(options => options.Listen(address, 0));
+        builder.WebHost.ConfigureKestrel(options =>
+        {
+            options.Listen(address, 0);
+            // The default 30 MB would quietly refuse the 500 MB uploads the session allows.
+            options.Limits.MaxRequestBodySize = ConnectSession.MaxFileBytes + 65_536;
+        });
+        builder.Services.Configure<Microsoft.AspNetCore.Http.Features.FormOptions>(options =>
+            options.MultipartBodyLengthLimit = ConnectSession.MaxFileBytes + 65_536);
         var app = builder.Build();
         app.UseWebSockets();
 
@@ -99,7 +106,9 @@ public sealed class ConnectServer : IAsyncDisposable
                 context.Response.StatusCode = StatusCodes.Status400BadRequest;
                 return;
             }
-            if (context.Request.Method is not ("GET" or "HEAD") && context.Request.Headers.Origin is { Count: > 0 } origin
+            // A WebSocket handshake is a GET but still changes state (it subscribes): it is checked too.
+            var guarded = context.Request.Method is not ("GET" or "HEAD") || context.WebSockets.IsWebSocketRequest;
+            if (guarded && context.Request.Headers.Origin is { Count: > 0 } origin
                 && !string.Equals(origin.ToString(), $"http://{authority}", StringComparison.OrdinalIgnoreCase))
             {
                 context.Response.StatusCode = StatusCodes.Status403Forbidden;
@@ -119,6 +128,9 @@ public sealed class ConnectServer : IAsyncDisposable
 
         app.MapPost("/api/pin", async (HttpContext context) =>
         {
+            // A PIN form is tiny: refuse a large body before it is buffered.
+            if (context.Request.ContentLength is > 65_536)
+                return Results.StatusCode(StatusCodes.Status413PayloadTooLarge);
             var form = await context.Request.ReadFormAsync(context.RequestAborted);
             var pin = form["pin"].ToString().Trim();
             var name = form["name"].ToString();
@@ -241,6 +253,8 @@ public sealed class ConnectServer : IAsyncDisposable
             }
             catch
             {
+                // No half file on disk while its room is given back.
+                try { File.Delete(stored); } catch (IOException) { }
                 _session.ReleaseSpace(file.Length);
                 throw;
             }
@@ -264,6 +278,16 @@ public sealed class ConnectServer : IAsyncDisposable
             return File.Exists(entry.Stored) ? Results.File(entry.Stored, "application/octet-stream", entry.Original) : Results.NotFound();
         });
 
+        // What the folder already holds counts against the quota, also across restarts.
+        if (Directory.Exists(_sharedFolder))
+        {
+            long held = 0;
+            foreach (var file in Directory.EnumerateFiles(_sharedFolder))
+            {
+                try { held += new FileInfo(file).Length; } catch (IOException) { }
+            }
+            _session.PrimeUsedSpace(held);
+        }
         await app.StartAsync(cancellationToken);
         var feature = app.Services.GetRequiredService<IServer>().Features.Get<IServerAddressesFeature>();
         var url = feature?.Addresses.FirstOrDefault() ?? throw new InvalidOperationException("Kestrel bound no address.");
