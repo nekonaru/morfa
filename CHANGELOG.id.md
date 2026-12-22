@@ -2,6 +2,17 @@
 
 Apa yang berubah di setiap versi Morfa. Versi terbaru di paling atas.
 
+## v2.2.1
+
+Perbaikan keamanan dan stabilitas untuk Connect, serta perbaikan pratinjau Develop.
+
+## Perbaikan bug
+
+- **Connect aman saat banyak permintaan bersamaan.** Sesi dipakai bersama oleh thread request tanpa lock: lockout PIN bisa dilewati dengan tebakan paralel, kode pairing sekali pakai bisa dipakai dua kali, dan daftar perangkat bisa gagal saat diubah.
+- **Upload dan kuota Connect terjaga.** Upload yang gagal tidak lagi meninggalkan berkas separuh, kuota 2 GB menghitung isi folder bersama yang sudah ada (juga antar restart), dan upload sampai 500 MB berfungsi: batas bawaan Kestrel 30 MB diam-diam menolaknya.
+- **WebSocket halaman ponsel memeriksa asalnya**, seperti permintaan lain.
+- **Develop melaporkan gambar yang tidak terbaca** alih-alih gagal di latar belakang.
+
 ## v2.2.0
 
 Update format besar: puluhan format dan reader baru, kotak alat PDF lengkap, tool Sign, Develop, Clean dan Connect, serta envelope yang mengonversi berkas di dalam berkas bertanda tangan atau cadangan.
