@@ -311,6 +311,20 @@ installed yet; the slides introduce the installed one. The demo animations are r
   The tray app runs one per rule (`WatchFolderService`, Settings → Watch folders, conversions in the toast and
   history); `morfa watch` runs one on its own, with a stable `cli` rule identity across command restarts.
 
+## Connect
+
+Settings → General → Connect a phone opens `ConnectWindow` (`ConnectViewModel`): a local web server (`ConnectServer`,
+Kestrel from ASP.NET Core) that a phone reaches over the owner's own Wi-Fi, never the Internet. It listens only on a private
+address (RFC 1918, IPv6 ULA or link-local; `IsPrivate`), so a machine without one says so instead of binding anything
+public. The security rules live in `Morfa.Domain/Connect/ConnectSession`: a single-use QR pairing secret, a 6-digit PIN
+derived from a per-session key and a 30-second window (so it rotates and old PINs expire), five wrong tries per address
+then a two-minute lockout, one random device token per paired phone (revocable at once), the shared folder's quota
+reserved before writing, and the extension allowlist plus neutral `{id}.bin` names for risky files. Every request
+except pairing needs the token, from an HttpOnly cookie or a Bearer header and never the query string; the Host header
+must be the server's own address (DNS rebinding) and a state-changing request must come from its page. Notes and
+received files are shown in the window and pushed to the open phone page over `/ws` (cookie-authenticated; a browser
+WebSocket can send no header). The phone page is a small HTML page with no external resources.
+
 ## Platform code
 
 Everything OS-specific goes through `IPlatformServices` (`Morfa.Domain/Platform`). Windows lives in
