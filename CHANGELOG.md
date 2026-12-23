@@ -2,6 +2,22 @@
 
 What changed in each version of Morfa. Newest version on top.
 
+## v2.3.0
+
+Motion and feedback polish: the interface moves only what the compositor can, keyboard users see one clear focus ring, and a finished conversion gets a quiet chime and a small burst.
+
+## New features
+
+- **A sound when a conversion finishes.** A short, quiet chime (a rising pair when everything converted, a falling one when something failed), made by the app itself with no sound file, played with the platform's own player. Watch folders stay silent. It can be turned off in Settings → General.
+
+## Improvements
+
+- **One focus ring everywhere.** Keyboard focus draws a 2 px ring in the accent colour around the control; the existing accessibility setting decides whether it shows.
+- **Results are announced.** The progress card's title is a polite live region for screen readers, following the accessibility setting.
+- **Larger icon targets.** Every icon-only button is at least 24 by 24 pixels (WCAG 2.5.8).
+- **Toast cards fade in on the compositor**: the entrance no longer animates a layout property, so a stack of cards costs no layout passes.
+- **A burst of confetti when a job ends well**, drawn with Avalonia primitives, stopped when it is over, and gone entirely with reduced motion.
+
 ## v2.2.1
 
 Security and stability fixes for Connect, and a Develop preview fix.

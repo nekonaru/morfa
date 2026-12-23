@@ -2,6 +2,22 @@
 
 Apa yang berubah di setiap versi Morfa. Versi terbaru di paling atas.
 
+## v2.3.0
+
+Penyempurnaan gerak dan umpan balik: antarmuka hanya menggerakkan yang bisa dikompos, pengguna keyboard melihat satu cincin fokus yang jelas, dan konversi yang selesai mendapat nada pelan serta semburan kecil.
+
+## Fitur baru
+
+- **Suara saat konversi selesai.** Nada pendek dan pelan (pasangan naik bila semua berhasil, turun bila ada yang gagal), dibuat aplikasi sendiri tanpa berkas suara, diputar dengan pemutar platform. Watch folder tetap hening. Bisa dimatikan di Pengaturan → Umum.
+
+## Peningkatan
+
+- **Satu cincin fokus di mana-mana.** Fokus keyboard menggambar cincin 2 px berwarna aksen di sekeliling kontrol; setting aksesibilitas yang ada menentukan apakah cincin tampil.
+- **Hasil diumumkan.** Judul kartu progres menjadi live region sopan untuk pembaca layar, mengikuti setting aksesibilitas.
+- **Target ikon lebih besar.** Setiap tombol ikon minimal 24 × 24 piksel (WCAG 2.5.8).
+- **Kartu toast muncul dengan fade di kompositor**: animasi masuk tidak lagi menganimasikan properti layout, jadi tumpukan kartu tidak memicu pass layout.
+- **Semburan konfeti saat job berakhir baik**, digambar dengan primitif Avalonia, berhenti saat selesai, dan hilang sepenuhnya pada reduced motion.
+
 ## v2.2.1
 
 Perbaikan keamanan dan stabilitas untuk Connect, serta perbaikan pratinjau Develop.
