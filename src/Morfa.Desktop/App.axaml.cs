@@ -284,6 +284,12 @@ public partial class App : Application
 
         var custom = CustomTheme.Load(AppHost.Get<UserDataStore>().Directory, AppHost.Get<ILogger<App>>());
         AppHost.Get<ThemeService>().Apply(settings.Theme, loc.Language, custom);
+        // Accessibility: the focus ring width and the live region that announces results.
+        Application.Current!.Resources["FocusRingThickness"] =
+            settings.Accessibility.ShowFocusVisuals ? new Thickness(2) : default(Thickness);
+        Application.Current.Resources["ToastLiveSetting"] = settings.Accessibility.AnnounceResults
+            ? Avalonia.Automation.AutomationLiveSetting.Polite
+            : Avalonia.Automation.AutomationLiveSetting.Off;
         AppHost.Get<TriggerService>().Apply(settings);
         AppHost.Get<ConverterCatalog>().Priority = settings.EnginePriority;
         if (ownCopiesChanged || routesChanged)

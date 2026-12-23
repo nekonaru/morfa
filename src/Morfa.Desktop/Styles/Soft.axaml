@@ -52,11 +52,24 @@
       <CornerRadius x:Key="SoftRadiusSmall">9</CornerRadius>
       <CornerRadius x:Key="SoftRadiusLarge">22</CornerRadius>
       <FontFamily x:Key="AppFontFamily">Segoe UI, Malgun Gothic, Microsoft YaHei, sans-serif</FontFamily>
+      <!-- The focus ring's width: 2, or 0 when the accessibility setting turns the ring off. -->
+      <Thickness x:Key="FocusRingThickness">2</Thickness>
 
       <!-- Springy easing used by press/hover transitions (soft and springy). -->
       <BackEaseOut x:Key="SoftEase" />
     </ResourceDictionary>
   </Styles.Resources>
+
+  <!-- One focus ring for every keyboard focus: the accent colour, 2 px outside the control; none when the
+       accessibility setting turns it off (App sets FocusRingThickness to 0). -->
+  <Style Selector=":is(Control):focus-visible">
+    <Setter Property="FocusAdorner">
+      <Template>
+        <Border BorderBrush="{DynamicResource AccentBrush}" BorderThickness="{DynamicResource FocusRingThickness}"
+                CornerRadius="6" Margin="-3" IsHitTestVisible="False" />
+      </Template>
+    </Setter>
+  </Style>
 
   <!-- ToggleSwitch's own On / Off labels are English only. -->
   <Style Selector="ToggleSwitch">
@@ -202,6 +215,9 @@
     <Setter Property="Padding" Value="8" />
     <Setter Property="Background" Value="Transparent" />
     <Setter Property="BorderThickness" Value="0" />
+    <!-- WCAG 2.5.8: a pointer target is at least 24 by 24 pixels. -->
+    <Setter Property="MinWidth" Value="24" />
+    <Setter Property="MinHeight" Value="24" />
   </Style>
   <!-- Primary call to action: filled with the accent colour, white text. -->
   <Style Selector="Button.accent">
