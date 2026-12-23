@@ -261,6 +261,9 @@ public sealed class AppSettings
     /// </summary>
     public double UiScale { get; set; } = 1;
 
+    /// <summary>A short chime when a conversion finishes (Settings → General).</summary>
+    public bool SoundsEnabled { get; set; } = true;
+
     /// <summary>Options for the persistent conversion queue introduced with schema 47.</summary>
     public QueueSettings Queue { get; set; } = new();
 

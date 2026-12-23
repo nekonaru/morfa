@@ -530,6 +530,8 @@
   "general.default_output_hint": "Presets set to “Default save location” save here.\nA preset with its own location keeps it.",
   "general.keep_dates": "Keep the original file dates for every conversion",
   "general.keep_dates_hint": "Converted files keep the original's created and modified dates, with every preset.\nOff: only presets with \"Keep the original file dates\" do it.",
+  "general.sounds": "Play a sound when a conversion finishes",
+  "general.sounds_hint": "A short, quiet chime: a rising pair when everything converted, a falling one when something failed. Watch folders stay silent.",
   "general.browser_drops": "Files dragged from a browser",
   "general.browser_drops_hint": "Hold the key and drag a picture, a link to a file or a download out of Chrome, Edge, Firefox or Safari: the donut toolbar opens as it does for your own files. The file is saved in this folder, and presets that save next to the original put the converted file here too.\nMorfa downloads a link itself, without your browser's sign-in.",
   "general.browser_drops_folder": "Save to",

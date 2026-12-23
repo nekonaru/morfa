@@ -65,6 +65,7 @@ public partial class App : Application
         if (Program.PreloadedStore is null)
             store.Load();
 
+        Sounds.Enabled = store.Settings.SoundsEnabled;
         var loc = AppHost.Get<LocalizationService>();
         loc.Attach(this);
         ApplySettings(store.Settings);
@@ -278,6 +279,7 @@ public partial class App : Application
         EngineEnvironment.LibreOfficeForDocuments = settings.LibreOfficeForDocuments;
         EngineEnvironment.LibreOfficeForSheets = settings.LibreOfficeForSheets;
 
+        Sounds.Enabled = settings.SoundsEnabled;
         var loc = AppHost.Get<LocalizationService>();
         if (loc.NeedsUpdate(settings.Language))
             loc.SetLanguage(settings.Language);
