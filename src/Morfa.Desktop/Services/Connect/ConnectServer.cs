@@ -164,6 +164,8 @@ public sealed class ConnectServer : IAsyncDisposable
             var channel = Channel.CreateBounded<string>(new BoundedChannelOptions(16) { FullMode = BoundedChannelFullMode.DropOldest });
             lock (_lock)
                 _channels.Add(channel);
+            // The page knows the push channel is open before it waits for news.
+            channel.Writer.TryWrite("{\"event\":\"ready\"}");
             var sending = Task.Run(async () =>
             {
                 try
