@@ -234,6 +234,9 @@ public sealed class ConversionService
         var entry = HistoryEntry.From(job);
         entry.WatchRuleId = _watchJobs.GetValueOrDefault(job.Id);
         _store.AddHistory(entry);
+        // A quiet chime for the user's own conversions (a watch folder can finish many at once).
+        if (!_watchJobs.ContainsKey(job.Id) && job.State is not JobState.Cancelled)
+            Sounds.Play(job.Files.Any(f => f.State is FileState.Failed) ? UiSound.Failed : UiSound.Done);
         if (_waiting.TryGetValue(job.Id, out var waiting))
             waiting.TrySetResult(job);
         Dispatcher.UIThread.Post(() =>

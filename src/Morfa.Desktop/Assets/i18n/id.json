@@ -530,6 +530,8 @@
   "general.default_output_hint": "Prasetel yang disetel ke “Lokasi penyimpanan bawaan” disimpan di sini.\nPrasetel dengan lokasinya sendiri tetap memakainya.",
   "general.keep_dates": "Pertahankan tanggal berkas asli untuk setiap konversi",
   "general.keep_dates_hint": "Berkas hasil konversi mempertahankan tanggal dibuat dan diubah milik berkas asli, dengan setiap prasetel.\nNonaktif: hanya prasetel dengan \"Pertahankan tanggal berkas asli\" yang melakukannya.",
+  "general.sounds": "Putar suara saat konversi selesai",
+  "general.sounds_hint": "Nada pendek dan pelan: naik bila semua berhasil, turun bila ada yang gagal. Watch folder tetap hening.",
   "general.browser_drops": "Berkas yang diseret dari peramban",
   "general.browser_drops_hint": "Tahan tombolnya dan seret gambar, tautan ke berkas, atau unduhan keluar dari Chrome, Edge, Firefox, atau Safari: bilah donat terbuka seperti untuk berkas kamu sendiri. Berkas disimpan di folder ini, dan prasetel yang menyimpan di sebelah berkas asli juga menaruh berkas hasil konversi di sini.\nMorfa mengunduh tautannya sendiri, tanpa proses masuk peramban kamu.",
   "general.browser_drops_folder": "Simpan ke",

@@ -82,14 +82,17 @@ public class ConnectServerTests
             var wsAddress = new Uri($"ws://{server.Address!.Authority}/ws");
             await socket.ConnectAsync(wsAddress, token);
             Assert.Equal(WebSocketState.Open, socket.State);
+            var buffer = new byte[1024];
+            using var timeout = CancellationTokenSource.CreateLinkedTokenSource(token);
+            timeout.CancelAfter(TimeSpan.FromSeconds(10));
+            // The server greets first, so the push channel is open before the note is sent.
+            var ready = await socket.ReceiveAsync(buffer, timeout.Token);
+            Assert.Contains("ready", System.Text.Encoding.UTF8.GetString(buffer, 0, ready.Count));
 
             // A note from the same phone is pushed to the page.
             var note = await http.PostAsync("/api/notes", new FormUrlEncodedContent(
                 new Dictionary<string, string> { ["text"] = "push me" }), token);
             Assert.Equal(HttpStatusCode.OK, note.StatusCode);
-            var buffer = new byte[1024];
-            using var timeout = CancellationTokenSource.CreateLinkedTokenSource(token);
-            timeout.CancelAfter(TimeSpan.FromSeconds(10));
             var received = await socket.ReceiveAsync(buffer, timeout.Token);
             Assert.Equal(WebSocketMessageType.Text, received.MessageType);
             Assert.Contains("\"notes\":1", System.Text.Encoding.UTF8.GetString(buffer, 0, received.Count));

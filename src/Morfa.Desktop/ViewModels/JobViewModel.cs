@@ -71,8 +71,15 @@ public sealed partial class JobViewModel : ObservableObject
 
     [ObservableProperty] private double _progress;
     [ObservableProperty] private string _status = "";
-    [ObservableProperty] private bool _isRunning = true;
-    [ObservableProperty] private bool _hasErrors;
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsFinished))]
+    private bool _isRunning = true;
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsFinished))]
+    private bool _hasErrors;
+
+    /// <summary>The job ended well: not running any more and no file failed (the particle burst fires on it).</summary>
+    public bool IsFinished => !IsRunning && !HasErrors;
     [ObservableProperty] private bool _hasOutputs;
     [ObservableProperty] private string? _errorDetails;
     [ObservableProperty] private bool _canRetry;

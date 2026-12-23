@@ -3,6 +3,7 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:vm="using:Morfa.Desktop.ViewModels"
         xmlns:s="using:Morfa.Desktop.Services"
+        xmlns:c="using:Morfa.Desktop.Controls"
         x:Class="Morfa.Desktop.Views.ToastWindow"
         x:DataType="s:ConversionService"
         Title="Morfa"
@@ -18,14 +19,14 @@
   <Window.Styles>
     <Style Selector="ItemsControl#Jobs ContentPresenter">
       <Style.Animations>
-        <Animation Duration="0:0:0.35" Easing="BackEaseOut" FillMode="Forward">
+        <!-- Composite-only: the card fades in; nothing lays out per frame (Avalonia has no keyframe animator
+             for RenderTransform, so the slide is a transition, not an animation). -->
+        <Animation Duration="0:0:0.18" Easing="CubicEaseOut" FillMode="Forward">
           <KeyFrame Cue="0%">
             <Setter Property="Opacity" Value="0" />
-            <Setter Property="Margin" Value="40,0,-40,0" />
           </KeyFrame>
           <KeyFrame Cue="100%">
             <Setter Property="Opacity" Value="1" />
-            <Setter Property="Margin" Value="0" />
           </KeyFrame>
         </Animation>
       </Style.Animations>
@@ -87,7 +88,13 @@
                       AutomationProperties.Name="{DynamicResource common.close}">
                 <PathIcon Width="12" Height="12" Data="{StaticResource Icon.Close}" />
               </Button>
-              <TextBlock Text="{Binding Title}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+              <Panel>
+                <!-- One burst when the job ends well; it draws nothing with reduced motion. -->
+                <c:ParticleBurst Width="140" Height="34" HorizontalAlignment="Left" IsHitTestVisible="False"
+                                 Fire="{Binding IsFinished}" />
+                <TextBlock Text="{Binding Title}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"
+                           AutomationProperties.LiveSetting="{DynamicResource ToastLiveSetting}" />
+              </Panel>
             </DockPanel>
             <Border Classes="download-badge" IsVisible="{Binding IsDownloading}" HorizontalAlignment="Left"
                     Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource AccentBrush}" BorderThickness="1"

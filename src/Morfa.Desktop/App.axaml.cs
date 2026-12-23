@@ -65,6 +65,7 @@ public partial class App : Application
         if (Program.PreloadedStore is null)
             store.Load();
 
+        Sounds.Enabled = store.Settings.SoundsEnabled;
         var loc = AppHost.Get<LocalizationService>();
         loc.Attach(this);
         ApplySettings(store.Settings);
@@ -278,12 +279,19 @@ public partial class App : Application
         EngineEnvironment.LibreOfficeForDocuments = settings.LibreOfficeForDocuments;
         EngineEnvironment.LibreOfficeForSheets = settings.LibreOfficeForSheets;
 
+        Sounds.Enabled = settings.SoundsEnabled;
         var loc = AppHost.Get<LocalizationService>();
         if (loc.NeedsUpdate(settings.Language))
             loc.SetLanguage(settings.Language);
 
         var custom = CustomTheme.Load(AppHost.Get<UserDataStore>().Directory, AppHost.Get<ILogger<App>>());
         AppHost.Get<ThemeService>().Apply(settings.Theme, loc.Language, custom);
+        // Accessibility: the focus ring width and the live region that announces results.
+        Application.Current!.Resources["FocusRingThickness"] =
+            settings.Accessibility.ShowFocusVisuals ? new Thickness(2) : default(Thickness);
+        Application.Current.Resources["ToastLiveSetting"] = settings.Accessibility.AnnounceResults
+            ? Avalonia.Automation.AutomationLiveSetting.Polite
+            : Avalonia.Automation.AutomationLiveSetting.Off;
         AppHost.Get<TriggerService>().Apply(settings);
         AppHost.Get<ConverterCatalog>().Priority = settings.EnginePriority;
         if (ownCopiesChanged || routesChanged)

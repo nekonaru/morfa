@@ -78,6 +78,11 @@
           </DockPanel>
           <TextBlock Classes="caption" TextWrapping="Wrap" Text="{DynamicResource general.keep_dates_hint}" Margin="0,-6,0,0" />
           <DockPanel>
+            <TextBlock Classes="label" VerticalAlignment="Center" Margin="0" Text="{DynamicResource general.sounds}" />
+            <ToggleSwitch DockPanel.Dock="Right" IsChecked="{Binding SoundsEnabled}" AutomationProperties.Name="{DynamicResource general.sounds}" />
+          </DockPanel>
+          <TextBlock Classes="caption" TextWrapping="Wrap" Text="{DynamicResource general.sounds_hint}" Margin="0,-6,0,0" />
+          <DockPanel>
             <TextBlock Classes="label" VerticalAlignment="Center" Margin="0" Text="{DynamicResource general.zip_geo}" />
             <ToggleSwitch DockPanel.Dock="Right" IsChecked="{Binding ZipGeoResults}" AutomationProperties.Name="{DynamicResource general.zip_geo}" />
           </DockPanel>
