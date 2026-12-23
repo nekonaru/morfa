@@ -19,15 +19,14 @@
   <Window.Styles>
     <Style Selector="ItemsControl#Jobs ContentPresenter">
       <Style.Animations>
-        <!-- Composite-only: the card slides on its render transform and fades; nothing lays out per frame. -->
+        <!-- Composite-only: the card fades in; nothing lays out per frame (Avalonia has no keyframe animator
+             for RenderTransform, so the slide is a transition, not an animation). -->
         <Animation Duration="0:0:0.18" Easing="CubicEaseOut" FillMode="Forward">
           <KeyFrame Cue="0%">
             <Setter Property="Opacity" Value="0" />
-            <Setter Property="RenderTransform" Value="translateX(40px)" />
           </KeyFrame>
           <KeyFrame Cue="100%">
             <Setter Property="Opacity" Value="1" />
-            <Setter Property="RenderTransform" Value="none" />
           </KeyFrame>
         </Animation>
       </Style.Animations>
