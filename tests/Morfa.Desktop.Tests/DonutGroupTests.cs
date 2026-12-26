@@ -328,32 +328,29 @@ public class DonutGroupTests
     public void A_group_about_to_open_stays_closed_once_the_donut_closed()
     {
         TestServices.EnsureInitialized("en");
-        var store = AppHost.Get<UserDataStore>();
-        var images = store.Profiles.Single(p => p.Id == "images");
-        var before = images.PresetIds.ToList();
-        var group = new Preset { Id = "test-close-group", Name = "Formats", Kind = PresetKind.Group, SubPresetIds = ["to-png", "to-jpg"] };
-        var radial = AppHost.Get<RadialController>();
+        // A donut of its own in a radial window: no shared profile and no controller, so nothing running in
+        // parallel can change its slices between the hover and the close.
+        var window = new Morfa.Desktop.Views.RadialWindow();
         try
         {
-            store.Presets.Add(group);
-            images.PresetIds.Insert(0, group.Id);
-            radial.ShowForFiles(400, 400, ["/photos/a.jpg"]);
+            var donut = window.DonutControl;
+            donut.Items = [Item("PNG"), GroupOf(Item("WEBP"), Item("PDF"))];
+            window.Show();
             Dispatcher.UIThread.RunJobs();
-            var donut = radial.Window!.DonutControl;
-            var onGroup = DonutGeometry.PointAt(Center(donut), donut.OuterRadius * 0.6, DonutGeometry.MidAngle(0, donut.Items!.Count));
+            var onGroup = DonutGeometry.PointAt(Center(donut), donut.OuterRadius * 0.6, DonutGeometry.MidAngle(1, donut.Items!.Count));
             donut.SetExternalHit(donut.HitTest(onGroup), onGroup); // resting on it: the dwell timer runs
 
-            radial.Close(animate: false); // Esc, or a click elsewhere
+            window.Hide(); // Esc, or a click elsewhere
+            Dispatcher.UIThread.RunJobs();
             donut.ExpandPendingGroup(); // what the timer would do, had it outlived the donut
             Assert.Equal(-1, donut.ActiveSubIndex);
-            Assert.NotEqual(DonutHitKind.SubSegment, donut.HitTest(donut.SubSliceCenter(0, 1)).Kind);
+            // No sub slice is hit where the group's ring would be.
+            var ring = DonutGeometry.PointAt(Center(donut), donut.OuterRadius + 20, DonutGeometry.MidAngle(1, donut.Items!.Count));
+            Assert.NotEqual(DonutHitKind.SubSegment, donut.HitTest(ring).Kind);
         }
         finally
         {
-            radial.Close(animate: false);
-            images.PresetIds.Clear();
-            images.PresetIds.AddRange(before);
-            store.Presets.Remove(group);
+            window.Close();
         }
     }
 

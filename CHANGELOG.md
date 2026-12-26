@@ -18,6 +18,10 @@ Motion and feedback polish: the interface moves only what the compositor can, ke
 - **Toast cards fade in on the compositor**: the entrance no longer animates a layout property, so a stack of cards costs no layout passes.
 - **A burst of confetti when a job ends well**, drawn with Avalonia primitives, stopped when it is over, and gone entirely with reduced motion.
 
+## Bug fixes
+
+- **The Connect pairing PIN survives one rotation.** It stays valid through the next 30-second window, so a PIN read just before it changed does not fail while it is typed on the phone.
+
 ## v2.2.1
 
 Security and stability fixes for Connect, and a Develop preview fix.

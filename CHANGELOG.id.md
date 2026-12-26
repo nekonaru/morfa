@@ -18,6 +18,10 @@ Penyempurnaan gerak dan umpan balik: antarmuka hanya menggerakkan yang bisa diko
 - **Kartu toast muncul dengan fade di kompositor**: animasi masuk tidak lagi menganimasikan properti layout, jadi tumpukan kartu tidak memicu pass layout.
 - **Semburan konfeti saat job berakhir baik**, digambar dengan primitif Avalonia, berhenti saat selesai, dan hilang sepenuhnya pada reduced motion.
 
+## Perbaikan bug
+
+- **PIN pairing Connect bertahan melewati satu rotasi.** PIN tetap berlaku selama jendela 30 detik berikutnya, jadi PIN yang dibaca tepat sebelum berganti tidak gagal saat diketik di ponsel.
+
 ## v2.2.1
 
 Perbaikan keamanan dan stabilitas untuk Connect, serta perbaikan pratinjau Develop.

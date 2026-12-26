@@ -1,7 +1,8 @@
 // The security core of Connect (the local-network bridge to a phone), with no UI and no sockets:
 // - a single-use pairing secret for the QR code, consumed on first use;
-// - a 6-digit PIN derived from a per-session key and a 30-second window, so it refreshes itself and old PINs stop
-//   working, with five attempts per client address and a two-minute lockout after that;
+// - a 6-digit PIN derived from a per-session key and a 30-second window, so it refreshes itself while the previous
+//   window stays valid for one more window (a PIN read just before the rotation is still being typed), with five
+//   attempts per client address and a two-minute lockout after that;
 // - one random device token per paired phone, revocable from the desktop at any time;
 // - the shared folder's quota, reserved before writing;
 // - the extension allowlist and the neutral name given to files of other types, so a received .scf or .url can
@@ -78,15 +79,15 @@ public sealed class ConnectSession
     }
 
     /// <summary>The PIN of the current window (it changes every <see cref="PinLifetime"/>).</summary>
-    public string Pin
+    public string Pin => PinForWindow(CurrentWindow());
+
+    private long CurrentWindow() => _time.GetUtcNow().ToUnixTimeSeconds() / (long)PinLifetime.TotalSeconds;
+
+    private string PinForWindow(long window)
     {
-        get
-        {
-            var window = _time.GetUtcNow().ToUnixTimeSeconds() / (long)PinLifetime.TotalSeconds;
-            var hash = HMACSHA256.HashData(_pinKey, BitConverter.GetBytes(window));
-            var value = ((int)(BitConverter.ToUInt32(hash) & 0x7FFFFFFF)) % 1_000_000;
-            return value.ToString("000000", System.Globalization.CultureInfo.InvariantCulture);
-        }
+        var hash = HMACSHA256.HashData(_pinKey, BitConverter.GetBytes(window));
+        var value = ((int)(BitConverter.ToUInt32(hash) & 0x7FFFFFFF)) % 1_000_000;
+        return value.ToString("000000", System.Globalization.CultureInfo.InvariantCulture);
     }
 
     public IReadOnlyCollection<ConnectDevice> Devices
@@ -114,8 +115,9 @@ public sealed class ConnectSession
     }
 
     /// <summary>
-    /// Pairs with the current PIN. Five wrong tries from one address lock it out for <see cref="Lockout"/>; a right
-    /// PIN clears the count.
+    /// Pairs with the current PIN, or the previous window's (a PIN read just before the rotation must not die while
+    /// it is typed). Five wrong tries from one address lock it out for <see cref="Lockout"/>; a right PIN clears
+    /// the count.
     /// </summary>
     public PairingResult TryPairWithPin(string pin, string clientAddress, string deviceName, out ConnectDevice? device)
     {
@@ -130,7 +132,9 @@ public sealed class ConnectSession
                 _attempts.Remove(stale);
             if (_attempts.TryGetValue(key, out var state) && state.Until > now)
                 return PairingResult.LockedOut;
-            if (!FixedEquals(pin, Pin))
+            var window = now.ToUnixTimeSeconds() / (long)PinLifetime.TotalSeconds;
+            var pinOk = FixedEquals(pin, PinForWindow(window)) | FixedEquals(pin, PinForWindow(window - 1));
+            if (!pinOk)
             {
                 // The count adds up across calls, inside the lock: parallel guesses count one by one.
                 var attempts = state.Attempts + 1;
