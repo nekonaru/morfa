@@ -48,6 +48,9 @@ public class ConnectSessionTests
         Assert.NotNull(device);
         time.Advance(ConnectSession.PinLifetime);
         Assert.NotEqual(pin, session.Pin);
+        // The previous window is still accepted: a PIN read just before the rotation is still being typed.
+        Assert.Equal(PairingResult.Paired, session.TryPairWithPin(pin, "192.168.1.5", "Phone", out _));
+        time.Advance(ConnectSession.PinLifetime);
         Assert.Equal(PairingResult.WrongPin, session.TryPairWithPin(pin, "192.168.1.5", "Phone", out _));
     }
 
