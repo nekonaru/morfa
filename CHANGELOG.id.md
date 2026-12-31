@@ -2,6 +2,21 @@
 
 Apa yang berubah di setiap versi Morfa. Versi terbaru di paling atas.
 
+## v2.4.0
+
+Tampilan baru: irisan donut kaca dan transparan dengan kilauan aksen lembut, palet terang/gelap yang lebih jelas, target sentuh lebih besar, dan spring yang lebih halus di seluruh aplikasi.
+
+## Fitur baru
+
+- **Donut kaca.** Irisan transparan sehingga desktop terlihat di baliknya, dengan kilauan aksen lembut di balik irisan yang disentuh.
+
+## Peningkatan
+
+- **Palet yang lebih jelas.** Terang menggunakan halaman off-white dan teks arang; gelap menggunakan halaman biru laut dalam dan aksen yang lebih cerah.
+- **Target lebih besar.** Radius sudut dan target sentuh diperbesar untuk sentuhan yang lebih mudah.
+- **Gerak yang lebih halus.** Spring buka/tutup donut dan penekanan irisan terasa lebih cepat.
+- **Gerak kartu konsisten.** Kartu dan panel mengangkat sedikit saat hover, dengan border bernuansa aksen dan bayangan lebih dalam, di seluruh aplikasi.
+
 ## v2.3.0
 
 Penyempurnaan gerak dan umpan balik: antarmuka hanya menggerakkan yang bisa dikompos, pengguna keyboard melihat satu cincin fokus yang jelas, dan konversi yang selesai mendapat nada pelan serta semburan kecil.

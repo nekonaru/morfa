@@ -15,6 +15,7 @@
     <Setter Property="CornerRadius" Value="{DynamicResource SoftRadius}" />
     <Setter Property="CenterBrush" Value="{DynamicResource SurfaceBrush}" />
     <Setter Property="AccentBrush" Value="{DynamicResource AccentBrush}" />
+    <Setter Property="AccentGlowBrush" Value="{DynamicResource AccentGlowBrush}" />
     <Setter Property="OnAccentBrush" Value="{DynamicResource OnAccentBrush}" />
     <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
     <Setter Property="SecondaryForeground" Value="{DynamicResource TextSecondaryBrush}" />

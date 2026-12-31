@@ -82,6 +82,9 @@ public sealed partial class DonutMenu : Control
         AvaloniaProperty.Register<DonutMenu, IBrush?>(nameof(AccentBrush), Brushes.MediumPurple);
     public static readonly StyledProperty<IBrush?> OnAccentBrushProperty =
         AvaloniaProperty.Register<DonutMenu, IBrush?>(nameof(OnAccentBrush), Brushes.White);
+    /// <summary>Soft accent halo behind the emphasised slice.</summary>
+    public static readonly StyledProperty<IBrush?> AccentGlowBrushProperty =
+        AvaloniaProperty.Register<DonutMenu, IBrush?>(nameof(AccentGlowBrush));
     public static readonly StyledProperty<IBrush?> ForegroundProperty =
         AvaloniaProperty.Register<DonutMenu, IBrush?>(nameof(Foreground), Brushes.Black);
     public static readonly StyledProperty<IBrush?> SecondaryForegroundProperty =
@@ -131,7 +134,7 @@ public sealed partial class DonutMenu : Control
         AffectsMeasure<DonutMenu>(OuterRadiusProperty, ReserveSubRingProperty);
         AffectsRender<DonutMenu>(HoleRatioProperty, SliceOpacityProperty, CenterTitleProperty, CenterSubtitleProperty,
             IsEditModeProperty, SliceBrushProperty, SliceBorderBrushProperty, CenterBrushProperty, AccentBrushProperty,
-            OnAccentBrushProperty, ForegroundProperty, SecondaryForegroundProperty, SuccessBrushProperty, CornerRadiusProperty,
+            OnAccentBrushProperty, AccentGlowBrushProperty, ForegroundProperty, SecondaryForegroundProperty, SuccessBrushProperty, CornerRadiusProperty,
             CenterHintProperty, CenterHintWheelProperty);
         ItemsProperty.Changed.AddClassHandler<DonutMenu>((d, _) => d.OnItemsChanged());
     }
@@ -171,6 +174,7 @@ public sealed partial class DonutMenu : Control
     public IBrush? CenterBrush { get => GetValue(CenterBrushProperty); set => SetValue(CenterBrushProperty, value); }
     public IBrush? AccentBrush { get => GetValue(AccentBrushProperty); set => SetValue(AccentBrushProperty, value); }
     public IBrush? OnAccentBrush { get => GetValue(OnAccentBrushProperty); set => SetValue(OnAccentBrushProperty, value); }
+    public IBrush? AccentGlowBrush { get => GetValue(AccentGlowBrushProperty); set => SetValue(AccentGlowBrushProperty, value); }
     public IBrush? Foreground { get => GetValue(ForegroundProperty); set => SetValue(ForegroundProperty, value); }
     public IBrush? SecondaryForeground { get => GetValue(SecondaryForegroundProperty); set => SetValue(SecondaryForegroundProperty, value); }
     public IBrush? DangerBrush { get => GetValue(DangerBrushProperty); set => SetValue(DangerBrushProperty, value); }
@@ -878,15 +882,22 @@ public sealed partial class DonutMenu : Control
             using (context.PushTransform(transform))
             using (context.PushOpacity(Math.Clamp(open, 0, 1) * (i == _dimmedIndex ? 0.3 : 1)))
             {
+                // The accent fades in and out with the highlight (no floor: a floor made it vanish with a jump).
+                var emphasis = i == _dropTargetIndex ? 1.0 : hover;
+                var hot = (i == ActiveIndex || i == _dropTargetIndex) && item.IsEnabled;
+
+                // Glassy accent halo behind the emphasised slice.
+                if (emphasis > 0.02 && item.IsEnabled)
+                {
+                    var glow = CreateWedge(center, r1 - 5, r2 + 7, mid, span);
+                    context.DrawGeometry(WithOpacity(AccentGlowBrush, 0.45 * Math.Clamp(emphasis, 0, 1)), null, glow);
+                }
+
                 var wedge = CreateWedge(center, r1, r2, mid, span);
                 context.DrawGeometry(WithOpacity(SliceBrush, SliceOpacity * (item.IsEnabled ? 1 : 0.55)), BorderPen(), wedge);
 
-                // The accent fades in and out with the highlight (no floor: a floor made it vanish with a jump).
-                var emphasis = i == _dropTargetIndex ? 1.0 : hover;
                 if (emphasis > 0.01 && item.IsEnabled)
                     context.DrawGeometry(WithOpacity(AccentBrush, 0.82 * Math.Clamp(emphasis, 0, 1)), null, wedge);
-
-                var hot = (i == ActiveIndex || i == _dropTargetIndex) && item.IsEnabled;
                 DrawLabel(context, item, center, (r1 + r2) / 2, mid, span * (r1 + r2) / 2 - 10,
                     r2 - r1 - 16, typeface, typefaceRegular, hot);
             }

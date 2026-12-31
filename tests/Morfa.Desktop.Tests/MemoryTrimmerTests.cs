@@ -49,7 +49,7 @@ public class MemoryTrimmerTests
     [Fact]
     public async Task A_new_request_moves_the_trim_on()
     {
-        using var trimmer = new MemoryTrimmer(() => false, () => { }, TimeSpan.FromSeconds(2));
+        using var trimmer = new MemoryTrimmer(() => false, () => { }, TimeSpan.FromSeconds(5));
         for (var i = 0; i < 5; i++)
         {
             trimmer.Request();

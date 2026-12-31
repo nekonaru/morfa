@@ -96,7 +96,7 @@ Morfa terinspirasi dari, dan membangun atas, [Filee](https://github.com/KnifeLem
 | Fitur | Deskripsi |
 |---------|-------------|
 | **UI English dan Indonesia** | Default English; ganti ke Bahasa Indonesia di Settings |
-| **Tema** | Morfa Soft atau Material You, terang atau gelap atau ikuti sistem, dengan warna aksen dan opasitas donut pilihanmu |
+| **Tema** | Morfa Soft atau Material You, terang atau gelap atau ikuti sistem, dengan warna aksen dan opasitas donut pilihanmu; Soft sekarang punya irisan kaca, kilauan aksen lembut, dan gerak yang lebih halus, serta angkulan kecil saat hover kartu |
 | **Ukuran jendela** | Besarkan atau kecilkan setiap jendela, 70 persen sampai 180 persen |
 
 ---
