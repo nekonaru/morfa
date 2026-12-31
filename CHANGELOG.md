@@ -6,11 +6,11 @@ What changed in each version of Morfa. Newest version on top.
 
 Fresh look: glassy, translucent donut slices with a soft accent glow, a clearer light/dark palette, larger touch targets, and smoother springs across the app.
 
-### New features
+## New features
 
 - **Glassy donut.** Slices are translucent so the desktop shows through, with a soft accent halo behind the hovered slice.
 
-### Improvements
+## Improvements
 
 - **Clearer palette.** Light uses an off-white page and slate text; dark uses a deep navy page and a brighter accent.
 - **Bigger targets.** Corner radius and touch targets grown for easier tapping.
