@@ -150,6 +150,19 @@
     <Setter Property="BorderThickness" Value="1" />
     <Setter Property="CornerRadius" Value="{DynamicResource SoftRadius}" />
     <Setter Property="Padding" Value="12,10" />
+    <Setter Property="RenderTransform" Value="none" />
+    <Setter Property="Transitions">
+      <Transitions>
+        <TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.18" Easing="{StaticResource SoftEase}" />
+        <BrushTransition Property="Background" Duration="0:0:0.15" />
+        <BrushTransition Property="BorderBrush" Duration="0:0:0.15" />
+      </Transitions>
+    </Setter>
+  </Style>
+  <Style Selector="Border.panel:pointerover">
+    <Setter Property="RenderTransform" Value="translateY(-2px)" />
+    <Setter Property="BorderBrush" Value="{DynamicResource AccentSoftBrush}" />
+    <Setter Property="Background" Value="{DynamicResource SurfaceAltBrush}" />
   </Style>
 
   <!-- ───────── Cards ───────── -->
@@ -160,6 +173,18 @@
     <Setter Property="CornerRadius" Value="{DynamicResource SoftRadius}" />
     <Setter Property="Padding" Value="16,15" />
     <Setter Property="BoxShadow" Value="{DynamicResource CardShadow}" />
+    <Setter Property="RenderTransform" Value="none" />
+    <Setter Property="Transitions">
+      <Transitions>
+        <TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.18" Easing="{StaticResource SoftEase}" />
+        <BrushTransition Property="BorderBrush" Duration="0:0:0.15" />
+      </Transitions>
+    </Setter>
+  </Style>
+  <Style Selector="Border.card:pointerover">
+    <Setter Property="RenderTransform" Value="translateY(-2px)" />
+    <Setter Property="BoxShadow" Value="0 4 12 0 #12000000, 0 16 32 0 #10000000" />
+    <Setter Property="BorderBrush" Value="{DynamicResource AccentSoftBrush}" />
   </Style>
 
   <Style Selector="Border.chip">

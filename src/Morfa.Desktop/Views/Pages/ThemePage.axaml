@@ -87,7 +87,8 @@
     <TextBlock Classes="h1" Text="{DynamicResource theme.title}" Margin="0,0,0,14" />
 
     <!-- Live preview: a ribbon that stays visible while the settings scroll. -->
-    <Border Grid.Row="1" Classes="tray" Padding="16,10" Margin="0,0,0,14">
+    <Border Grid.Row="1" Classes="tray" Padding="16,10" Margin="0,0,0,14" BoxShadow="{DynamicResource CardShadow}"
+            CornerRadius="{DynamicResource SoftRadiusLarge}">
       <DockPanel>
         <!-- The donut over a stand-in for the desktop, so its opacity shows. -->
         <Border DockPanel.Dock="Left" Background="{Binding PreviewBackdrop}" CornerRadius="{DynamicResource SoftRadiusLarge}" Padding="0,6" ClipToBounds="True" Margin="0,0,18,0">
