@@ -96,7 +96,7 @@ Morfa is inspired by, and builds on, [Filee](https://github.com/KnifeLemon/Filee
 | Feature | Description |
 |---------|-------------|
 | **English and Indonesian UI** | English by default; switch to Bahasa Indonesia in Settings |
-| **Themes** | Morfa Soft or Material You, light or dark or follow system, with your own accent colour and donut opacity; Soft now has glassy slices, a soft accent glow and smoother motion |
+| **Themes** | Morfa Soft or Material You, light or dark or follow system, with your own accent colour and donut opacity; Soft now has glassy slices, a soft accent glow and smoother motion, plus a subtle lift on card hover |
 | **Window size** | Make every window larger or smaller, 70 percent to 180 percent |
 
 ---

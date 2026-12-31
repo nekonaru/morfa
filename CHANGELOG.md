@@ -15,6 +15,7 @@ Fresh look: glassy, translucent donut slices with a soft accent glow, a clearer 
 - **Clearer palette.** Light uses an off-white page and slate text; dark uses a deep navy page and a brighter accent.
 - **Bigger targets.** Corner radius and touch targets grown for easier tapping.
 - **Smoother motion.** Donut open/close springs and hover emphasis feel snappier.
+- **Consistent card motion.** Cards and panels lift a little on hover, with an accent-tinted border and shadow, across the whole app.
 
 ## v2.3.0
 

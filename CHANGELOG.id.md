@@ -15,6 +15,7 @@ Tampilan baru: irisan donut kaca dan transparan dengan kilauan aksen lembut, pal
 - **Palet yang lebih jelas.** Terang menggunakan halaman off-white dan teks arang; gelap menggunakan halaman biru laut dalam dan aksen yang lebih cerah.
 - **Target lebih besar.** Radius sudut dan target sentuh diperbesar untuk sentuhan yang lebih mudah.
 - **Gerak yang lebih halus.** Spring buka/tutup donut dan penekanan irisan terasa lebih cepat.
+- **Gerak kartu konsisten.** Kartu dan panel mengangkat sedikit saat hover, dengan border bernuansa aksen dan bayangan lebih dalam, di seluruh aplikasi.
 
 ## v2.3.0
 
