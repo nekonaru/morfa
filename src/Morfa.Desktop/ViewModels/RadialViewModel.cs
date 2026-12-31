@@ -25,7 +25,7 @@ public sealed partial class RadialViewModel(UserDataStore store, ILocalizer loc,
     [ObservableProperty] private JobViewModel? _progressJob;
     [ObservableProperty] private double _outerRadius = 150;
     [ObservableProperty] private double _holeRatio = 0.42;
-    [ObservableProperty] private double _sliceOpacity = 0.96;
+    [ObservableProperty] private double _sliceOpacity = 0.86;
 
     /// <summary>The other face has a slice for these files: Tab flips to it.</summary>
     [ObservableProperty] private bool _canFlip;

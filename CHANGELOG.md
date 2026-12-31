@@ -2,6 +2,20 @@
 
 What changed in each version of Morfa. Newest version on top.
 
+## v2.4.0
+
+Fresh look: glassy, translucent donut slices with a soft accent glow, a clearer light/dark palette, larger touch targets, and smoother springs across the app.
+
+### New features
+
+- **Glassy donut.** Slices are translucent so the desktop shows through, with a soft accent halo behind the hovered slice.
+
+### Improvements
+
+- **Clearer palette.** Light uses an off-white page and slate text; dark uses a deep navy page and a brighter accent.
+- **Bigger targets.** Corner radius and touch targets grown for easier tapping.
+- **Smoother motion.** Donut open/close springs and hover emphasis feel snappier.
+
 ## v2.3.0
 
 Motion and feedback polish: the interface moves only what the compositor can, keyboard users see one clear focus ring, and a finished conversion gets a quiet chime and a small burst.

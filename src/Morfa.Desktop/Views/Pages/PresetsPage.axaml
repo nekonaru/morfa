@@ -43,8 +43,9 @@
           </ListBox.ItemsPanel>
           <ListBox.ItemTemplate>
             <DataTemplate x:DataType="vm:PresetListItem">
-              <Border Classes="panel" Width="158" Height="64" Margin="0,0,8,8">
-                <StackPanel VerticalAlignment="Center">
+              <Border Classes="panel preset-card" Width="170" Height="72" Margin="0,0,8,8" CornerRadius="{DynamicResource SoftRadius}"
+                      Transitions="{DynamicResource SoftTransitions}">
+                <StackPanel VerticalAlignment="Center" Spacing="6">
                   <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
                   <TextBlock Classes="caption" Text="{Binding Target}" TextTrimming="CharacterEllipsis" />
                 </StackPanel>

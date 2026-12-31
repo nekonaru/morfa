@@ -14,25 +14,27 @@
     </Style>
   </UserControl.Styles>
 
-  <StackPanel Spacing="16">
+  <StackPanel Spacing="18">
     <TextBlock Classes="h1" Text="{DynamicResource about.title}" />
 
-    <!-- Hero: what Morfa is, in one band. -->
-    <Border Classes="tray" Padding="24,20">
-      <StackPanel Orientation="Horizontal" Spacing="22">
-        <Image Source="avares://Morfa/Assets/Icons/morfa.png" Width="84" Height="84" />
-        <StackPanel VerticalAlignment="Center" Spacing="4">
-          <TextBlock Text="Morfa" FontSize="28" FontWeight="Bold" />
+    <!-- Hero: what Morfa is, in one soft glassy band. -->
+    <Border Classes="card" Padding="26,22" BoxShadow="{DynamicResource CardShadow}">
+      <StackPanel Orientation="Horizontal" Spacing="24">
+        <Border Width="96" Height="96" CornerRadius="{DynamicResource SoftRadiusLarge}" Background="{DynamicResource AccentFaintBrush}">
+          <Image Source="avares://Morfa/Assets/Icons/morfa.png" Width="56" Height="56" />
+        </Border>
+        <StackPanel VerticalAlignment="Center" Spacing="6">
+          <TextBlock Text="Morfa" FontSize="30" FontWeight="Bold" />
           <TextBlock Classes="muted" Text="{Binding Version}" />
           <TextBlock Classes="muted" Text="{DynamicResource about.license}" />
-          <Button Classes="ghost" Padding="0" Click="OnOpenRepository" Margin="0,4,0,0">
+          <Button Classes="ghost" Padding="0" Click="OnOpenRepository" Margin="0,6,0,0">
             <StackPanel Orientation="Horizontal" Spacing="6">
               <PathIcon Width="13" Height="13" Data="{StaticResource Icon.Link}" Foreground="{DynamicResource AccentBrush}" />
               <TextBlock Text="{Binding RepositoryUrl}" Foreground="{DynamicResource AccentBrush}" />
             </StackPanel>
           </Button>
           <!-- This version's "What's new" slides again -->
-          <Button x:Name="WhatsNewLink" Classes="ghost" Padding="0" Command="{Binding ShowWhatsNewCommand}" IsVisible="{Binding HasWhatsNew}">
+          <Button x:Name="WhatsNewLink" Classes="ghost" Padding="0" Command="{Binding ShowWhatsNewCommand}" IsVisible="{Binding HasWhatsNew}" Margin="0,6,0,0">
             <StackPanel Orientation="Horizontal" Spacing="6">
               <PathIcon Width="13" Height="13" Data="{StaticResource Icon.Info}" Foreground="{DynamicResource AccentBrush}" />
               <TextBlock Text="{Binding WhatsNewText}" Foreground="{DynamicResource AccentBrush}" />
