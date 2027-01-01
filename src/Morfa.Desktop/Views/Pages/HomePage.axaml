@@ -78,32 +78,52 @@
 
       <!-- Recent conversions -->
       <StackPanel Grid.Column="2" Spacing="10">
-        <DockPanel>
-          <Button DockPanel.Dock="Right" Classes="ghost" Content="{DynamicResource home.export_csv}" Click="OnExportHistoryClick" Margin="0,0,6,0" />
-          <Button DockPanel.Dock="Right" Classes="ghost" Content="{DynamicResource home.export_json}" Click="OnExportJsonClick" Margin="0,0,6,0" />
-          <Button DockPanel.Dock="Right" Classes="ghost" Content="{DynamicResource home.clear_history}" Command="{Binding ClearHistoryCommand}" />
+        <StackPanel Spacing="9">
           <TextBlock Classes="h2" VerticalAlignment="Center" Text="{DynamicResource home.recent}" />
-        </DockPanel>
+          <!-- The actions wrap instead of squeezing the heading into a clipped word. -->
+          <WrapPanel Margin="0,0,0,-6">
+            <Button Classes="ghost" Content="{DynamicResource home.clear_history}" Command="{Binding ClearHistoryCommand}" Margin="0,0,6,6" />
+            <Button Classes="ghost" Content="{DynamicResource home.export_json}" Click="OnExportJsonClick" Margin="0,0,6,6" />
+            <Button Classes="ghost" Content="{DynamicResource home.export_csv}" Click="OnExportHistoryClick" Margin="0,0,6,6" />
+          </WrapPanel>
+        </StackPanel>
         <TextBox Classes="search clearButton" Text="{Binding Search}" PlaceholderText="{DynamicResource common.search}"
                  IsVisible="{Binding !IsEmpty}">
           <TextBox.InnerLeftContent>
             <PathIcon Width="14" Height="14" Margin="10,0,0,0" Data="{StaticResource Icon.Search}" Foreground="{DynamicResource TextSecondaryBrush}" />
           </TextBox.InnerLeftContent>
         </TextBox>
+        <!-- Each number stays with its label as one group, so wrapping never splits them. -->
         <WrapPanel IsVisible="{Binding !IsEmpty}">
-          <TextBlock Classes="muted" VerticalAlignment="Center" Margin="0,0,8,0" Text="{DynamicResource home.dashboard}" />
-          <TextBlock Classes="muted" VerticalAlignment="Center" Text="{Binding Dashboard.Total, StringFormat={}{0} }" /><TextBlock Classes="muted" VerticalAlignment="Center" Text="{DynamicResource home.stat_total}" />
-          <TextBlock Classes="muted" VerticalAlignment="Center" Text="{Binding Dashboard.SuccessRate, StringFormat={}{0:P0}}" /><TextBlock Classes="muted" VerticalAlignment="Center" Text="{DynamicResource home.stat_success}" />
-          <TextBlock Classes="muted" VerticalAlignment="Center" Text="{Binding Dashboard.BytesOut, StringFormat={}{0:N0}}" /><TextBlock Classes="muted" VerticalAlignment="Center" Text="{DynamicResource home.stat_bytes}" />
-          <TextBlock Classes="muted" VerticalAlignment="Center" Text="{Binding Dashboard.TopFormat}" /><TextBlock Classes="muted" VerticalAlignment="Center" Text="{Binding Dashboard.TopPreset}" />
-          <TextBlock Classes="muted" VerticalAlignment="Center" Text="{Binding Dashboard.ThisWeek}" /><TextBlock Classes="muted" VerticalAlignment="Center" Text="{DynamicResource home.stat_week}" />
+          <TextBlock Classes="muted" VerticalAlignment="Center" Margin="0,0,10,5" Text="{DynamicResource home.dashboard}" />
+          <StackPanel Orientation="Horizontal" Spacing="5" Margin="0,0,14,5" VerticalAlignment="Center">
+            <TextBlock Classes="stat-value" Text="{Binding Dashboard.Total}" />
+            <TextBlock Classes="muted" Text="{DynamicResource home.stat_total}" />
+          </StackPanel>
+          <StackPanel Orientation="Horizontal" Spacing="5" Margin="0,0,14,5" VerticalAlignment="Center">
+            <TextBlock Classes="stat-value" Text="{Binding Dashboard.SuccessRate, StringFormat={}{0:P0}}" />
+            <TextBlock Classes="muted" Text="{DynamicResource home.stat_success}" />
+          </StackPanel>
+          <StackPanel Orientation="Horizontal" Spacing="5" Margin="0,0,14,5" VerticalAlignment="Center">
+            <TextBlock Classes="stat-value" Text="{Binding Dashboard.BytesOut, StringFormat={}{0:N0}}" />
+            <TextBlock Classes="muted" Text="{DynamicResource home.stat_bytes}" />
+          </StackPanel>
+          <StackPanel Orientation="Horizontal" Spacing="6" Margin="0,0,14,5" VerticalAlignment="Center">
+            <TextBlock Classes="stat-value" Text="{Binding Dashboard.TopFormat}" />
+            <TextBlock Classes="muted" Text="{Binding Dashboard.TopPreset}" />
+          </StackPanel>
+          <StackPanel Orientation="Horizontal" Spacing="5" Margin="0,0,14,5" VerticalAlignment="Center">
+            <TextBlock Classes="stat-value" Text="{Binding Dashboard.ThisWeek}" />
+            <TextBlock Classes="muted" Text="{DynamicResource home.stat_week}" />
+          </StackPanel>
         </WrapPanel>
-        <WrapPanel IsVisible="{Binding !IsEmpty}">
-          <TextBox Width="96" Margin="0,0,6,0" Text="{Binding FormatFilter}" PlaceholderText="{DynamicResource home.format_filter}" />
-          <TextBox Width="96" Margin="0,0,6,0" Text="{Binding StateFilter}" PlaceholderText="{DynamicResource home.state_filter}" />
-          <TextBox Width="96" Margin="0,0,6,0" Text="{Binding PresetFilter}" PlaceholderText="{DynamicResource home.preset_filter}" />
-          <TextBox Width="96" Text="{Binding WatchFilter}" PlaceholderText="{DynamicResource home.watch_filter}" />
-        </WrapPanel>
+        <!-- Two equal columns: every filter keeps its full placeholder at this rail width. -->
+        <Grid IsVisible="{Binding !IsEmpty}" ColumnDefinitions="*,8,*" RowDefinitions="Auto,8,Auto">
+          <TextBox Grid.Row="0" Grid.Column="0" Text="{Binding FormatFilter}" PlaceholderText="{DynamicResource home.format_filter}" />
+          <TextBox Grid.Row="0" Grid.Column="2" Text="{Binding StateFilter}" PlaceholderText="{DynamicResource home.state_filter}" />
+          <TextBox Grid.Row="2" Grid.Column="0" Text="{Binding PresetFilter}" PlaceholderText="{DynamicResource home.preset_filter}" />
+          <TextBox Grid.Row="2" Grid.Column="2" Text="{Binding WatchFilter}" PlaceholderText="{DynamicResource home.watch_filter}" />
+        </Grid>
         <TextBlock Classes="muted" Text="{DynamicResource home.recent_empty}" IsVisible="{Binding IsEmpty}" />
         <TextBlock Classes="muted" Text="{DynamicResource home.no_matches}" IsVisible="{Binding NoMatches}" />
         <ItemsControl ItemsSource="{Binding History}">
