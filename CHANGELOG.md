@@ -2,6 +2,19 @@
 
 What changed in each version of Morfa. Newest version on top.
 
+## v2.4.1
+
+A small polish release for the Home screen: the stats line and filters breathe, and the Recent conversions heading is no longer squeezed.
+
+## Improvements
+
+- **Readable Home stats.** Each number stays grouped with its label and the numbers are semi-bold, so the dashboard line wraps as whole pairs instead of words running together.
+- **Roomier filters.** The four history filters now sit in a 2 by 2 grid with full-width fields, so their placeholders are never cut off.
+
+## Bug fixes
+
+- **The Recent conversions heading keeps its words.** Clear, Export JSON and Export CSV move to their own row instead of clipping the title in the narrow side column.
+
 ## v2.4.0
 
 Fresh look: glassy, translucent donut slices with a soft accent glow, a clearer light/dark palette, larger touch targets, and smoother springs across the app.

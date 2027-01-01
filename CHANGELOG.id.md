@@ -2,6 +2,19 @@
 
 Apa yang berubah di setiap versi Morfa. Versi terbaru di paling atas.
 
+## v2.4.1
+
+Rilis poles kecil untuk layar Beranda: baris statistik dan filter lebih lega, dan judul Konversi terbaru tidak lagi terdesak.
+
+## Peningkatan
+
+- **Statistik Beranda yang terbaca.** Setiap angka tetap berkelompok dengan labelnya dan angka dibuat semi-tebal, sehingga baris dashboard membungkus per pasangan utuh, bukan kata yang menempel.
+- **Filter lebih lega.** Empat filter riwayat kini memakai grid 2x2 dengan kolom penuh, sehingga placeholder-nya tidak pernah terpotong.
+
+## Perbaikan bug
+
+- **Judul Konversi terbaru tetap utuh.** Bersihkan, Ekspor JSON dan Ekspor CSV pindah ke barisnya sendiri, bukan memotong judul di kolom samping yang sempit.
+
 ## v2.4.0
 
 Tampilan baru: irisan donut kaca dan transparan dengan kilauan aksen lembut, palet terang/gelap yang lebih jelas, target sentuh lebih besar, dan spring yang lebih halus di seluruh aplikasi.
