@@ -94,7 +94,7 @@
           </TextBox.InnerLeftContent>
         </TextBox>
         <!-- Each number stays with its label as one group, so wrapping never splits them. -->
-        <WrapPanel IsVisible="{Binding !IsEmpty}">
+        <WrapPanel IsVisible="{Binding !IsEmpty}" Margin="0,0,0,-5">
           <TextBlock Classes="muted" VerticalAlignment="Center" Margin="0,0,10,5" Text="{DynamicResource home.dashboard}" />
           <StackPanel Orientation="Horizontal" Spacing="5" Margin="0,0,14,5" VerticalAlignment="Center">
             <TextBlock Classes="stat-value" Text="{Binding Dashboard.Total}" />
@@ -110,7 +110,7 @@
           </StackPanel>
           <StackPanel Orientation="Horizontal" Spacing="6" Margin="0,0,14,5" VerticalAlignment="Center">
             <TextBlock Classes="stat-value" Text="{Binding Dashboard.TopFormat}" />
-            <TextBlock Classes="muted" Text="{Binding Dashboard.TopPreset}" />
+            <TextBlock Classes="muted" MaxWidth="170" TextTrimming="CharacterEllipsis" Text="{Binding Dashboard.TopPreset}" />
           </StackPanel>
           <StackPanel Orientation="Horizontal" Spacing="5" Margin="0,0,14,5" VerticalAlignment="Center">
             <TextBlock Classes="stat-value" Text="{Binding Dashboard.ThisWeek}" />
